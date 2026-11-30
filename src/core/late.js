@@ -1,21 +1,21 @@
 // V3-01 后期不挂机（设计33 第一～四节）
 // 1. 经营倍数：老板起全公司营业额 × (托管水平 + (1 − 托管水平) × 投入度 E)。E 靠你亲自拍板攒，按天衰减；托管水平按店长管理 60%～80%。按比例放大，规模越大越值
 // 2. 大项目节点：科技立项、传媒投拍、跨城市扩张中途要你拍板（限时 30 分钟，不选按默认），结果按决策和秘书属性浮动；地产在 realestate.js（V2-09）
-// 3. 对手主动进攻：老板起每游戏月有概率来一次，应对窗口 30 分钟：商战三回合 / 花钱摆平 / 不理（按比例掉营业额、做空掉股价）
+// 3. 对手主动进攻：老板起每游戏月有概率来一次，应对窗口 30 分钟：商战三回合 / 花钱摆平 / 不理（按比例掉营业额；设计117 做空去掉）
 // 4. 日程：agenda() 列出要你去的事（经营会、项目节点、地产决策、对手进攻），onAgenda(fn) 新事件推给日程表（开发2）
-import { capAdd } from './cap.js?v=6a9355f4';   // 设计79：有上限的列表（config/caps.js）
-import { setCredit } from './credit.js?v=6a9355f4';
-import L from '../config/late.json?v=6a9355f4' with { type: 'json' };
-import * as E from './economy.js?v=6a9355f4';
-import { addMsg, onAction } from './inbox.js?v=6a9355f4';
-import { pay } from './ledger.js?v=6a9355f4';
-import { RIVALS, RIVAL_BY_ID } from '../config/rivals.js?v=6a9355f4';
-import { IND_BY_ID } from '../config/industries.js?v=6a9355f4';
-import * as B from './battle.js?v=6a9355f4';
-import * as W from './war.js?v=6a9355f4';
-import { holder, isSec, attrs } from './posts.js?v=6a9355f4';
-import * as MG from './manage.js?v=6a9355f4';
-import { isTraining } from './training.js?v=6a9355f4';
+import { capAdd } from './cap.js?v=c1e580cd';   // 设计79：有上限的列表（config/caps.js）
+import { setCredit } from './credit.js?v=c1e580cd';
+import L from '../config/late.json?v=c1e580cd' with { type: 'json' };
+import * as E from './economy.js?v=c1e580cd';
+import { addMsg, onAction } from './inbox.js?v=c1e580cd';
+import { pay } from './ledger.js?v=c1e580cd';
+import { RIVALS, RIVAL_BY_ID } from '../config/rivals.js?v=c1e580cd';
+import { IND_BY_ID } from '../config/industries.js?v=c1e580cd';
+import * as B from './battle.js?v=c1e580cd';
+import * as W from './war.js?v=c1e580cd';
+import { holder, isSec, attrs } from './posts.js?v=c1e580cd';
+import * as MG from './manage.js?v=c1e580cd';
+import { isTraining } from './training.js?v=c1e580cd';
 
 export { L as LATE_CFG };
 const MIN = 60e3; const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -32,13 +32,21 @@ function hostK0(s) {
   if (!ms.length) return L.host.base; const avg = ms.reduce((a, id) => a + (attrs(s, id).manage || 0), 0) / ms.length;
   return clamp(L.host.base + (avg - 50) * L.host.attrK, L.host.min, L.host.max);
 }
-/** 全公司营业额倍数（valueMode：估值用，不含对手进攻的临时影响） */
-export function mult(s, valueMode = false) {
-  if (!active(s) || (s.late && s.late._off)) return 1; const X = lt(s); const h = hostK(s); const cap = (L.eCapByTitle || {})[String(s.title || 0)]; let m = h + (1 - h) * (cap != null ? Math.min(X.E, cap) : X.E); /* 老板这一档投入度的效果封顶（V3-01 小调：别让认真玩的人太快跳过老板） */
-  if (!valueMode && X.fx.length) { const now = (s.mg && s.mg.t) || 0; for (const f of X.fx) if (f.until > now) m *= 1 + f.rev; }
-  if (!valueMode && X.atk.some((a) => a.status === 'open' && !a.until)) m *= 1 + (L.attack.openRev || 0); /* V0.2.3 进攻挂着没应对 */
+/** 设计114：投入度加成 = 托管水平 + (1 − 托管水平) × E − 1，按称号封顶（老板 +20%、企业家 +40%、商界名流 +55%、巨头起 +70%），最低 0 */
+export const bonusCap = (s) => { const c = L.bonusCapByTitle || []; return c[Math.min(c.length - 1, s.title || 0)] || 0; };
+export function bonus(s) {
+  if (!active(s) || (s.late && s.late._off)) return 0; const X = lt(s); const h = hostK(s);
+  return clamp(h + (1 - h) * X.E - 1, 0, bonusCap(s));
+}
+/** 对手进攻的临时影响（不理 / 打输 −X%、挂着没应对 −3%）：惩罚系数，相乘；估值不算 */
+export function temp(s, valueMode = false) {
+  if (valueMode || !active(s) || (s.late && s.late._off)) return 1; const X = lt(s); let m = 1;
+  if (X.fx.length) { const now = (s.mg && s.mg.t) || 0; for (const f of X.fx) if (f.until > now) m *= 1 + f.rev; }
+  if (X.atk.some((a) => a.status === 'open' && !a.until)) m *= 1 + (L.attack.openRev || 0);
   return m;
 }
+/** 旧接口：经营倍数 = (1 + 投入度加成) × 临时影响（界面兜底） */
+export const mult = (s, valueMode = false) => (1 + bonus(s)) * temp(s, valueMode);
 /** 你亲自拍了一次板：投入度 + */
 export function credit(s, kind, w = 1, t = null) {
   if (!active(s)) return 0; const X = lt(s); const d = (L.credit[kind] || 0) * w; if (!d) return 0;
@@ -109,7 +117,7 @@ export const nodePaused = (s, key) => { const d = s.late && s.late.done && s.lat
 function attackers(s) { return RIVALS.filter((r) => !r.noAcquire && r.stage <= (s.title || 0) && !B.rivalState(s, r.id).acquired); }
 export function spawnAttack(s, t, rnd = Math.random, forceKind = null) {
   const X = lt(s); const rs = attackers(s); if (!rs.length) return null; const r = rs[Math.floor(rnd() * rs.length)];
-  const listed = !!(s.listing && s.listing.listed); const kinds = Object.entries(L.attack.kinds).filter(([, k]) => !k.listed || listed).map(([id]) => id);
+  const kinds = Object.keys(L.attack.kinds); // 设计117：做空去掉
   const kind = forceKind || kinds[Math.floor(rnd() * kinds.length)]; const K = L.attack.kinds[kind];
   const cost = Math.round(dayProfit(s) * L.attack.settleDays); X.seq += 1;
   const a = { id: X.seq, rival: r.id, kind, t, status: 'open', cost }; /* V0.2.3：不限时，挂着的时候一直少赚（mult） */
@@ -120,7 +128,7 @@ export function spawnAttack(s, t, rnd = Math.random, forceKind = null) {
 function penalty(s, a, fx, t) {
   const X = lt(s); X.fx = X.fx.filter((f) => f.until > t); X.fx.push({ rev: fx.rev, until: t + fx.days * MG.DAY_MS, from: a.rival });
   X.E = clamp(X.E + (fx.e || 0), 0, L.eMax);
-  const K = L.attack.kinds[a.kind]; if (K.stock && s.listing && s.listing.listed) s.listing.listed.px = r2(s.listing.listed.px * (1 + K.stock * (fx === L.attack.loseFx ? 0.5 : 1)));
+  const K = L.attack.kinds[a.kind] || {}; void K;
 }
 /** 应对：war / nego / ignore（超时 = ignore） */
 export function respond(s, atkId, how, t) {
@@ -158,9 +166,9 @@ MG.onDay((s, d, at) => {
   for (const m of s.inbox || []) if (m.type === 'late_dec' && m.status === 'open' && m.data.until && at > m.data.until) decideNode(s, m.id, null, at);
   pauseOpenNodes(s, at); // V0.2.3（设计35 第十节）：没拍板的节点，项目往后顺延一天
   scheduleNodes(s, at);
-  const p = (L.attack.perMonth[String(Math.min(4, s.title || 0))] || 0) / 30; const r = rng(d * 131 + (s.createdAt % 1e6))();
+  const p = (L.attack.perMonth[String(Math.min(7, s.title || 0))] || 0) / 30; const r = rng(d * 131 + (s.createdAt % 1e6))();
   if (r < p && !X.atk.some((a) => a.status === 'open')) { const a = spawnAttack(s, at, rng(d * 977 + (s.createdAt % 1e6))); if (a) return [`${RIVAL_BY_ID[a.rival].name}出手了：${L.attack.kinds[a.kind].name}（没应对之前一直少赚）`]; }
   return [];
 });
-E.setLateHook((s, vm) => mult(s, vm));
+E.setLateHook((s) => bonus(s), (s, vm) => temp(s, vm)); // 设计114
 setCredit(credit);

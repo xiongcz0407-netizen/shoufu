@@ -1,13 +1,13 @@
 // 员工（设计17 第一节）：只是数字。按产业线 → 岗位记在岗人数；编制跟门店样子走
-import { capAdd } from './cap.js?v=6a9355f4';   // 设计79：有上限的列表（config/caps.js）
-import PAY from '../config/payroll.json?v=6a9355f4' with { type: 'json' };
-import ECO from '../config/economy.json?v=6a9355f4' with { type: 'json' };
-import { IND_BY_ID } from '../config/industries.js?v=6a9355f4';
-import { pay, canPay, canPayMust, post } from './ledger.js?v=6a9355f4';
-import { YEAR_MS } from './gametime.js?v=6a9355f4';
-import { salaryOf, isSec } from './posts.js?v=6a9355f4';
-import { lineK } from './cities.js?v=6a9355f4';
-import { payerOfSec, satisfaction, turnoverMult } from './fiscal.js?v=6a9355f4';
+import { capAdd } from './cap.js?v=c1e580cd';   // 设计79：有上限的列表（config/caps.js）
+import PAY from '../config/payroll.json?v=c1e580cd' with { type: 'json' };
+import ECO from '../config/economy.json?v=c1e580cd' with { type: 'json' };
+import { IND_BY_ID } from '../config/industries.js?v=c1e580cd';
+import { pay, canPay, canPayMust, post } from './ledger.js?v=c1e580cd';
+import { YEAR_MS } from './gametime.js?v=c1e580cd';
+import { salaryOf, isSec } from './posts.js?v=c1e580cd';
+import { lineK } from './cities.js?v=c1e580cd';
+import { payerOfSec, satisfaction, turnoverMult } from './fiscal.js?v=c1e580cd';
 export { PAY };
 
 const look = (ind) => { const c = IND_BY_ID[ind.id]; let i = 0; c.looks.forEach((lv, k) => { if (ind.level >= lv) i = k; }); return i; };
@@ -19,9 +19,10 @@ function line(s, id) { const x = s.inds[id]; x.staff = x.staff || {}; x.agency =
 /** 编制：{ role: 人数 }（每家店 × 分店数） */
 export function establishment(s, id) {
   const x = s.inds[id]; const tpl = PAY.staffing[id][lookOf(s, id)]; const out = {};
-  const k = IND_BY_ID[id].kind === 'scale' ? x.level : 1; // 物流：每升一级多一份人（件量跟着人走）
+  const kd = IND_BY_ID[id].kind; const lk = lookOf(s, id);
+  const k = kd === 'scale' ? x.level : ['product', 'media', 'aero'].includes(kd) ? x.level / IND_BY_ID[id].looks[lk] : 1; // 物流：每升一级多一份人；设计119：科技 / 传媒 / 航天按「样子模板 × 等级 ÷ 样子起始等级」
   const own = ownerRun(s, id) ? PAY.staffing[id][0] : {}; // 第一家小店老板自己看（设计21 第四节）：少招一家小店的人
-  for (const [r, n] of Object.entries(tpl)) { const v = n * x.branches * k - (own[r] || 0); if (v > 0) out[r] = v; }
+  for (const [r, n] of Object.entries(tpl)) { const v = Math.round(n * (['product', 'media', 'aero'].includes(kd) ? 1 : x.branches) * k) - (own[r] || 0); if (v > 0) out[r] = v; }
   for (const [r, n] of Object.entries(x.acqEst || {})) if (n > 0) out[r] = (out[r] || 0) + n;   // 设计109：收购时一起过来的团队（升级换样子照旧叠加）
   return out;
 }

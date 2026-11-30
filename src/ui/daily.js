@@ -1,12 +1,12 @@
 // 每日：签到 + 每日任务
-import * as DL from '../core/daily.js?v=6a9355f4';
-import { totalIncome } from '../core/economy.js?v=6a9355f4';
-import { SEC_BY_ID } from '../config/secretaries.js?v=6a9355f4';
-import { fmtMoney } from '../core/format.js?v=6a9355f4';
-import { now } from '../core/clock.js?v=6a9355f4';
-import { game } from '../game.js?v=6a9355f4';
-import { appendCloudSettings } from './cloudset.js?v=6a9355f4';
-import { h, openPanel, toast } from './dom.js?v=6a9355f4';
+import * as DL from '../core/daily.js?v=c1e580cd';
+import { totalIncome } from '../core/economy.js?v=c1e580cd';
+import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
+import { fmtMoney } from '../core/format.js?v=c1e580cd';
+import { now } from '../core/clock.js?v=c1e580cd';
+import { game } from '../game.js?v=c1e580cd';
+import { appendCloudSettings } from './cloudset.js?v=c1e580cd';
+import { h, openPanel, toast } from './dom.js?v=c1e580cd';
 
 export const hasDailyTodo = (s, t) => !DL.signInfo(s, t).signed || DL.doneCount(s, t) > 0;
 

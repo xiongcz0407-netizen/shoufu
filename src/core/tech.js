@@ -1,16 +1,17 @@
 // 科技（设计20 第二节 3）：产品项目（立项 → 研发 → 上线 → S 曲线 → 止损）、研发费用加计扣除 100%、软件即征即退、联动管理效率 +3%
 // 不 import economy
-import { whyCushion } from './cashflow.js?v=6a9355f4'; // V0.2.3 留够两个月工资
-import T from '../config/tech.json?v=6a9355f4' with { type: 'json' };
-import { headCap, gm } from './calib.js?v=6a9355f4';
-import { pay, receive, canPay } from './ledger.js?v=6a9355f4';
-import { holder, isSec, attrs } from './posts.js?v=6a9355f4';
-import { bossAttrs } from './boss.js?v=6a9355f4';
-import { lookOf, establishment, wage, PAY, onDuty } from './staff.js?v=6a9355f4';
-import { MONTH_MS, monthIndex } from './gametime.js?v=6a9355f4';
-import { addLoadFix } from './loadfix.js?v=6a9355f4';   // 设计109：老存档补收购团队
-import { RIVALS } from '../config/rivals.js?v=6a9355f4';
-import { addMsg } from './inbox.js?v=6a9355f4';
+import { whyCushion } from './cashflow.js?v=c1e580cd'; // V0.2.3 留够两个月工资
+import T from '../config/tech.json?v=c1e580cd' with { type: 'json' };
+import { headCap, gm } from './calib.js?v=c1e580cd';
+import { pay, receive, canPay } from './ledger.js?v=c1e580cd';
+import { holder, isSec, attrs } from './posts.js?v=c1e580cd';
+import { bossAttrs } from './boss.js?v=c1e580cd';
+import { lookOf, establishment, wage, PAY, onDuty } from './staff.js?v=c1e580cd';
+import { MONTH_MS, monthIndex } from './gametime.js?v=c1e580cd';
+import { addLoadFix } from './loadfix.js?v=c1e580cd';   // 设计109：老存档补收购团队
+import { RIVALS } from '../config/rivals.js?v=c1e580cd';
+import { addMsg } from './inbox.js?v=c1e580cd';
+import * as LD from './ladder.js?v=c1e580cd'; // 设计119
 export { T as TECH_CFG };
 
 const MIN = 60e3; const MONTH_SEC = MONTH_MS / 1000;
@@ -56,22 +57,21 @@ export function usersAt(p, t) {
   return Math.round(cap / (1 + Math.exp(-k * (t - mid))));
 }
 export const userCap = (p) => Math.round(T.directions[p.dir].market * (p.scale || 1) * p.q); // 公司越大、立项越贵，市场也越大
-/** 一个产品每秒营业收入 */
-export const productRev = (s, p, t) => usersAt(p, t) * T.directions[p.dir].arpu / MONTH_SEC * (1 + T.levelRev * ((s.inds.tech && s.inds.tech.level) || 1));
-/** 科技每秒营业收入（economy 再乘在岗、经理、眼光） */
-/** 人效上限：全部产品月收入 ≤ 在岗人数 × 人均上限（core/calib.js headCap，按真实人均营收和净利 × profitMul 反推） */
-export const revCapPerSec = (s) => (s.inds.tech ? onDuty(s, 'tech') * headCap('tech', lookOf(s, 'tech'), T.real) / MONTH_SEC : 0); // 真实经济反推（设计21）
-const rawRev = (s, t) => { let r = 0; for (const p of s.tech.products) r += productRev(s, p, t); return r; };
-/** 超过上限的部分不算：所有产品按比例压（用户也涨不动） */
-export function capFactor(s, t = s._now || Date.now()) { if (!s.tech) return 1; const raw = rawRev(s, t); const cap = revCapPerSec(s); return raw > cap ? (raw > 0 ? cap / raw : 1) : 1; }
-/** 科技每秒营业收入（economy 再乘在岗、经理、眼光）；离线时按 S 曲线把离开那段切成小段平均（s._win = [从, 到]） */
-export function techRevPerSec(s, t = s._now || Date.now()) {
-  if (!s.tech) return 0;
-  if (s._win) { const [a, b] = s._win; const n = 120; let sum = 0; for (let i = 0; i < n; i++) { const x = a + (b - a) * (i + 0.5) / n; sum += Math.min(rawRev(s, x), revCapPerSec(s)); } return sum / n; }
-  return Math.min(rawRev(s, t), revCapPerSec(s));
+/** 设计119：一个产品做到多满（0～1）= 用户爬坡（S 曲线）× 质量（到 qFull 算满） */
+export const fillOf = (p, t) => { const cap = userCap(p); return cap > 0 ? usersAt(p, t) / cap * Math.min(1, p.q / LD.LADDER_CFG.tech.qFull) : 0; };
+const lvOf = (s) => (s.inds.tech && s.inds.tech.level) || 1;
+/** 一个产品每秒带来的基础净利（设计119：做满一个 = 这一级一份的基础净利） */
+export const productRev = (s, p, t) => fillOf(p, t) * LD.unitNet('tech', lvOf(s)) / MONTH_SEC;
+const rawFill = (s, t) => { let r = 0; for (const p of s.tech.products) if (p.stage !== 'closed' || t < (p.closedAt || 0)) r += fillOf(p, t); return r; };
+/** 设计119：科技基础月净利 = 这一级一份的基础净利 × 做满的产品份数；full = 现在样子的产品上限全做满。离线时按 S 曲线把离开那段切成小段平均（s._win） */
+export function techBase(s, t = s._now || Date.now()) {
+  if (!s.tech || !s.inds.tech) return { net: 0, full: 0 }; const u = LD.unitNet('tech', lvOf(s));
+  let f; if (s._win) { const [a, b] = s._win; const n = 60; f = 0; for (let i = 0; i < n; i++) f += rawFill(s, a + (b - a) * (i + 0.5) / n); f /= n; } else f = rawFill(s, t);
+  return { net: u * f, full: u * maxProducts(s) };
 }
-/** 界面：现在实际的用户（压过上限的按比例） */
-export const usersNow = (s, p, t) => Math.round(usersAt(p, t) * capFactor(s, t));
+/** 旧接口（界面兜底）：设计119 起没有人效上限，人手只看缺一半停业 */
+export const capFactor = () => 1;
+export const usersNow = (s, p, t) => usersAt(p, t);
 /** 止损：关掉，不再进钱；研发费是沉没成本 */
 export function closeProduct(s, id, t) { const p = tech(s).products.find((x) => x.id === id); if (!p || p.stage === 'closed') return false; p.stage = 'closed'; p.closedAt = t; return true; }
 /** 有科技：所有产业管理效率 +3%（数字化） */

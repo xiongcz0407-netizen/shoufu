@@ -1,21 +1,21 @@
 // 设计41 / 46 / 47 看盘界面（开发2）：看盘那一块（开始 / 结束；设计63 去掉了「现在看一眼」）、看盘消息弹框（10 股 / 半仓 / 全仓，设计90）、照她说的挂单（条件单表）、消息「重要」里的按钮
-import { earnAt } from './earn.js?v=6a9355f4';   // 设计65：挂单写百分比
-import { whyToast } from './invest.js?v=6a9355f4';   // 设计62：钱不够一键从个人账户转入
-import * as SK from '../core/stocks.js?v=6a9355f4';
-import * as TR from '../core/trade.js?v=6a9355f4';
-import * as LK from '../core/look.js?v=6a9355f4';
-import * as I from '../core/inbox.js?v=6a9355f4';
-import { SEC_BY_ID } from '../config/secretaries.js?v=6a9355f4';
-import { fmtMoney } from '../core/format.js?v=6a9355f4';
-import { asset, hasAsset } from '../platform/assets.js?v=6a9355f4';
-import { game } from '../game.js?v=6a9355f4';
-import { now } from '../core/clock.js?v=6a9355f4';
-import { h, openPanel, toast } from './dom.js?v=6a9355f4';
-import { addActionUi } from './inbox.js?v=6a9355f4';
-import * as WSM from '../core/ws.js?v=6a9355f4';   // 设计47
-import { attrs as secAttrs } from '../core/posts.js?v=6a9355f4';
-import { isTraining } from '../core/training.js?v=6a9355f4';
-import { itemIcon, goBuyHtml, bindGoBuy } from './coupon.js?v=6a9355f4';   // 设计53 投资券
+import { earnAt } from './earn.js?v=c1e580cd';   // 设计65：挂单写百分比
+import { whyToast } from './invest.js?v=c1e580cd';   // 设计62：钱不够一键从个人账户转入
+import * as SK from '../core/stocks.js?v=c1e580cd';
+import * as TR from '../core/trade.js?v=c1e580cd';
+import * as LK from '../core/look.js?v=c1e580cd';
+import * as I from '../core/inbox.js?v=c1e580cd';
+import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
+import { fmtMoney } from '../core/format.js?v=c1e580cd';
+import { asset, hasAsset } from '../platform/assets.js?v=c1e580cd';
+import { game } from '../game.js?v=c1e580cd';
+import { now } from '../core/clock.js?v=c1e580cd';
+import { h, openPanel, toast } from './dom.js?v=c1e580cd';
+import { addActionUi } from './inbox.js?v=c1e580cd';
+import * as WSM from '../core/ws.js?v=c1e580cd';   // 设计47
+import { attrs as secAttrs } from '../core/posts.js?v=c1e580cd';
+import { isTraining } from '../core/training.js?v=c1e580cd';
+import { itemIcon, goBuyHtml, bindGoBuy } from './coupon.js?v=c1e580cd';   // 设计53 投资券
 
 const W = SK.SCFG.watch; const WSC = W.ws;
 const SCAN_MIN = WSC.scanTicks * SK.SCFG.tickSec / 60;   // 设计67：每 2.5 分钟自动看一次（不取整）
@@ -29,8 +29,8 @@ const busy = () => !!document.querySelector('.story, .panel-mask, .full, .naming
 /** 设计46 / 90：10 股 / 半仓 / 全仓 三个按钮（10 股固定；半仓全仓按这一刻的投资账户现金算；不够 1 股的灰掉；三个都不够写「钱不够」） */
 function posBtns(s, code, px, i = 0, edit = false, lock = false, tp = null) {   // 设计65：tp 给了就在每个按钮下面写「到了赚 +¥X，+x%」
   const ed = edit ? `<button class="btn sm lk-edit" data-i="${i}" ${lock ? 'disabled' : ''}>改</button>` : '';
-  const ops = LK.posOptions(s, code, px, { noImpact: true });   /* 设计108 */ if (!ops.some((o) => o.n >= 1)) return `<div class="lk-pos"><span class="lk-none">钱不够</span>${ed}</div>`;
-  return `<div class="lk-pos">${ops.map((o) => `<button class="btn sm ${o.n >= 1 && !lock ? 'gold' : ''}" data-i="${i}" data-q="${o.k}" ${o.n >= 1 && !lock ? '' : 'disabled'}>${o.name}<small>${o.n >= 1 ? `${fmtMoney(o.amt)}·${o.n.toLocaleString()}股` : '不够 1 股'}</small>${o.n >= 1 && tp ? `<small class="lk-earn">${earnAt(tp, px, o.n)}</small>` : ''}</button>`).join('')}${ed}</div>`;
+  const ops = LK.posOptions(s, code, px, { noImpact: true });   /* 设计108 */ const room = SK.roomN(s, code);   /* 设计124 */ if (room < 1) return `<div class="lk-pos"><span class="lk-none">已买满（每只最多 ${SK.HOLD.maxPct * 100}%）</span>${ed}</div>`; if (!ops.some((o) => o.n >= 1)) return `<div class="lk-pos"><span class="lk-none">钱不够</span>${ed}</div>`;
+  return `<div class="lk-pos">${ops.map((o) => `<button class="btn sm ${o.n >= 1 && !lock ? 'gold' : ''}" data-i="${i}" data-q="${o.k}" ${o.n >= 1 && !lock ? '' : 'disabled'}>${o.name}${o.k === 'all' && o.n >= room ? `<small>最多还能买 ${room.toLocaleString()} 股</small>` : ''}<small>${o.n >= 1 ? `${fmtMoney(o.amt)}·${o.n.toLocaleString()}股` : '不够 1 股'}</small>${o.n >= 1 && tp ? `<small class="lk-earn">${earnAt(tp, px, o.n)}</small>` : ''}</button>`).join('')}${ed}</div>`;
 }
 
 /** 照她说的挂单：条件单表填好（价、股数都能改），点「挂单」才挂 */

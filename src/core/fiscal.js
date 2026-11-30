@@ -1,15 +1,16 @@
 // 财务补全（第 2-15 项，设计15 V0.2 + 设计17 V0.2）：年度汇算清缴、欠税滞纳金和征信、一般纳税人进项抵扣（房租、杂费、装修设备）、
 // 个人纳税记录（股票、进口、境外所得……）、财务总监报税台词、销售提成、员工满意度、家族办公室
-import { capAdd } from './cap.js?v=6a9355f4';   // 设计79：有上限的列表（config/caps.js）
-import * as BK from './books.js?v=6a9355f4';   // 设计79 第三版
-import CFG from '../config/fiscal.json?v=6a9355f4' with { type: 'json' };
-import { TAX } from './companytax.js?v=6a9355f4';
-import { pay, receive } from './ledger.js?v=6a9355f4';
-import { holder, isSec } from './posts.js?v=6a9355f4';
-import { addMsg } from './inbox.js?v=6a9355f4';
-import { MONTH_MS, YEAR_MS } from './gametime.js?v=6a9355f4';
-import { SEC_BY_ID } from '../config/secretaries.js?v=6a9355f4';
-import { IND_BY_ID } from '../config/industries.js?v=6a9355f4';
+import { addLoadFix } from './loadfix.js?v=c1e580cd';
+import { capAdd } from './cap.js?v=c1e580cd';   // 设计79：有上限的列表（config/caps.js）
+import * as BK from './books.js?v=c1e580cd';   // 设计79 第三版
+import CFG from '../config/fiscal.json?v=c1e580cd' with { type: 'json' };
+import { TAX } from './companytax.js?v=c1e580cd';
+import { pay, receive } from './ledger.js?v=c1e580cd';
+import { holder, isSec } from './posts.js?v=c1e580cd';
+import { addMsg } from './inbox.js?v=c1e580cd';
+import { MONTH_MS, YEAR_MS } from './gametime.js?v=c1e580cd';
+import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
+import { IND_BY_ID } from '../config/industries.js?v=c1e580cd';
 
 export const FICFG = CFG;
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -70,25 +71,11 @@ export function payWelfare(s, staff, end) {
   s.period.other = (s.period.other || 0) + amt; return amt;
 }
 
-// ---------- 家族办公室：资产管家、投资经理、收藏顾问的工资和提成改由个人出 ----------
-export const familyOffice = (s) => !!(s.family && s.family.on);
-export const FO_POSTS = CFG.familyOffice.posts;
-/** 这个秘书的工资谁发：家族办公室开着、她在资产管家 / 投资经理 / 收藏顾问 → 个人 */
-export function payerOfSec(s, id) {
-  if (!familyOffice(s)) return 'company';
-  for (const k of FO_POSTS) if ((s.positions || {})[k] === id) return 'personal';
-  return 'company';
-}
-/** 资产类职位的提成谁出 */
-export const payerOfPost = (s, key) => (familyOffice(s) && FO_POSTS.includes(key) ? 'personal' : 'company');
-export function openFamilyOffice(s, t) {
-  const F = CFG.familyOffice; if (familyOffice(s)) return { ok: false, why: '已经成立了' };
-  if ((s.title || 0) < F.title) return { ok: false, why: `称号要「${['打工人', '小老板', '老板', '企业家'][F.title]}」` };
-  if (!pay(s, { wallet: 'personal', cat: 'family_office', amount: F.setupFee, party: '律师事务所', note: '成立家族办公室（注册、章程、律师费）' }, t)) return { ok: false, why: `个人现金不够 ${fmt(F.setupFee)}` };
-  s.family = { on: true, at: t }; return { ok: true };
-}
-export function closeFamilyOffice(s) { if (s.family) s.family.on = false; return { ok: true }; }
-
+// ---------- 设计118：家族办公室去掉，资产管家、投资经理、收藏顾问的工资、提成一律从公司出（老流水的 family_office 类别照样能显示） ----------
+export const familyOffice = () => false;
+export const FO_POSTS = [];
+export const payerOfSec = () => 'company';
+export const payerOfPost = () => 'company';
 // ---------- 欠税：公司账户交税交成负数 = 欠税，按日 0.05% 滞纳金；连续 3 个月影响征信 ----------
 export function arrears(s, end, bankRef) {
   const owe = s.company < 0 ? -s.company : 0; const A = (s.taxArrears = s.taxArrears || { streak: 0 });
@@ -146,3 +133,5 @@ export function monthAfter(s, m, end, tx, bankRef) {
   if (line && !(s.flags && s.flags.quietCfo)) addMsg(s, { kind: 'report', type: 'cfo_tax', from: line.who, title: `${SEC_BY_ID[line.who].name}：本月报税`, body: line.text }, end);
   return a;
 }
+
+addLoadFix((s) => { if (s && s.family) delete s.family; }); // 设计118

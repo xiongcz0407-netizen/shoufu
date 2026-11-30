@@ -3,27 +3,27 @@
 // 每件三个按钮：去参加（小场景，ui/agenda.js；宴会、慈善、讲座、私人场合选车 / 表 / 西装 / 女伴）/ 派人代去（效果一半，马上结算）/ 推掉；没有「答应」、没有失约
 // 出差也在邀请箱里，点「出发」起占 N 个游戏日（这期间别的只能派人代去）；外部事件（大项目节点、对手进攻、地产、经营会）用 pushEvent 放进日程
 // 存档 s.agenda = { day 补到第几天, seq, items: [{ id, at, kind, title, tier, host, line, sec, status: invite / done / declined, ext, ref, days, city, purpose, from }], away 出差 { id, until }, net 人脉, gov 政府关系, log, fresh 刚来的（界面提示）, offNew 离线来的几个 }
-import { capAdd } from './cap.js?v=6a9355f4';   // 设计79：有上限的列表（config/caps.js）
-import C from '../config/agenda.json?v=6a9355f4' with { type: 'json' };
-import { IND_BY_ID } from '../config/industries.js?v=6a9355f4';
-import { SEC_BY_ID } from '../config/secretaries.js?v=6a9355f4';
-import { RIVALS } from '../config/rivals.js?v=6a9355f4';
-import { DAY_MS, dayIndex, addFx, addRep, isShop, dayRev } from './manage.js?v=6a9355f4';
-import { postOfSec, attrs } from './posts.js?v=6a9355f4';
-import { isTraining } from './training.js?v=6a9355f4';
-import { isScouting } from './busy.js?v=6a9355f4';
-import { addAttrHook } from './boss.js?v=6a9355f4';
-import { addFavor, addLove } from './affection.js?v=6a9355f4';
-import { afterDate } from './love.js?v=6a9355f4';   // 设计56
-import { addMsg } from './inbox.js?v=6a9355f4';
-import { pay } from './ledger.js?v=6a9355f4';
-import { netWorth } from './economy.js?v=6a9355f4';
-import { rivalState } from './battle.js?v=6a9355f4';
-import { ITEM } from './assets.js?v=6a9355f4';
-import { rideId } from './ride.js?v=6a9355f4'; // 设计71 座驾
-import * as LX from './luxury.js?v=6a9355f4';
-import * as STY from './styles.js?v=6a9355f4'; // V3-05 女伴按款式
-import * as LT from './late.js?v=6a9355f4'; // 开发1 V3-01：大项目节点、对手进攻、地产决策的消息
+import { capAdd } from './cap.js?v=c1e580cd';   // 设计79：有上限的列表（config/caps.js）
+import C from '../config/agenda.json?v=c1e580cd' with { type: 'json' };
+import { IND_BY_ID } from '../config/industries.js?v=c1e580cd';
+import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
+import { RIVALS } from '../config/rivals.js?v=c1e580cd';
+import { DAY_MS, dayIndex, addFx, addRep, isShop, dayRev } from './manage.js?v=c1e580cd';
+import { postOfSec, attrs } from './posts.js?v=c1e580cd';
+import { isTraining } from './training.js?v=c1e580cd';
+import { isScouting } from './busy.js?v=c1e580cd';
+import { addAttrHook } from './boss.js?v=c1e580cd';
+import { addFavor, addLove } from './affection.js?v=c1e580cd';
+import { afterDate } from './love.js?v=c1e580cd';   // 设计56
+import { addMsg } from './inbox.js?v=c1e580cd';
+import { pay } from './ledger.js?v=c1e580cd';
+import { netWorth } from './economy.js?v=c1e580cd';
+import { rivalState } from './battle.js?v=c1e580cd';
+import { ITEM } from './assets.js?v=c1e580cd';
+import { rideId } from './ride.js?v=c1e580cd'; // 设计71 座驾
+import * as LX from './luxury.js?v=c1e580cd';
+import * as STY from './styles.js?v=c1e580cd'; // V3-05 女伴按款式
+import * as LT from './late.js?v=c1e580cd'; // 开发1 V3-01：大项目节点、对手进攻、地产决策的消息
 export { C as AGENDA_CFG, DAY_MS };
 
 
@@ -46,7 +46,14 @@ export const away = (s, t) => { const a = ag(s).away; return a && t < a.until ? 
 const EXT = new Set(['meeting', 'project', 'attack', 'realestate']);
 const TRIP_HOOK = { make: null };
 export const setTripMaker = (fn) => { TRIP_HOOK.make = fn; };   // core/trip.js 挂：出差邀请的城市、目的、天数
-function title(s, k, vars) { return pick(C.kinds[k].titles, vars.r).replace('{tier}', C.tiers[vars.tier]).replace('{host}', vars.host).replace('{line}', vars.line || '门店').replace('{sec}', vars.secName || '秘书'); }
+/** 设计120 发射直播：星穹航天开了（≥ 1 级）才出 */
+export const launchOk = (s) => !!(s.inds && s.inds.aerospace && (s.inds.aerospace.level || 1) >= 1);
+function launchTitle(s, r) {
+  const K = C.kinds.launch; const X = s.aero || {}; const rd = Object.entries(X.rnd || {}).find(([, v]) => v && !v.done);   // 研发项目做着的时候，可能是首飞观礼
+  if (rd && r() < 0.5) return rd[0] === '2' ? K.rdTitle2 : K.rdTitle;
+  return pick(K.titles, r).replace('{n}', (X.n || 0) + 1).replace('{sat}', pick(K.sats, r));
+}
+function title(s, k, vars) { if (k === 'launch') return launchTitle(s, vars.r); return pick(C.kinds[k].titles, vars.r).replace('{tier}', C.tiers[vars.tier]).replace('{host}', vars.host).replace('{line}', vars.line || '门店').replace('{sec}', vars.secName || '秘书'); }
 /** 来 n 个新邀请（出差同时只有一个） */
 /** 算不算同一件：同一种事 + 同一条线（视察）/ 同一个标题（别的） */
 export const keyOf = (x) => `${x.kind}|${x.kind === 'inspect' ? x.line : x.kind === 'trip' ? 'trip' : x.title}`;
@@ -66,6 +73,7 @@ export function generate(s, n, t, rnd = Math.random) {
       if (k === 'inspect' && !shops.length) k = 'banquet';
       const host = pick(C.hosts, rnd); const line = shops.length ? IND_BY_ID[pick(shops, rnd)].name : ''; const inviter = k === 'datesec' ? pick(secs, rnd) : null;
       if (k === 'datesec' && !inviter) continue;
+      if (k === 'launch' && !launchOk(s)) continue;   // 设计120：航天没开不出
       const c = { at: t, kind: k, tier, host, line, sec: inviter, status: 'invite', from: sc };
       c.title = title(s, k, { r: rnd, tier, host, line, secName: inviter ? SEC_BY_ID[inviter].name : '' });
       if (have.has(keyOf(c))) continue; it = c;
@@ -119,7 +127,7 @@ export const freshText = (s, xs) => `${scheduler(s) ? '老板，' : '日程：'}
 export const byId = (s, id) => ag(s).items.find((x) => x.id === id);
 export function decline(s, id, t = ag(s).now || 0) { const it = byId(s, id); if (!it || it.status !== 'invite') return { ok: false, why: '已经处理过了' }; it.status = 'declined'; it.doneAt = t; return { ok: true }; }
 export function whyDelegate(s, it, secId) {
-  if (!it || it.status !== 'invite' || it.ext || it.kind === 'trip' || it.kind === 'datesec') return '这件不能代';
+  if (!it || it.status !== 'invite' || it.ext || it.kind === 'trip' || it.kind === 'datesec' || it.kind === 'launch') return '这件不能代';
   if (!secId || !free(s, secId)) return '她现在走不开';
   return null;
 }
@@ -143,6 +151,7 @@ export function gainText(s, it) {
   if (it.kind === 'talk' || it.kind === 'media') L.push('股价小涨');
   if (it.kind === 'charity') L.push(`政府关系 +${K.gov}（要捐款）`);
   if (it.kind === 'datesec' && it.sec && SEC_BY_ID[it.sec]) L.push(`${SEC_BY_ID[it.sec].name}好感 +${K.favor}`);
+  if (it.kind === 'launch') L.push(`带的秘书好感 +${K.favor}、爱慕 +${K.love}`);
   if (needDress(it)) L.push('女伴好感、爱慕涨');
   return L.join('，');
 }
@@ -191,6 +200,10 @@ export function resolve(s, it, sel, t, opts = {}, rnd = Math.random) {
   const comp = !opts.delegated && sel && sel.sec && s.secs[sel.sec] ? sel.sec : null;
   if (comp && needDress(it)) { addFavor(s, comp, 3); addLove(s, comp, it.kind === 'private' ? K.love : 0.5); res.comp = comp; }
   if (it.kind === 'datesec' && it.sec && s.secs[it.sec]) { const l0 = s.secs[it.sec].love; addFavor(s, it.sec, Math.round(K.favor * m)); const lv = addLove(s, it.sec, Math.round(K.love * m * 10) / 10, { cross: true }); if (lv.stageUp) res.loveUp = { id: it.sec, r: lv }; const tk = afterDate(s, it.sec, l0, t); if (tk) { res.token = { id: it.sec, ...tk }; res.lines.push(`${SEC_BY_ID[it.sec].name}：「${tk.line}」`); } /* 设计56：日程里她约你也算约会（能跨门、提起信物） */  res.lines.push(`${SEC_BY_ID[it.sec].name}好感 +${Math.round(K.favor * m)}`); }
+  if (it.kind === 'launch') {   // 设计120：带她看发射——好感 +10、爱慕 +2、人脉 +1；不碰航天收入和成功率
+    const w = sel && sel.sec && s.secs[sel.sec] ? sel.sec : null; net(K.net);
+    if (w) { addFavor(s, w, K.favor); const lv = addLove(s, w, K.love); if (lv && lv.stageUp) res.loveUp = { id: w, r: lv }; res.comp = w; res.lines.push(`${SEC_BY_ID[w].name}好感 +${K.favor}、爱慕 +${K.love}`); }
+  }
   if (res.net) res.lines.unshift(`人脉 ${res.net > 0 ? '+' : ''}${res.net}`);
   it.status = 'done'; it.doneAt = t; it.res = { m: res.m, delegated: !!opts.delegated, score };
   capAdd(s, 'agenda.log', A.log, { t, id: it.id, text: `${opts.delegated ? `${SEC_BY_ID[it.del] ? SEC_BY_ID[it.del].name : '秘书'}代你去了` : '去了'}${it.title}：${res.lines.join('，') || '没什么收获'}` });

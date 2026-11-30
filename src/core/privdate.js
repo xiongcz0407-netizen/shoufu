@@ -1,15 +1,15 @@
 // 设计83 第四节 私密约会：恋人（爱慕 ≥ 80）+ 有符合条件的座驾才出现；不收钱；设计86：精力 ≥ E_COST.privMin（100）才能开始，结束精力清空，不限次数
 // 算一次约会：次数 +1、爱慕 +10、好感 +20（照设计56 门规则，能跨门）
-import { E_COST, energy, doEnergy } from './manage.js?v=6a9355f4';
-import { recordDate } from './dates.js?v=6a9355f4';
-import { isTraining } from './training.js?v=6a9355f4';
-import { privRideId, rideItem, nameOf } from './ride.js?v=6a9355f4';
-import { homeInfo } from './home.js?v=6a9355f4';   // 设计95 住哪套（设计94）
-import { hasPrivPlace, pickPriv, stageOf } from './datelib.js?v=6a9355f4';
-import { stockingsOf } from './styles.js?v=6a9355f4';
-import { STOCKING_GIFT } from '../config/story/index.js?v=6a9355f4';
-import { localDay } from './afterlines.js?v=6a9355f4';
-import { addLoadFix } from './loadfix.js?v=6a9355f4';
+import { E_COST, energy, doEnergy } from './manage.js?v=c1e580cd';
+import { recordDate } from './dates.js?v=c1e580cd';
+import { isTraining } from './training.js?v=c1e580cd';
+import { privRideId, rideItem, nameOf } from './ride.js?v=c1e580cd';
+import { homeInfo } from './home.js?v=c1e580cd';   // 设计95 住哪套（设计94）
+import { hasPrivPlace, pickPriv, stageOf } from './datelib.js?v=c1e580cd';
+import { stockingsOf } from './styles.js?v=c1e580cd';
+import { STOCKING_GIFT } from '../config/story/index.js?v=c1e580cd';
+import { localDay } from './afterlines.js?v=c1e580cd';
+import { addLoadFix } from './loadfix.js?v=c1e580cd';
 
 export const PRIV_MIN_LOVE = 80, PRIV_LOVE = 10, PRIV_FAVOR = 20;
 /** key → 座驾哪一类、地点名、背景（第一张没图用第二张） */
@@ -18,10 +18,19 @@ export const PRIV_PLACES = {
   car: { kind: 'car', name: '车里', bg: ['bg_car_night', 'bg_date_4'] },
   jet: { kind: 'plane', name: '私人飞机', bg: ['bg_jet_cabin', 'bg_hangar'] },
   yacht: { kind: 'yacht', name: '游艇', bg: ['bg_date_3'] },
+  spacehotel: { kind: 'space', name: '太空酒店', bg: ['bg_spacehotel', 'bg_hotel_night'] },   // 设计120：航天 15 级（太空运输，要巨头）后开放；剧情在 私密约会_<id>.json 的 places.spacehotel（每人 5 场）
 };
+// ---------- 设计120 太空酒店：坐自家星穹航天的飞船上去；不要座驾，只看航天等级 ----------
+export const SPACE_LV = 15;
+/** 航天等级：先按 s.inds.aerospace 读；开发1 航天线的 id / 等级字段不一样就 setAeroLevel 换掉 */
+let aeroLv = (s) => { const I = s.inds || {}; const x = I.aerospace || I.space || I.aero; return (x && (x.level || x.lv)) || 0; };
+export const setAeroLevel = (fn) => { aeroLv = fn; };
+export const aeroLevel = (s) => aeroLv(s) || 0;
+export const spaceOpen = (s) => aeroLevel(s) >= SPACE_LV;
 /** 这一处私密约会用哪台：{ id, name, cabin } 或 null（没符合条件的 → 不出现） */
 export function privRide(s, key) {
   if (key === 'home') { const h = homeInfo(s); return h && { ...h, cabin: h.big ? 'big' : 'small' }; }   // 设计95：{ id, name 去括号, city, big }
+  if (key === 'spacehotel') return spaceOpen(s) ? { id: 'spacehotel', name: '星穹航天的飞船', cabin: null } : null;   // 设计120
   const P = PRIV_PLACES[key]; const id = privRideId(s, P.kind); if (!id) return null;
   const it = rideItem(P.kind, id); return { id, name: nameOf(P.kind, id), cabin: P.kind === 'plane' ? it.cabin || 'small' : null };
 }

@@ -1,20 +1,19 @@
 // 第 P-06 项（设计25 第五节）：前期炒股 —— 条件单、打新股、看盘、炒股周报
 // 条件单每跳检查（挂在 stocks.js 的 addStepHook 上，离线补算一样走）；打新、利息、周报按时间走 tick()（在线 ticker 和 core/offcap.js 都叫）
-import { capAdd } from './cap.js?v=6a9355f4';   // 设计79：有上限的列表（config/caps.js）
-import * as IDLE from './idle.js?v=6a9355f4';   // 设计72
-import { shortWhy } from './invest.js?v=6a9355f4';   // 设计62
-import { dropOrphans } from './orphans.js?v=6a9355f4';
-import * as SK from './stocks.js?v=6a9355f4';
-import { pay, receive } from './ledger.js?v=6a9355f4';
-import { addContract } from './contracts.js?v=6a9355f4';
-import { addMsg } from './inbox.js?v=6a9355f4';
-import { MONTH_MS, YEAR_MS } from './gametime.js?v=6a9355f4';
-import { profitMul } from './calib.js?v=6a9355f4';
-import { isTraining } from './training.js?v=6a9355f4';
-import { attrs as secAttrs } from './posts.js?v=6a9355f4';
-import { SEC_BY_ID } from '../config/secretaries.js?v=6a9355f4';
-import { netWorth } from './economy.js?v=6a9355f4';
-import { addAssetHook } from './assets.js?v=6a9355f4';
+import { capAdd } from './cap.js?v=c1e580cd';   // 设计79：有上限的列表（config/caps.js）
+import { shortWhy } from './invest.js?v=c1e580cd';   // 设计62
+import { dropOrphans } from './orphans.js?v=c1e580cd';
+import * as SK from './stocks.js?v=c1e580cd';
+import { pay, receive } from './ledger.js?v=c1e580cd';
+import { addContract } from './contracts.js?v=c1e580cd';
+import { addMsg } from './inbox.js?v=c1e580cd';
+import { MONTH_MS, YEAR_MS } from './gametime.js?v=c1e580cd';
+import { profitMul } from './calib.js?v=c1e580cd';
+import { isTraining } from './training.js?v=c1e580cd';
+import { attrs as secAttrs } from './posts.js?v=c1e580cd';
+import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
+import { netWorth } from './economy.js?v=c1e580cd';
+import { addAssetHook } from './assets.js?v=c1e580cd';
 
 const C = SK.SCFG; const O = C.orders, I = C.ipo, W = C.weekly;
 export const DAY = MONTH_MS / 30;
@@ -107,6 +106,9 @@ export function inOrders(s) {
   out.cash = r2(out.cash); out.value = r2(out.cash + Object.entries(out.shares).reduce((a, [c, n]) => a + n * (m.px[c] || 0), 0)); return out;
 }
 export const orderValue = (s) => inOrders(s).value;
+/** 设计124：挂着的买单占多少股（包括联动组里还没生效的抄底单）——算进 3% 上限 */
+export const pendingBuy = (s, code) => { const m = s.mkt; if (!m || !m.orders) return 0; let n = 0; for (const o of m.orders) if (o.code === code && o.kind === 'buy') n += o.n || 0; return n; };
+SK.setPendingBuy(pendingBuy);
 export const { myShares, myShareValue, myHoldings } = SK;   // V0.2.16：放在 stocks.js（分红也要用），这里转一下
 addAssetHook({ value: (s) => orderValue(s) });
 // ---------- 设计57 补仓：按成本价马上成交（不碰盘口、不动股价、不算滑点；佣金、过户费照收），并进挂着的卖单或持仓；不算跟单次数 ----------
@@ -125,7 +127,7 @@ export const topUpCost = (cost, n) => { const gross = r2(cost * n); const f = fe
 /** 三个按钮：[{ k, name, n（100 股一手，0 = 不够一手）, cost, total, tp: { px, gain }, sl: { px, loss } }] */
 export function topUpOptions(s, code) {
   const T = topUpBox(s, code); if (!T) return []; const cash = Math.max(0, availCash(s)); const R = 1 + C.fees.commission + C.fees.transfer;
-  const capN = Math.max(0, Math.ceil(SK.BY[code].shares * 1e8 * C.stake.notice) - 1 - ((SK.myShares(s)[code] || { n: 0 }).n));   // 个人 5% 以下
+  const capN = SK.roomN(s, code);   // 设计124：每只最多 3%（含挂单）
   const tp = T.outs.find((o) => o.kind === 'tp'), sl = T.outs.find((o) => o.kind === 'sl');
   return POSK.map((x) => {
     const amt = cash * x.f; let n = Math.floor(Math.min(capN, amt / (T.cost * R)) / LOT) * LOT; while (n > 0 && topUpCost(T.cost, n).total > amt + 1e-9) n -= LOT;
@@ -138,7 +140,7 @@ export function topUp(s, code, n, t = Date.now()) {
   const m = s.mkt; const T = topUpBox(s, code); n = Math.floor(n); if (!T) return { ok: false, why: '没有这只的持仓' };
   if (n < LOT || n % LOT) return { ok: false, why: '补仓按 100 股一手' };
   const q = topUpCost(T.cost, n); if (availCash(s) < q.total - 1e-9) return { ok: false, why: shortWhy(q.total - availCash(s)), short: q.total - availCash(s) };
-  if (((SK.myShares(s)[code] || { n: 0 }).n + n) / (SK.BY[code].shares * 1e8) >= C.stake.notice - 1e-12) return { ok: false, why: `个人最多买到 ${C.stake.notice * 100}% 以下` };
+  if (n > SK.roomN(s, code)) return { ok: false, why: SK.fullWhy(s, code), full: true };   // 设计124
   const x = SK.BY[code];
   const ct = addContract(s, { prefix: 'JG', kind: 'stock', title: '交割单', parties: [['股东', s.bossName || '老板'], ['券商', '华太正券']], subject: `补仓 ${x.name}（${code}）${n.toLocaleString()} 股，按成本价 ${T.cost}`, rows: [['成交金额', q.gross, '按成本价'], ['佣金', q.commission, '0.025%，最低 5 元'], ['过户费', q.transfer, '0.001%']], total: q.total, wallet: 'personal' }, t);
   pay(s, { wallet: 'invest', cat: 'stock_buy', amount: q.gross, ref: ct.no, party: '证券账户', note: `补仓（按成本价）：${x.name} ${n} 股 × ${T.cost}` }, t);
@@ -148,6 +150,7 @@ export function topUp(s, code, n, t = Date.now()) {
     if (!T.outs.includes(T.box)) { const g = T.box; if (g.n != null) g.n += n; if (g.cost != null) g.cost = r2(g.cost + q.total); }   // 联动组：g.n、g.cost 跟着加（盈亏按全部股数算）
   } else m.hold[code].n += n;   // 成本不变（按成本价补）
   if (m.wk) { const f = m.wk.f[code] || (m.wk.f[code] = { buy: 0, sell: 0 }); f.buy = r2(f.buy + q.total); }
+  SK.checkBig(s, code, t);   // 设计124
   return { ok: true, n, cost: T.cost, total: q.total, gross: q.gross, fees: q.fees, into: T.box ? 'order' : 'hold', slip: ct };
 }
 /** 玩家自己卖（个股页的卖出 / 全部卖出）：只卖持仓里剩下的 */
@@ -225,15 +228,17 @@ export function whyNotOrder(s, o) {
   if (!(o.n >= 1)) return '最少 1 股'; if (!(o.px > 0)) return '填一个价格';
   { const B = SK.band(m, o.code); if (B.up != null && (o.px > B.up + 1e-9 || (o.kind !== 'sl' && o.px < B.dn - 1e-9))) return `挂单价要在今天跌停 ${B.dn} 和涨停 ${B.up} 之间`; }   // 设计41 第九节；V0.2.14 小修：止损可以挂在跌停价下面（一定低于买价）
   if (o.kind !== 'buy' && o.on !== false) { const k = sellable(s, o.code); if (k < o.n) return `持股只有 ${k.toLocaleString()} 股`; }   // 设计43：卖单挂上就把股票划走
+  if (o.kind === 'buy' && o.n > SK.roomN(s, o.code)) return SK.fullWhy(s, o.code);   // 设计124：挂单 + 持有不超过 3%
   if (o.kind === 'buy' && o.on !== false) { const need = buyCost(s, o.code, o.px, o.n, { noImpact: !!o.noImpact }); if (availCash(s) < need - 1e-9) return shortWhy(need - Math.max(0, availCash(s))); }   // 设计43：买单挂上就扣钱
   return null;
 }
 export function addOrder(s, o, t = Date.now()) {
+  if (o.kind === 'buy') { const r = SK.roomN(s, o.code); if (r > 0 && o.n > r) o = { ...o, n: r, clamped: true }; }   // 设计124：超出的部分自动减到刚好买满
   const why = whyNotOrder(s, o); if (why) return { ok: false, why };
   const m = tr(s, t); const x = { id: ++m.ordSeq, code: o.code, kind: o.kind, px: r2(o.px), n: Math.floor(o.n), at: t };
   if (!holdCash(s, x, t)) return { ok: false, why: shortWhy(Math.max(0, needHold(s, x) - availCash(s))), short: Math.max(0, needHold(s, x) - availCash(s)) };
   if (!holdShares(s, x)) return { ok: false, why: `持股只有 ${sellable(s, x.code).toLocaleString()} 股` };
-  m.orders.push(x); return { ok: true, order: x, held: x.hold || 0 };
+  m.orders.push(x); return { ok: true, order: x, held: x.hold || 0, clamped: !!o.clamped };
 }
 /** 撤单：钱退回投资账户、股票退回持仓（o.back 退了多少钱、o.backN 退了多少股）。成交时 filled = true：钱转付股款、股票放回持仓马上卖 */
 export function cancelOrder(s, id, filled = false, t = Date.now()) {
@@ -247,6 +252,7 @@ export function cancelOrder(s, id, filled = false, t = Date.now()) {
 export function addGroup(s, legs, meta = {}, t = Date.now()) {
   const m = tr(s, t); if (m.orders.length + legs.length > O.max) return { ok: false, why: `最多同时挂 ${O.max} 张（现在 ${m.orders.length} 张）` };
   const ins = legs.filter((x) => x.role === 'in'); if (ins.length !== 1) return { ok: false, why: '联动单要一张开头的单子' };
+  if (ins[0].kind === 'buy') { const r = SK.roomN(s, ins[0].code); if (r > 0 && ins[0].n > r) legs = legs.map((l) => ({ ...l, n: Math.min(l.n, r) })); }   // 设计124：开头买单超过 3% 自动减到刚好买满（止盈止损跟着）
   for (const l of legs) { const why = whyNotOrder(s, { ...l, on: l.role === 'in', noImpact: meta.src === 'watch' }); if (why) return { ok: false, why }; }   // 设计108：看盘单按不算滑点算钱
   const g = (m.grpSeq = (m.grpSeq || 0) + 1); m.grps = m.grps || {};
   m.grps[g] = { src: meta.src || '', code: ins[0].code, at: t, lu: !!meta.lu, cost: 0, n: 0 }; if (meta.hold) m.grps[g].hold = meta.hold; if (meta.sellBy != null) m.grps[g].sellBy = meta.sellBy; if (meta.etaBuy != null) { m.grps[g].etaBuy = meta.etaBuy; m.grps[g].etaSell = meta.etaSell; }   // 设计60   // 设计59：从挂单起 10 分钟（sellBy 那一跳）到了按现价卖   // 设计51：买入成交后 hold 跳没卖掉按现价卖
@@ -353,6 +359,7 @@ function ipoTick(s, t, rnd) {
       c.drawn = true; const at = c.open + I.drawDay * DAY;
       if (c.sub) {
         let w = 0; for (let i = 0; i < c.sub.lots; i++) if (rnd() < I.winRate) w++;
+        w = Math.min(w, Math.floor(SK.roomN(s, c.code) / I.lotShares));   // 设计124：打新也受 3% 上限管
         c.win = w;
         if (w) { const amt = r2(w * I.lotShares * x.price); if (pay(s, { wallet: 'invest', cat: 'ipo_pay', amount: amt, party: x.name, note: `新股中签缴款 ${w} 签 × ${I.lotShares} 股 × ${x.price}` }, at)) { c.paid = w * I.lotShares; addMsg(s, { kind: 'system', type: 'ipo', title: `中签了！${x.name} ${w} 签`, body: `缴款 ${fmt(amt)}，${I.listDay - I.drawDay} 个游戏天后上市` }, at); ipoPop(s, { k: 'win', code: c.code, name: x.name, n: w * I.lotShares }); } else addMsg(s, { kind: 'system', type: 'ipo', title: `${x.name} 中签 ${w} 签，个人现金不够缴款，算放弃`, body: `要 ${fmt(amt)}` }, at); }
         else { addMsg(s, { kind: 'system', type: 'ipo', title: `${x.name}：没中签（申购 ${c.sub.lots} 签）`, body: `每签中签率 ${(I.winRate * 100).toFixed(1)}%` }, at); ipoPop(s, { k: 'miss', code: c.code, name: x.name, n: 0 }); }
@@ -363,7 +370,7 @@ function ipoTick(s, t, rnd) {
       const at = c.open + I.listDay * DAY; const pop = popOf(c.code);
       m.px[c.code] = Math.max(C.model.minPrice, r2(x.price * (1 + pop))); m.fv[c.code] = x.price * (1 + pop * I.fvKeep);
       m.hist[c.code] = [x.price, m.px[c.code]]; m.long[c.code] = [m.px[c.code]]; m.ipoOn.push(c.code);
-      if (c.paid) { m.hold[c.code] = { n: c.paid, cost: x.price, at }; const f = m.wk.f[c.code] || (m.wk.f[c.code] = { buy: 0, sell: 0 }); f.buy = r2(f.buy + c.paid * x.price); }
+      if (c.paid) { m.hold[c.code] = { n: c.paid, cost: x.price, at }; SK.checkBig(s, c.code, at); const f = m.wk.f[c.code] || (m.wk.f[c.code] = { buy: 0, sell: 0 }); f.buy = r2(f.buy + c.paid * x.price); }
       addMsg(s, { kind: 'system', type: 'ipo', title: `${x.name} 上市，首日 ${pop >= 0 ? '+' : ''}${(pop * 100).toFixed(0)}%${pop < 0 ? '（破发）' : ''}`, body: c.paid ? `你中的 ${c.paid} 股现在值 ${fmt(c.paid * m.px[c.code])}（成本 ${fmt(c.paid * x.price)}）` : '已经进股票列表，可以买卖' }, at);
       ipoPop(s, { k: 'list', code: c.code, name: x.name, n: c.paid || 0, pop: r2(pop) });   // 设计90
       capAdd(s, 'mkt.ipo.done', ip.done, { code: c.code, sub: c.sub ? c.sub.lots : 0, win: c.win || 0, paid: c.paid || 0, pop: r2(pop) });
@@ -402,4 +409,4 @@ export function tick(s, t, rnd = Math.random) {
   if (!s.mkt) return null;
   tr(s, t); ipoTick(s, t, rnd); for (const fn of TICK_HOOKS) fn(s, t); return weekly(s, t);
 }
-SK.addStepHook((s, tk) => { if (!s.mkt) return; checkOrders(s, tk); timeUp(s, tk); dropOrphans(s.mkt); IDLE.step(s, tk); });   // V0.2.16：每跳清孤儿卖单；设计72：投资账户闲钱生息
+SK.addStepHook((s, tk) => { if (!s.mkt) return; checkOrders(s, tk); timeUp(s, tk); dropOrphans(s.mkt); });   // V0.2.16：每跳清孤儿卖单（设计116：闲钱生息去掉）

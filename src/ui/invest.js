@@ -1,17 +1,16 @@
 // 设计62 投资账户（开发2）：股票页顶上的「投资账户 ¥X」条、转账弹框、钱不够一键转入、财务页三个账户、老存档第一次说明
-import * as IV from '../core/invest.js?v=6a9355f4';
-import * as BK from '../core/books.js?v=6a9355f4';   // 设计79 第三版
-import * as SK from '../core/stocks.js?v=6a9355f4';
-import * as TR from '../core/trade.js?v=6a9355f4';
-import * as IDLE from '../core/idle.js?v=6a9355f4';   // 设计72
-import { fmtMoney } from '../core/format.js?v=6a9355f4';
-import { game } from '../game.js?v=6a9355f4';
-import { now } from '../core/clock.js?v=6a9355f4';
-import { h, openPanel, toast } from './dom.js?v=6a9355f4';
+import * as IV from '../core/invest.js?v=c1e580cd';
+import * as BK from '../core/books.js?v=c1e580cd';   // 设计79 第三版
+import * as SK from '../core/stocks.js?v=c1e580cd';
+import * as TR from '../core/trade.js?v=c1e580cd';
+import { fmtMoney } from '../core/format.js?v=c1e580cd';
+import { game } from '../game.js?v=c1e580cd';
+import { now } from '../core/clock.js?v=c1e580cd';
+import { h, openPanel, toast } from './dom.js?v=c1e580cd';
 
 const DIRS = [['personal', 'invest', '个人 → 投资'], ['invest', 'personal', '投资 → 个人'], ['invest', 'company', '投资 → 公司'], ['company', 'invest', '公司 → 投资']];
 const NOTE = {
-  'personal>invest': '免费，马上到。股票、打新、投资经理都只用投资账户里的钱；没在用的钱自动生息，年化 8%。',
+  'personal>invest': '免费，马上到。股票、打新、投资经理都只用投资账户里的钱。',
   'invest>personal': '免费，马上到。挂单里冻着的钱、持仓不能转，先卖掉或撤单。',
   'invest>company': '算注资：不交税，记进公司「实收资本」，出一张《增资确认书》。钱进了公司只能分红拿回来。',
   'company>invest': '算分红：公司代扣 20% 个税，到手 80% 进投资账户。要留够两个月工资，贷款资金不能分。',
@@ -37,9 +36,8 @@ export function totalHtml(s, pxOf = null) {
 
 /** 股票页顶上：投资账户 ¥X　[转入] [转出] */
 export function investBar(s, redraw) {
-  const td = IDLE.today(s, now());
   const el = h('div', 'iv-bar', `<div><small>投资账户（可用现金）</small><b>${fmtMoney(IV.cashOf(s))}</b><small>个人现金 ${fmtMoney(s.cash)}</small></div><button class="btn sm gold iv-in">转入</button><button class="btn sm iv-out">转出</button>
-    <div class="iv-total" data-ivtotal>${totalHtml(s)}</div>    <div class="iv-idle">闲钱自动生息 · 年化 ${Math.round(IDLE.rate() * 100)}% · 今天 <b>+${td >= 100 ? fmtMoney(td) : `¥${td.toFixed(2)}`}</b></div>`);   // 设计72
+    <div class="iv-total" data-ivtotal>${totalHtml(s)}</div>`);   // 设计116：闲钱生息那行去掉
   el.querySelector('.iv-in').onclick = () => openTransfer('personal', 'invest', redraw);
   el.querySelector('.iv-out').onclick = () => openTransfer('invest', 'personal', redraw);
   return el;

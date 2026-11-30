@@ -66,19 +66,6 @@
    "base": 30000,
    "unlockTitle": 1,
    "auth": 0
-  },
-  "ipo": {
-   "name": "投融资总监",
-   "icon": "icon_post_ipo",
-   "attrs": [
-    "social",
-    "wit"
-   ],
-   "base": 60000,
-   "raiseRate": 0.005,
-   "unlockTitle": 2,
-   "auth": 0,
-   "_说明": "设计23 第三节：交际 + 智慧，基本月薪 6 万 + 融资额 0.5%；估值多谈 5%～15%（按本事）、对赌松一档、谈判成功率加成；上市审核问询少、减持时机提醒给开发2 用（capital.ipoPower）。设计16 写企业家解锁，A / B 轮在老板阶段，提前到老板"
   }
  },
  "assistantBase": 9000,
@@ -122,6 +109,8 @@
  },
  "manager": {
   "revK": 0.8,
+  "bonusK": 1.0,
+  "_bonusK": "设计114：店长加成 = 本事 × bonusK，加在利润上（满 +100%，对口 ×1.1）",
   "costK": 0.15,
   "accidentBelow": 30,
   "accidentP": 0.1,
@@ -169,11 +158,6 @@
   }
  },
  "outsource": {
-  "ipo": {
-   "name": "FA 财务顾问",
-   "fee": 30000,
-   "_说明": "外包投融资：每月 3 万，按本事 30 算"
-  },
   "manager": {
    "name": "职业经理人",
    "manage": 50,
@@ -208,7 +192,7 @@
    "invest"
   ],
   "s02_su": [
-   "ipo"
+   "manager_aerospace"
   ],
   "s05_jiang": [
    "collector"
@@ -242,5 +226,5 @@
   ]
  },
  "bestBoost": 1.1,
- "_best": "设计99：每人一个擅长职位，6 个总监类各一人不重复，其余 5 人是店长（manager = 便利店、餐饮、服装、地产、物流店长）；设计100：manager_tech / manager_media 留给 s12_wen / s13_bai。坐在对口职位上本事 ×bestBoost"
+ "_best": "设计99：每人一个擅长职位，6 个总监类各一人不重复，其余 5 人是店长（manager = 便利店、餐饮、服装、地产、物流店长）；设计100：manager_tech / manager_media 留给 s12_wen / s13_bai。坐在对口职位上本事 ×bestBoost；设计117：投融资总监去掉，苏曼琳擅长航天店长 manager_aerospace（设计120）"
 }

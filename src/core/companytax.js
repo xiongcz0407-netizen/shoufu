@@ -1,11 +1,11 @@
 // 公司交税（设计15 第二节 1）：增值税 + 附加每游戏月；企业所得税每游戏季度预缴；分红代扣 20% 个税
-import { capAdd } from './cap.js?v=6a9355f4';   // 设计79：有上限的列表（config/caps.js）
-import * as BK from './books.js?v=6a9355f4';   // 设计79 第三版
-import TAX from '../config/tax.json?v=6a9355f4' with { type: 'json' };
-import { pay, receive, canPay } from './ledger.js?v=6a9355f4';
-import { MONTH_MS } from './gametime.js?v=6a9355f4';
-import { addContract } from './contracts.js?v=6a9355f4';
-import { plOf } from './pl.js?v=6a9355f4';   // 设计93：月度利润按利润表口径
+import { capAdd } from './cap.js?v=c1e580cd';   // 设计79：有上限的列表（config/caps.js）
+import * as BK from './books.js?v=c1e580cd';   // 设计79 第三版
+import TAX from '../config/tax.json?v=c1e580cd' with { type: 'json' };
+import { pay, receive, canPay } from './ledger.js?v=c1e580cd';
+import { MONTH_MS } from './gametime.js?v=c1e580cd';
+import { addContract } from './contracts.js?v=c1e580cd';
+import { plOf } from './pl.js?v=c1e580cd';   // 设计93：月度利润按利润表口径
 export { TAX };
 
 const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);

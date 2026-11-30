@@ -1,11 +1,11 @@
 // 秘书职位（设计16）和秘书工资（设计17 第二节）：数据、任免、效率、加成、工资、谈加薪
 // 注意：不 import economy（economy 要用这里的店长加成）
-import P from '../config/posts.json?v=6a9355f4' with { type: 'json' };
-import { SEC_BY_ID } from '../config/secretaries.js?v=6a9355f4';
-import { IND_BY_ID } from '../config/industries.js?v=6a9355f4';
-import { MONTH_MS } from './gametime.js?v=6a9355f4';
-import { addMsg } from './inbox.js?v=6a9355f4';
-import { POST_LINES } from '../config/post-lines.js?v=6a9355f4';
+import P from '../config/posts.json?v=c1e580cd' with { type: 'json' };
+import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
+import { IND_BY_ID } from '../config/industries.js?v=c1e580cd';
+import { MONTH_MS } from './gametime.js?v=c1e580cd';
+import { addMsg } from './inbox.js?v=c1e580cd';
+import { POST_LINES } from '../config/post-lines.js?v=c1e580cd';
 export { P as POSTS_CFG };
 
 export const OUT = 'outsource';
@@ -17,7 +17,7 @@ export const indOf = (key) => (key.startsWith('manager_') ? key.slice(8) : null)
 export const postName = (key) => (kindOf(key) === 'manager' ? `店长·${(IND_BY_ID[indOf(key)] || {}).name || ''}` : P.posts[key].name);
 /** 现在有哪些职位（阶段一：每条产业线一个店长、财务总监、资产管家） */
 export function postKeys(s) {
-  return ['cfo', 'biz', 'ipo', 'steward', 'invest', 'collector', ...Object.keys(s.inds).map((id) => 'manager_' + id)]; // 总监类放上面，店长按产业排在下面（验收：商务总监要一眼看到）
+  return ['cfo', 'biz', 'steward', 'invest', 'collector', ...Object.keys(s.inds).map((id) => 'manager_' + id)]; // 总监类放上面，店长按产业排在下面（验收：商务总监要一眼看到）
 }
 export const postLocked = (s, key) => (s.title < P.posts[kindOf(key)].unlockTitle ? `升到「${['打工人', '小老板', '老板', '企业家'][P.posts[kindOf(key)].unlockTitle]}」开放` : noStore(s, indOf(key)) ? '还没开店' : null);
 /** 设计58：还没开的线（空着起步、0 家）不能派店长。不 import economy，这里自己看 */
@@ -84,8 +84,10 @@ export function power(s, key, t = nowOf(s)) {
   return mainAttr(s, who, key) / 100 * efficiency(s, who, key, t) * (bestFor(who, key) ? (P.bestBoost || 1) : 1); // 设计99：对口 ×1.1
 }
 /** 店长加成：收入 ×(1 + 本事 × 0.8)、进货成本 ×(1 − 本事 × 0.15) */
-export const managerRevMult = (s, indId) => 1 + power(s, 'manager_' + indId) * P.manager.revK;
-export const managerCostMult = (s, indId) => 1 - power(s, 'manager_' + indId) * P.manager.costK;
+/** 设计114：店长加成 = 本事 × bonusK（满 +100%，对口 ×1.1 → +110%），加在利润上；不再压进货 */
+export const managerBonus = (s, indId) => power(s, 'manager_' + indId) * (P.manager.bonusK ?? 1);
+export const managerRevMult = (s, indId) => 1 + managerBonus(s, indId);
+export const managerCostMult = () => 1;
 /** 资产管家：维护费折扣、卖出回收价、排队时间（第 12 项用） */
 export const stewardUpkeepMult = (s) => (isSec(holder(s, 'steward')) ? 1 - power(s, 'steward') * P.steward.upkeepK : 1);
 export const stewardSellRate = (s) => (isSec(holder(s, 'steward')) ? P.steward.sellBase + Math.min(1, attrs(s, holder(s, 'steward')).social / 100) * P.steward.sellK : P.steward.sellBase);

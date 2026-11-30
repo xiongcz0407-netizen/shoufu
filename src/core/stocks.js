@@ -1,21 +1,23 @@
 // 股票 + 投资经理（第 2-09 项，设计12、设计14 第二节 6、设计16 投资经理）
 // 50 只（设计54），每 30 秒一跳，一直开盘；跳数按服务器时间算（同一跳谁算都一样），离线回来一跳一跳补（最多 7 天）
 // 每跳 ln P += β·M（大盘，牛 / 熊 / 震荡）+ B（板块）+ σ·ε + κ·(ln F − ln P) + 新闻跳空；随机数 = hash(名字, 跳数)，固定种子
-// 设计62：只能用投资账户的钱买（个人现金先转进投资账户）；佣金、过户费、卖出印花税、大单滑点；交割单进档案柜；分红按持有时间扣个税；持股 5% 举牌公告，30% 进度
+// 设计62：只能用投资账户的钱买（个人现金先转进投资账户）；佣金、过户费、卖出印花税、大单滑点；交割单进档案柜；分红按持有时间扣个税
+// 设计124（V1.0.0）：每只最多持有总股本 3%（capN / roomN / capInfo），买满秘书来说「大股东」（addBigHook）；分红每个游戏月一次进个人账户；举牌去掉
 // 投资经理（秘书职位）：你划一笔钱 + 风格（稳健 / 平衡 / 进取）+ 止损线，按大盘走 + 她的超额（智慧）；新闻前一跳有概率提前给判断
-import { capAdd } from './cap.js?v=6a9355f4';   // 设计79：有上限的列表（config/caps.js）
-import CFG from '../config/stocks.json?v=6a9355f4' with { type: 'json' };
-import { pay, receive } from './ledger.js?v=6a9355f4';
-import { addContract } from './contracts.js?v=6a9355f4';
-import { addAssetHook } from './assets.js?v=6a9355f4';
-import { shortWhy } from './invest.js?v=6a9355f4';   // 设计62 投资账户（身价挂钩、钱不够的说法）
-import { holder, isSec, attrs as secAttrs, efficiency, OUT } from './posts.js?v=6a9355f4';
-import { MONTH_MS, YEAR_MS } from './gametime.js?v=6a9355f4';
+import { capAdd } from './cap.js?v=c1e580cd';   // 设计79：有上限的列表（config/caps.js）
+import CFG from '../config/stocks.json?v=c1e580cd' with { type: 'json' };
+import { pay, receive } from './ledger.js?v=c1e580cd';
+import { addContract } from './contracts.js?v=c1e580cd';
+import { addAssetHook } from './assets.js?v=c1e580cd';
+import { shortWhy } from './invest.js?v=c1e580cd';   // 设计62 投资账户（身价挂钩、钱不够的说法）
+import { holder, isSec, attrs as secAttrs, efficiency, OUT } from './posts.js?v=c1e580cd';
+import { MONTH_MS, YEAR_MS } from './gametime.js?v=c1e580cd';
 const YEAR_H = YEAR_MS / 3600e3; // 游戏一年 = 现实多少小时（V0.2.10：144）
-import { taxRec, payerOfPost } from './fiscal.js?v=6a9355f4';
-import { profitMul } from './calib.js?v=6a9355f4';
-import { TITLES } from '../config/titles.js?v=6a9355f4';
-import { now as clockNow } from './clock.js?v=6a9355f4';   // 设计90：手动买卖按「现在」的显示价
+import { taxRec, payerOfPost } from './fiscal.js?v=c1e580cd';
+import { profitMul } from './calib.js?v=c1e580cd';
+import { TITLES } from '../config/titles.js?v=c1e580cd';
+import { now as clockNow } from './clock.js?v=c1e580cd';   // 设计90：手动买卖按「现在」的显示价
+import { addMsg } from './inbox.js?v=c1e580cd';   // 设计124：月分红消息
 
 export const SCFG = CFG;
 export const STOCKS = CFG.stocks;
@@ -238,24 +240,46 @@ function slip(s, code, n, side, q, t, extra = []) {
   return addContract(s, { prefix: 'JG', kind: 'stock', title: '交割单', parties: [['股东', s.bossName || '老板'], ['券商', '华太正券']], subject: `${side === 'buy' ? '买入' : '卖出'} ${x.name}（${code}）${n.toLocaleString()} 股，成交价 ${q.exec}${q.impact ? `（大单滑点 ${(q.impact * 100).toFixed(2)}%）` : ''}`,
     rows: [['成交金额', q.gross, ''], ['佣金', q.commission, '0.025%，最低 5 元'], ['过户费', q.transfer, '0.001%'], ...(q.stamp ? [['印花税', q.stamp, '卖出 0.05%']] : []), ...extra], total: q.total, wallet: 'invest' }, t);
 }
-/** 全仓（任务板 V0.2.11 第 1e 项）：budget 以内（含佣金过户费、大单滑点）最多能买几股；cap 是最多还能买到几股（个人 5%、公司 30% 的线） */
+/** 全仓（任务板 V0.2.11 第 1e 项）：budget 以内（含佣金过户费、大单滑点）最多能买几股；cap 是最多还能买到几股（设计124：每只 3%） */
 export function maxBuyN(s, code, budget, cap = Infinity, px = null) {
   const p = px > 0 ? px : price(s, code); if (!(p > 0) || !(budget > 0)) return 0;
   let lo = 0, hi = Math.max(0, Math.min(cap, Math.floor(budget / p) + 1));
   while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (quote(s, code, mid, 'buy', px).total <= budget + 1e-9) lo = mid; else hi = mid - 1; }
   return lo;
 }
-/** 个人全仓：投资账户全部现金（设计62），个人最多买到 5% 以下 */
-export const maxBuyMe = (s, code, px = null) => { const h = (mkt(s).hold[code] || { n: 0 }).n; const cap = Math.ceil(CFG.stake.notice * BY[code].shares * 1e8 - 1e-6) - 1 - h; return maxBuyN(s, code, freeCash(s), Math.max(0, cap), px); };   // 设计90：px = 手动买的显示价
+/** 个人全仓：投资账户全部现金（设计62），最多买到还能买的（设计124：每只 3%） */
+export const maxBuyMe = (s, code, px = null) => maxBuyN(s, code, freeCash(s), roomN(s, code), px);   // 设计90：px = 手动买的显示价
 /** 全部卖出：手里能卖的（质押的不算） */
 export const maxSellMe = (s, code) => { const h = mkt(s).hold[code]; return h ? Math.max(0, h.n - (h.pledged || 0)) : 0; };   // 设计43：挂在卖单里的股票已经划出持仓
 /** 投资账户能花的（设计62） */
 export const availCash = (s) => freeCash(s);
+// ---------- 设计124 每只最多持有总股本 3% ----------
+export const HOLD = CFG.hold;
+/** 这只最多能有几股：总股本 × 3%，向下取到 10 股 */
+export const capN = (code) => { const x = BY[code]; return x ? Math.floor(x.shares * 1e8 * HOLD.maxPct / HOLD.lot + 1e-9) * HOLD.lot : 0; };
+let pendingBuyOf = () => 0; export const setPendingBuy = (fn) => { pendingBuyOf = fn; };   // core/trade.js：挂着的买单股数
+let mgrHeldOf = () => 0; export const setMgrHeld = (fn) => { mgrHeldOf = fn; };   // core/mgr.js：投资经理这一轮手上（买了 / 要买、还没卖）的股数
+/** 已经占的：我的股数（含卖单里的）+ 投资经理手上的 */
+export const heldN = (s, code) => ((myShares(s)[code] || { n: 0 }).n) + mgrHeldOf(s, code);
+/** 已经占的 + 挂着的买单 */
+export const usedN = (s, code) => heldN(s, code) + pendingBuyOf(s, code);
+/** 还能买几股（0 = 买满了） */
+export const roomN = (s, code) => Math.max(0, capN(code) - usedN(s, code));
+/** 个股页：{ cap 最多几股, held 已持有, pend 挂单, used, room, pct 已持有 ÷ 上限, full } */
+export function capInfo(s, code) { const cap = capN(code); const held = heldN(s, code); const pend = pendingBuyOf(s, code); const used = held + pend; return { cap, held, pend, used, room: Math.max(0, cap - used), pct: cap > 0 ? Math.min(1, held / cap) : 0, full: used >= cap }; }
+export const fullWhy = (s, code) => { const r = roomN(s, code); return r > 0 ? `最多还能买 ${r.toLocaleString()} 股（每只最多持有总股本 ${HOLD.maxPct * 100}%）` : `已买满（每只最多持有总股本 ${HOLD.maxPct * 100}%）`; };
+/** 买满时（一只只说一次，卖掉再买满不再说）：fn(s, code, t) —— core/bigholder.js 挂进来（秘书弹框 + 消息） */
+const BIG_HOOKS = []; export const addBigHook = (fn) => { BIG_HOOKS.push(fn); };
+export function checkBig(s, code, t = Date.now()) {
+  const m = mkt(s, t); if (!BY[code] || heldN(s, code) < capN(code)) return false;
+  m.big = m.big || {}; if (m.big[code]) return false; m.big[code] = t;
+  for (const fn of BIG_HOOKS) fn(s, code, t); return true;
+}
 export function buy(s, code, n, t = Date.now(), opts = {}) {   // opts.live：手动买，按显示价成交（设计90）
   n = Math.floor(n); if (!unlocked(s)) return { ok: false, why: '还不能开户' }; if (n < 1) return { ok: false, why: '最少 1 股' };
   if (!(mkt(s, t).px[code] > 0)) return { ok: false, why: '还没上市' };
   if (onBoard(mkt(s, t), code) === 'up') return { ok: false, why: '封在涨停，买不进（等开板）' };   // 设计41 第九节
-  const m0 = mkt(s, t); const have = (m0.hold[code] || { n: 0 }).n; if ((have + n) / (BY[code].shares * 1e8) >= CFG.stake.notice - 1e-12) return { ok: false, why: `个人最多买到 ${CFG.stake.notice * 100}% 以下（只算投资）；要举牌、要约、控股，用「公司买」` };   // 验收阶段三：个人买只算投资
+  if (n > roomN(s, code)) return { ok: false, why: fullWhy(s, code), full: true };   // 设计124：每只最多 3%
   const q = quote(s, code, n, 'buy', opts.px > 0 ? opts.px : opts.live ? showPx(mkt(s, t), code, t) : null, { noImpact: !!opts.noImpact }); if (freeCash(s) < q.total - 1e-6) return { ok: false, why: shortWhy(q.total - freeCash(s)), short: q.total - freeCash(s) };
   const ct = slip(s, code, n, 'buy', q, t);
   pay(s, { wallet: 'invest', cat: 'stock_buy', amount: q.gross, ref: ct.no, party: '证券账户', note: `买入 ${BY[code].name} ${n} 股` }, t);
@@ -263,7 +287,8 @@ export function buy(s, code, n, t = Date.now(), opts = {}) {   // opts.live：�
   const m = mkt(s, t); const h = m.hold[code] || (m.hold[code] = { n: 0, cost: 0, at: t });
   if (!h.n) h.at = t; h.cost = r2((h.cost * h.n + q.total) / (h.n + n)); h.n += n;
   flow(m, code, 'buy', q.total); m.bought = (m.bought || 0) + 1;   // 第 P-06 项：周报、新手目标
-  return { ok: true, quote: q, slip: ct, stake: stake(s, code) };
+  const big = checkBig(s, code, t);   // 设计124：买满秘书来说
+  return { ok: true, quote: q, slip: ct, big };
 }
 // ---------- 设计61 炒股今天和累计赚了多少（只算卖掉的；投资经理在自己的账上，不走这里）----------
 const plDay = (t) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -296,13 +321,8 @@ function flow(m, code, side, amt, gain) {
   const w = m.wk; if (!w) return; const f = w.f[code] || (w.f[code] = { buy: 0, sell: 0 });
   f[side] = r2(f[side] + amt); if (side === 'sell') w.sells.push(gain);
 }
-/** 公司持股比例（验收阶段三：举牌、要约、控股只算公司买的）；每过一个 5% 举牌公告一次，股价跳一下 */
-export function stake(s, code) {
-  const m = mkt(s); const h = (m.coHold || {})[code]; const pct = h ? h.n / (BY[code].shares * 1e8) : 0;
-  const lv = Math.floor(pct / CFG.stake.notice + 1e-9); const was = m.told[code] === true ? 1 : (m.told[code] || 0);
-  let notice = false; if (lv > was) { m.told[code] = lv; notice = true; const j = CFG.stake.jump || 0; m.px[code] = r2(m.px[code] * (1 + j)); m.fv[code] *= 1 + j; capAdd(s, 'mkt.news', (m.news = m.news || []), { kind: 'stock', target: code, good: true, title: `${BY[code].name}：举牌公告，${s.companyName || '神秘买家'}持股达到 ${lv * CFG.stake.notice * 100}%`, jump: j, tick: m.tick, t: m.tick * TICK }); }
-  return { pct, notice, level: lv * CFG.stake.notice, toTender: Math.min(1, pct / CFG.stake.tender) };
-}
+/** 持股比例（占总股本）。设计124：举牌公告去掉（不再发新闻、不跳价）；pct = 我的股数 ÷ 总股本 */
+export function stake(s, code) { const pct = ((myShares(s)[code] || { n: 0 }).n) / (BY[code].shares * 1e8); return { pct, notice: false, level: 0, toTender: 0 }; }
 export const holdings = (s) => Object.entries(mkt(s).hold).map(([code, h]) => ({ code, ...h, value: r2(h.n * price(s, code)), pnl: r2(h.n * price(s, code) - h.n * h.cost) }));
 export const holdValue = (s) => holdings(s).reduce((a, h) => a + h.value, 0);
 /** V0.2.16「我的股票（含挂在卖单里的）」：{ code: { n, cost, at } }——持仓 m.hold + 卖单组 g.sh / 卖单 o.sh（联动组的出场单放组里，同一组只算一份），同一只合并、成本按股数加权、at 取最早。
@@ -319,18 +339,23 @@ export const myHoldings = (s) => Object.entries(myShares(s)).map(([code, x]) => 
 /** 我的股票按现价算的市值（含卖单里的；不含买单里的钱） */
 export const myShareValue = (s) => r2(myHoldings(s).reduce((a, h) => a + h.value, 0));
 
-/** 分红：每真实 1 小时按「年股息率 ÷ 游戏一年的小时数」发；个税按持有时间（游戏时间） */
+/** 设计124 分红：所有持仓（含卖单里的）每个游戏月（现实 12 小时）发一次、进个人账户；金额 = 市值 × 股息率 × profitMul ÷ 12；离线按经过的游戏月补；个税按持有时间（游戏时间）；发的时候一条消息 */
 export function dividends(s, t) {
-  const m = mkt(s, t); const D = CFG.dividend; const per = D.everyMin * 60e3;
-  const n = Math.floor((t - m.divAt) / per); if (n <= 0) return [];
-  m.divAt += n * per; const out = [];
-  for (const h of myHoldings(s)) {   // V0.2.16：挂在卖单里的股票也分红
+  const m = mkt(s, t); const D = CFG.dividend;
+  if (m.divM == null) m.divM = m.divAt != null ? m.divAt : t;   // 设计124：从这一版起按游戏月（divAt 是原来按小时的，接着它算）
+  const n = Math.floor((t - m.divM) / MONTH_MS); if (n <= 0) return [];
+  m.divM += n * MONTH_MS; m.divAt = m.divM; const out = [];
+  for (const h of myHoldings(s)) {
     const x = BY[h.code]; if (!x.div) continue;
-    const amt = r2(h.value * x.div * profitMul() / YEAR_H * n * (D.everyMin / 60)); if (amt < 0.01) continue;
+    const amt = r2(h.value * x.div * profitMul() / 12 * n); if (amt < 0.01) continue;
     const held = t - h.at; const rate = held >= YEAR_MS ? 0 : held >= MONTH_MS ? D.taxMid : D.taxShort; const tax = r2(amt * rate);
     taxRec(s, { kind: '股息红利个税', base: amt, rate, amount: tax, t });
-    receive(s, { wallet: 'invest', cat: 'stock_div', amount: amt - tax, tax, party: x.name, note: `${x.name} 分红（持有${held >= YEAR_MS ? '满 1 年免税' : held >= MONTH_MS ? '1 个月～1 年，个税 10%' : '不到 1 个月，个税 20%'}）` }, t);
-    out.push({ code: h.code, amt, tax });
+    receive(s, { wallet: 'personal', cat: 'stock_div', amount: amt - tax, tax, party: x.name, note: `${x.name} 分红${n > 1 ? `（${n} 个月）` : ''}（持有${held >= YEAR_MS ? '满 1 年免税' : held >= MONTH_MS ? '1 个月～1 年，个税 10%' : '不到 1 个月，个税 20%'}）` }, t);
+    out.push({ code: h.code, amt, tax, net: r2(amt - tax), n: h.n });
+  }
+  if (out.length) {
+    const net = r2(out.reduce((a, x) => a + x.net, 0));
+    addMsg(s, { kind: 'system', type: 'stock_div', title: `${n > 1 ? `这 ${n} 个月` : '本月'}分红到账 ¥${fmt(net)}（${out.length} 只股票）`, body: `已经打到个人账户（税后）：\n${out.map((x) => `${BY[x.code].name}　${x.n.toLocaleString()} 股　+¥${fmt(x.net)}${x.tax ? `（个税 ¥${fmt(x.tax)}）` : ''}`).join('\n')}`, data: { rows: out.map((x) => ({ code: x.code, net: x.net, tax: x.tax })) } }, t);
   }
   return out;
 }

@@ -1,8 +1,8 @@
 // 财务报表（第 13 项，设计15 第三节 + 设计17 第三节）：从流水算利润表、个人收支、纳税、资产清单
-import * as BK from './books.js?v=6a9355f4';   // 设计79 第三版：报表数字从累加器拿
-import { CATS } from './ledger.js?v=6a9355f4';
-import { MONTH_MS, YEAR_MS } from './gametime.js?v=6a9355f4';
-import { INDUSTRIES } from '../config/industries.js?v=6a9355f4';
+import * as BK from './books.js?v=c1e580cd';   // 设计79 第三版：报表数字从累加器拿
+import { CATS } from './ledger.js?v=c1e580cd';
+import { MONTH_MS, YEAR_MS } from './gametime.js?v=c1e580cd';
+import { INDUSTRIES } from '../config/industries.js?v=c1e580cd';
 
 export const PERIODS = [['day', '今天'], ['month', '本月'], ['year', '本年'], ['all', '全部']];
 /** 时间段起点（游戏日 / 月 / 年，从开局算） */
@@ -30,8 +30,8 @@ const byCat = (rows, cats) => rows.filter((r) => !r.memo && cats.includes(r.cat)
 /** 公司利润表 */
 export const companyPL = (s, from, t) => plOf(periodRows(s, from, t));
 /** 利润表：在 core/pl.js（设计93：月底算月度利润也要用，拆出来免得循环引用） */
-export { plOf } from './pl.js?v=6a9355f4';
-import { plOf } from './pl.js?v=6a9355f4';
+export { plOf } from './pl.js?v=c1e580cd';
+import { plOf } from './pl.js?v=c1e580cd';
 /** 个人收支 */
 export const personal = (s, from, t) => personalOf(periodRows(s, from, t));
 export function personalOf(all) {
@@ -59,30 +59,30 @@ export function ledgerView(s, { wallet, cat, by, from }, t) {
 }
 
 // ---------- 第 2-15 项：资产负债表、资产清单 ----------
-import * as EC from './economy.js?v=6a9355f4';
-import { depositTotal, loanDebt } from './bank.js?v=6a9355f4';
-import { debt as bridgeDebt } from './rivalry.js?v=6a9355f4';
-import { equityOwed } from './equity.js?v=6a9355f4';
-import { payables } from './accrual.js?v=6a9355f4';
-import { fleetValue } from './logistics.js?v=6a9355f4';
-import { reValue } from './realestate.js?v=6a9355f4';
-import * as AS from './assets.js?v=6a9355f4';
-import * as YT from './yacht.js?v=6a9355f4';
-import * as LX from './luxury.js?v=6a9355f4';
-import * as AQ from './antique.js?v=6a9355f4';
-import * as OF from './offshore.js?v=6a9355f4';
-import * as SK from './stocks.js?v=6a9355f4';
-import * as TR from './trade.js?v=6a9355f4'; // 设计43 第二版：挂单中
-import { SEC_BY_ID } from '../config/secretaries.js?v=6a9355f4';
-import * as LMK from './landmark.js?v=6a9355f4';
-import { paidIn as paidInOf } from './companytax.js?v=6a9355f4';
+import * as EC from './economy.js?v=c1e580cd';
+import { depositTotal, loanDebt } from './bank.js?v=c1e580cd';
+import { debt as bridgeDebt } from './rivalry.js?v=c1e580cd';
+import { equityOwed } from './equity.js?v=c1e580cd';
+import { payables } from './accrual.js?v=c1e580cd';
+import { fleetValue } from './logistics.js?v=c1e580cd';
+import { reValue } from './realestate.js?v=c1e580cd';
+import * as AS from './assets.js?v=c1e580cd';
+import * as YT from './yacht.js?v=c1e580cd';
+import * as LX from './luxury.js?v=c1e580cd';
+import * as AQ from './antique.js?v=c1e580cd';
+import * as OF from './offshore.js?v=c1e580cd';
+import * as SK from './stocks.js?v=c1e580cd';
+import * as TR from './trade.js?v=c1e580cd'; // 设计43 第二版：挂单中
+import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
+import * as LMK from './landmark.js?v=c1e580cd';
+import { paidIn as paidInOf } from './companytax.js?v=c1e580cd';
 
 const r2b = (v) => Math.round(v * 100) / 100;
 const tot = (rows) => r2b(rows.reduce((a, r) => a + r[1], 0));
 /** 资产负债表：公司 + 个人；个人净资产 = 身价 */
 export function balanceSheet(s) {
   const P = payables(s);
-  const cA = [['公司账户', s.company || 0], ['银行存款（公司）', depositTotal(s, 'company')], [`经营估值（年净利 × 市盈率${EC.scaleK && EC.scaleK(s, 1) < 1 ? '，非上市规模折价' : ''}）`, EC.earningsValue(s)], ['收购来的公司（股权）', s.acquiredValue || 0], ['地产项目和持有物业', reValue(s)], ['物流车队（账面价值）', fleetValue(s)], ['地标建筑（估值）', LMK.value(s)], ['地标收购定金（共管账户）', LMK.escrow(s)]].filter((r) => Math.abs(r[1]) >= 0.01);
+  const cA = [['公司账户', s.company || 0], ['银行存款（公司）', depositTotal(s, 'company')], [`经营估值（过去 12 个游戏月税后净利 × 市盈率${EC.scaleK && EC.scaleK(s, 1) < 1 ? '，规模折价' : ''}）`, EC.earningsValue(s)], ['收购来的公司（股权）', s.acquiredValue || 0], ['地产项目和持有物业', reValue(s)], ['物流车队（账面价值）', fleetValue(s)], ['地标建筑（估值）', LMK.value(s)], ['地标收购定金（共管账户）', LMK.escrow(s)]].filter((r) => Math.abs(r[1]) >= 0.01);
   const cL = [['银行贷款（本金）', loanDebt(s)], ['瑞霖过桥融资', bridgeDebt(s)], ['应付股权转让款（收购分期）', equityOwed(s)], ['应付工资、房租、杂费', P.labor + P.rent + P.other + P.owed], ['应交税费（增值税、附加、所得税、待申报）', P.vat + P.surcharge + P.cit + P.due]].filter((r) => Math.abs(r[1]) >= 1);
   const company = { assets: cA, liabilities: cL, A: tot(cA), L: tot(cL) }; company.equity = r2b(company.A - company.L); company.stake = EC.stakeOf ? EC.stakeOf(s) : 1; company.paidIn = paidInOf(s); company.retained = r2b(company.equity - company.paidIn);
   const g = s.garage || { cars: [], houses: [], planes: [] }; const byKind = (k, f = () => true) => ((g[k] || []).filter((id) => AS.ITEM[id] && f(AS.ITEM[id])).reduce((a, id) => a + AS.sellPrice(s, id), 0));

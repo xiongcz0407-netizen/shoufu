@@ -1,35 +1,42 @@
 // 经济：产钱、升级、分店、派驻、身价、离线收益（纯函数，node 测试能跑）
-import { YEAR_MS } from './gametime.js?v=6a9355f4'; // V0.2.10 一个月 = 现实 12 小时
-import { whyCushion } from './cashflow.js?v=6a9355f4'; // V0.2.3 留够两个月工资（设计35）
-import { INDUSTRIES, IND_BY_ID, SEC_BONUS_PER_POINT, BRANCH_CAP, LOOK3_TITLE } from '../config/industries.js?v=6a9355f4';
-import * as CB from './calib.js?v=6a9355f4';
-import CAP from '../config/capital.json?v=6a9355f4' with { type: 'json' };
-import { TITLES } from '../config/titles.js?v=6a9355f4';
-import { pay, receive, accrue, canPay } from './ledger.js?v=6a9355f4';
-import { staffFactor, staffUp, PAY, estTotal } from './staff.js?v=6a9355f4';
-import { track } from './companytax.js?v=6a9355f4';
-import { payables } from './accrual.js?v=6a9355f4';
-import { visionIncome } from './boss.js?v=6a9355f4';
-import { managerRevMult, managerCostMult, stat } from './posts.js?v=6a9355f4';
-import { reValue } from './realestate.js?v=6a9355f4';
-import { logiRevPerSec, linkCogsMult, fleetValue } from './logistics.js?v=6a9355f4';
-import { techRevPerSec, techLink } from './tech.js?v=6a9355f4';
-import { liveRevPerSec, mediaLink } from './media.js?v=6a9355f4';
-import { lineK, lineCities, cityOpen, cityK, cityName, CITY_CFG, canOpenIn, roomCities, pickCity, registerCity, cityCap, cityCount } from './cities.js?v=6a9355f4';
-import { revK, debt } from './rivalry.js?v=6a9355f4';
-import { depositTotal, loanDebt, setNW } from './bank.js?v=6a9355f4';
-import { equityOwed } from './equity.js?v=6a9355f4';
+import { YEAR_MS } from './gametime.js?v=c1e580cd'; // V0.2.10 一个月 = 现实 12 小时
+import { whyCushion } from './cashflow.js?v=c1e580cd'; // V0.2.3 留够两个月工资（设计35）
+import { INDUSTRIES, IND_BY_ID, SEC_BONUS_PER_POINT, BRANCH_CAP, LOOK3_TITLE } from '../config/industries.js?v=c1e580cd';
+import * as CB from './calib.js?v=c1e580cd';
+import * as LD from './ladder.js?v=c1e580cd'; // 设计119 产业阶梯
+import CAP from '../config/capital.json?v=c1e580cd' with { type: 'json' };
+import TAXC from '../config/tax.json?v=c1e580cd' with { type: 'json' };
+import { TITLES } from '../config/titles.js?v=c1e580cd';
+import { pay, receive, accrue, canPay } from './ledger.js?v=c1e580cd';
+import { staffFactor, staffUp, PAY, estTotal } from './staff.js?v=c1e580cd';
+import { track } from './companytax.js?v=c1e580cd';
+import { payables } from './accrual.js?v=c1e580cd';
+import { visionIncome } from './boss.js?v=c1e580cd';
+import { managerBonus, stat } from './posts.js?v=c1e580cd';
+import { reValue, setReBonusHook } from './realestate.js?v=c1e580cd';
+import { linkCogsMult, fleetValue, logiBase, fleetUpCost, fleetBrCost, fleetGap, buyFleet } from './logistics.js?v=c1e580cd';
+import { techLink, techBase } from './tech.js?v=c1e580cd';
+import { mediaLink, mediaBase } from './media.js?v=c1e580cd';
+import { aeroBase, rndNeed, AERO_CFG } from './aerospace.js?v=c1e580cd'; // 设计120
+import { lineK, lineCities, cityOpen, cityK, cityName, CITY_CFG, canOpenIn, roomCities, pickCity, registerCity, cityCap, cityCount } from './cities.js?v=c1e580cd';
+import { revK, debt } from './rivalry.js?v=c1e580cd';
+import { depositTotal, loanDebt, setNW } from './bank.js?v=c1e580cd';
+import { equityOwed } from './equity.js?v=c1e580cd';
 
 /** 存档里的产业：{ store: { level, branches, spent, sec, staff, agency, openedAt } } */
 export function newIndustry(t = Date.now()) { return { level: 1, branches: 1, spent: 0, sec: null, staff: {}, agency: {}, openedAt: t }; }
 
 const MONTH_SEC = YEAR_MS / 12 / 1000; // 游戏一个月的秒数（跟 gametime.json yearHours 走）
 /** 升级费：门店三条线按真实经济（core/calib.js，升级是每家店都升，乘家数）；别的线照旧 */
-export const upgradeCost = (cfg, level, branches = 1) => cfg.retail ? Math.ceil(CB.upCostPerStore(cfg, level) * Math.max(1, branches)) : Math.ceil(cfg.upCost * Math.pow(cfg.upGrow, level - 1));
-/** 开分店费：门店 = 单店投资（现在的样子）× 城市系数（设计92 起不随家数涨）；物流照旧 */
-export const branchCost = (cfg, branches, city, level = 1) => branches === 0 && cfg.firstCost ? cfg.firstCost /* V0.2.1 第一家摊位 1 万 */ : cfg.retail ? Math.ceil(CB.branchCostAt(cfg, level, branches, city ? cityK(city) : 1)) : Math.ceil(cfg.branchCost * Math.pow(cfg.branchGrow, branches - 1) * (city ? cityK(city) : 1)); // 开店费乘城市系数
-export const upCostOf = (s, id) => upgradeCost(IND_BY_ID[id], s.inds[id].level, s.inds[id].branches);
-export const brCostOf = (s, id, city) => Math.ceil(branchCost(IND_BY_ID[id], s.inds[id].branches, city === undefined && IND_BY_ID[id].retail ? pickCity(s, id) : city, s.inds[id].level) * meetBr(s, id)); // V2-13 经营会「扩张」打折；设计92：门店不指定城市 = 自动挑的那个城市
+export const upgradeCost = (cfg, level, branches = 1) => cfg.retail ? Math.ceil(CB.upCostPerStore(cfg, level) * Math.max(1, branches)) : cfg.ladder ? LD.upCost(cfg, level, branches) : Math.ceil(cfg.upCost * Math.pow(cfg.upGrow, level - 1)); // 设计119：物流 / 科技 / 传媒 / 航天按阶梯
+/** 开分店费：门店 = 单店投资（现在的样子）× 城市系数（设计92 起不随家数涨）；物流 = 这个样子一个网点的投资 × 城市系数（设计115，不含车） */
+export const branchCost = (cfg, branches, city, level = 1) => branches === 0 && cfg.firstCost ? cfg.firstCost /* V0.2.1 第一家摊位 1 万 */ : cfg.retail ? Math.ceil(CB.branchCostAt(cfg, level, branches, city ? cityK(city) : 1)) : cfg.ladder ? Math.ceil(LD.investAt(cfg, lookIndex(cfg, level)) * (city ? cityK(city) : 1)) : Math.ceil(cfg.branchCost * Math.pow(cfg.branchGrow, branches - 1) * (city ? cityK(city) : 1));
+/** 设计115：物流升级 / 开网点要配的车钱（core/logistics.js 挂进来）：up(s, id) / br(s, id) → 金额；after(s, id, t, by) 付完钱自动把车配齐 */
+let FLEET = { up: (s, id) => (id === 'logistics' ? fleetUpCost(s) : 0), br: (s, id) => (id === 'logistics' ? fleetBrCost(s) : 0), after: (s, id, t, by) => { if (id === 'logistics') { const g = fleetGap(s); if (g.n > 0) buyFleet(s, g.n, t, by, true); } } }; export const setFleetHooks = (h) => { FLEET = { ...FLEET, ...h }; };
+export const upCostOf = (s, id) => upgradeCost(IND_BY_ID[id], s.inds[id].level, s.inds[id].branches) + (FLEET.up(s, id) || 0);
+export const brCostOf = (s, id, city) => Math.ceil(branchCost(IND_BY_ID[id], s.inds[id].branches, city === undefined && cityLine(id) ? pickCity(s, id) : city, s.inds[id].level) * meetBr(s, id)) + (FLEET.br(s, id) || 0); // V2-13 经营会「扩张」打折；设计92：门店不指定城市 = 自动挑的那个城市；设计115：物流含车
+/** 设计92 / 115：按城市分上限的线（门店、物流） */
+export const cityLine = (id) => !!IND_BY_ID[id] && (IND_BY_ID[id].retail || id === 'logistics');
 export function lookIndex(cfg, level) { let i = 0; cfg.looks.forEach((lv, k) => { if (level >= lv) i = k; }); return i; }
 
 /** 秘书属性（培养后的）；s.secs[id].attrs 有就用，没有用配置起点 */
@@ -44,42 +51,85 @@ export function secAttr(s, secId, key, secCfgById) {
 /** 第一轮的派驻加成：第 7 项起换成店长职位（core/posts.js），这里只给旧界面显示用 */
 export function secBonus(s, ind, secCfgById) {
   const id = Object.keys(s.inds).find((k) => s.inds[k] === ind);
-  return id ? managerRevMult(s, id) - 1 : 0;
+  return id ? managerBonus(s, id) : 0;
 }
 
-/** P-05 亲自经营 / 口碑 / 事件 / 大盘：营业额倍数、进货成本倍数 + 毛利点（core/manage.js 挂进来）；算估值时（VALUE_MODE）不算当天的临时加成 */
-let revHook = () => 1, cogsHook = () => [1, 0]; let VALUE_MODE = false;
-export const setManageHooks = (rev, cogs) => { revHook = rev; cogsHook = cogs; };
-const mgRev = (s, id) => (IND_BY_ID[id].retail ? revHook(s, id, VALUE_MODE) : 1);
+/** 设计114：门店的口碑 / 大盘 / 事件 / 亲自上阵 / 今日主推 / 广告人流（core/manage.js 挂进来）→ 一项项百分比 [{ k, name, v }]；算估值时（VALUE_MODE）不算当天的临时加成 */
+let revHook = () => []; let VALUE_MODE = false;
+export const setManageHooks = (parts) => { revHook = parts; };
 /** V2-08 选址（开发2，core/sites.js 挂进来）：每家分店按铺位的营业额系数（整条线平均）；开分店成功后记铺位 */
 let siteRev = () => 1, siteOpen = null;
-/** V2-05 商战抢份额（core/war.js 挂进来）：这条线这个月营收 +2% × 赢的回合数；估值不算 */
+/** V2-05 商战抢份额（core/war.js 挂进来）：惩罚 / 份额系数，照旧相乘；估值不算 */
 let warRev = () => 1; export const setWarHook = (fn) => { warRev = fn; }; const warK = (s, id) => (VALUE_MODE ? 1 : warRev(s, id));
-/** V2-13 每周经营会（开发2，core/meeting.js 挂进来）：这一周的营业额加成（估值时 VALUE_MODE 不算）、开分店的钱打折 */
+/** V2-13 每周经营会（开发2，core/meeting.js 挂进来）：这一周的加成（估值时 VALUE_MODE 不算）、开分店的钱打折 */
 let meetRev = () => 1, meetBr = () => 1;
 export const setMeetingHooks = (rev, br) => { meetRev = rev; meetBr = br; };
 export const setSiteHooks = (rev, open) => { siteRev = rev; siteOpen = open; };
-/** 一个产业每秒的营业收入（毛的，按在岗 / 编制打折） */
-let lateRev = () => 1; export const setLateHook = (fn) => { lateRev = fn; }; // V3-01 后期不挂机（core/late.js）：老板起全公司经营倍数
-/** 经营倍数作用在利润上：营业额加 (倍数 − 1) × 净利 ÷ (1 − 进货占比)，这样净利正好 × 倍数（门店按真实经济的净利率，别的线按 0.3 估） */
-function lateK(s, id) { const m = lateRev(s, VALUE_MODE); if (m === 1) return 1; const cfg = IND_BY_ID[id]; const ind = s.inds[id]; let share = 0.3;
-  if (cfg.retail && ind) { const rv = CB.gameRev(cfg, ind.level), c = CB.cogsAt(cfg, ind.level); if (rv > 0 && c < 1) share = Math.max(0.05, Math.min(1, CB.gameNet(cfg, ind.level) / (rv * (1 - c)))); }
-  else { const sh = s.late && s.late.share && s.late.share[id]; share = sh != null ? sh : 0.05; } /* 别的线按实际净利率（core/late.js 每天算一次），没算过按 5% 保守 */
-  return Math.max(0, 1 + (m - 1) * share); }
-export function industryRevenue(s, id, secCfgById) { const r = industryRevenue0(s, id, secCfgById); return r ? r * meetRev(s, id, VALUE_MODE) * lateK(s, id) : r; } // V2-13 经营会加成
-function industryRevenue0(s, id, secCfgById) {
-  const ind = s.inds[id]; const cfg = IND_BY_ID[id];
-  if (!ind || !cfg) return 0;
-  const boost = ((s.flags && s.flags.indBoost && s.flags.indBoost[id]) || 0) + visionIncome(s) + techLink(s) + mediaLink(s, id); // 有科技：管理效率 +3%；有传媒：服装餐饮广告 +5% // 收购对手给的加成 + 老板眼光（替换原来的豪宅加成）
-  if (cfg.kind === 'media') return liveRevPerSec(s) * (managerRevMult(s, id) + boost) * (staffFactor(s, id) > 0 ? 1 : 0); // 传媒：直播按主播人头（投拍另结）
-  if (cfg.kind === 'product') return techRevPerSec(s) * (managerRevMult(s, id) + boost) * (staffFactor(s, id) > 0 ? 1 : 0) * warK(s, id); // 科技：按上线产品；人手已经算在人效上限里，只留缺一半停业
-  if (cfg.kind === 'scale') return logiRevPerSec(s) * revK(s, id, lineCities(s, id)) * (managerRevMult(s, id) + boost) * staffFactor(s, id) * warK(s, id); // 物流：按人头和车，乘城市系数
-  if (!cfg.retail) return 0; // 地产：项目制，回款另算
-  return CB.gameRev(cfg, ind.level) / MONTH_SEC * ind.branches * revK(s, id, lineCities(s, id)) * (managerRevMult(s, id) + boost) * staffFactor(s, id) * mgRev(s, id) * siteRev(s, id) * warK(s, id); // 真实经济（core/calib.js）；城市系数：广州客单价低
+/** V3-01 / 设计114 投入度（core/late.js）：bonus(s, vm) = 投入度加成（按称号封顶、最低 0）；temp(s, vm) = 对手进攻的临时惩罚系数（相乘） */
+let lateBonus = () => 0, lateTemp = () => 1; export const setLateHook = (bonus, temp) => { lateBonus = bonus; if (temp) lateTemp = temp; };
+/** 设计119：物流 / 科技 / 传媒 / 航天的基础月净利（各自文件挂进来）：fn(s) → { net 现在的基础月净利, full 满产时的基础月净利 } */
+const LINE_BASE = { logistics: logiBase, tech: techBase, media: mediaBase, aerospace: aeroBase }; export const setLineBase = (id, fn) => { LINE_BASE[id] = fn; };
+
+// ---------- 设计114：所有加成加在一起、加在利润上 ----------
+// 每条线月净利 = 基础月净利 ×（1 + 所有加成之和）× 城市系数 × 惩罚系数（缺编、商战、对手进攻、选址）
+/** 这条线的经营加成，一项一项：[{ k, name, v }]（v 是百分比，0.3 = +30%） */
+export function bonusParts(s, id, vm = VALUE_MODE) {
+  const cfg = IND_BY_ID[id]; const out = []; if (!cfg) return out;
+  const add = (k, name, v) => { if (v && Math.abs(v) > 1e-9) out.push({ k, name, v }); };
+  add('manager', '店长', managerBonus(s, id));
+  add('vision', '老板眼光', visionIncome(s));
+  add('acq', '收购加成', (s.flags && s.flags.indBoost && s.flags.indBoost[id]) || 0);
+  add('link', '联动', techLink(s) + mediaLink(s, id) + (1 - linkCogsMult(s, id))); // 科技 +3%、传媒 +5%、物流（原来进货 −2%）+2%
+  if (cfg.retail) for (const p of revHook(s, id, vm) || []) add(p.k, p.name, p.v);
+  add('late', '投入度', lateBonus(s, vm));
+  add('meeting', '经营会', meetRev(s, id, vm) - 1);
+  return out;
 }
-/** 一个产业每秒的毛利（营收 − 进货），给界面和 econsim 看 */
-export const baseCogs = (s, id) => { const c = IND_BY_ID[id]; return c.retail && s.inds[id] ? CB.cogsAt(c, s.inds[id].level) : c.cogs; }; // 门店按样子
-export const cogsRate = (s, id) => { const [k, add] = IND_BY_ID[id].retail ? cogsHook(s, id, VALUE_MODE) : [1, 0]; return Math.min(0.98, baseCogs(s, id) * managerCostMult(s, id) * linkCogsMult(s, id) * k + add); }; // 有物流：便利店、服装自己配送，进货 −2%
+/** 经营加成合计（最低 −90%） */
+export const bonusSum = (s, id, vm = VALUE_MODE) => Math.max(-0.9, bonusParts(s, id, vm).reduce((a, p) => a + p.v, 0));
+/** 估值口径的加成（不算临时的）：界面「满编预估」用 */
+export const steadyBonus = (s, id) => bonusSum(s, id, true);
+setReBonusHook((s) => (s.inds.realestate ? bonusSum(s, 'realestate', true) : 0)); // 设计119：地产项目利润 × profitMul ×（1 + 加成）
+const VAT = () => CB.ECO.calibVat;
+/** 非门店线满编每月的工资社保 + 房租（按城市系数） */
+export function fixedMonth(s, id) {
+  const ind = s.inds[id]; const cfg = IND_BY_ID[id]; if (!ind || cfg.retail || cfg.kind === 'project') return 0;
+  const k = lineK(s, id); const tpl = PAY.staffing[id] && PAY.staffing[id][lookIndex(cfg, ind.level)]; if (!tpl) return 0;
+  let w = 0; for (const [r, n] of Object.entries(tpl)) w += n * PAY.roles[r].wage;
+  const heads = estTotal(s, id); const per = Object.values(tpl).reduce((a, b) => a + b, 0) || 1;
+  return w / per * heads * (1 + CB.SOCIAL) * k + (cfg.rentPerHead ? cfg.rentPerHead * heads : cfg.rent[lookIndex(cfg, ind.level)] * Math.max(1, ind.branches || 1)) * k;
+}
+/** 基础月净利（不算加成，算城市系数）：门店 = 单店 gameNet × 家数 × 城市；别的线按设计119 的阶梯（各自文件挂） */
+export function baseNetMonth(s, id) {
+  const ind = s.inds[id]; const cfg = IND_BY_ID[id]; if (!ind || !cfg) return 0;
+  if (cfg.retail) return ind.branches ? CB.gameNet(cfg, ind.level) * ind.branches * revK(s, id, lineCities(s, id)) : 0;
+  const f = LINE_BASE[id]; if (!f) return 0; const b = f(s) || { net: 0, full: 0 };
+  return (b.net || 0) * (cfg.kind === 'scale' ? revK(s, id, lineCities(s, id)) : 1);
+}
+/** 惩罚系数（相乘）：缺编、商战、对手进攻、选址 */
+function penalty(s, id) {
+  const cfg = IND_BY_ID[id]; const sf = staffFactor(s, id);
+  const st = cfg.retail || cfg.kind === 'scale' ? sf : (sf > 0 ? 1 : 0); // 科技 / 传媒 / 航天：人手只看缺一半停业
+  return st * warK(s, id) * lateTemp(s, VALUE_MODE) * (cfg.retail ? siteRev(s, id) : 1);
+}
+/** 一个产业每秒的营业收入：基础营业额 + 加成多出来的利润 ÷ (1 − 进货占比 − 增值税附加)，乘惩罚系数 */
+export function industryRevenue(s, id, secCfgById) {
+  const ind = s.inds[id]; const cfg = IND_BY_ID[id]; if (!ind || !cfg || cfg.kind === 'project') return 0;
+  const B = bonusSum(s, id); const c = baseCogs(s, id); const m = 1 - c - VAT();
+  if (cfg.retail) {
+    if (!ind.branches) return 0;
+    const per = CB.gameRev(cfg, ind.level) + CB.gameNet(cfg, ind.level) * B / m;
+    return per / MONTH_SEC * ind.branches * revK(s, id, lineCities(s, id)) * penalty(s, id);
+  }
+  const f = LINE_BASE[id]; if (!f) return 0; const b = f(s) || { net: 0, full: 0 }; if (!(b.net > 0)) return 0;
+  const k = cfg.kind === 'scale' ? revK(s, id, lineCities(s, id)) : 1; const fill = b.full > 0 ? Math.min(1, b.net / b.full) : 1;
+  return (b.net * k * (1 + B) + (fixedMonth(s, id) + (b.extra || 0)) * fill) / m / MONTH_SEC * penalty(s, id); // 产能没做满时，工资房租按做满的比例摊（没做满会亏）；extra：物流车队折旧
+}
+/** 基础净利每秒（带惩罚系数，给店长「这个月为你赚了多少」用） */
+const baseNetSec = (s, id) => baseNetMonth(s, id) / MONTH_SEC * penalty(s, id);
+/** 进货占比：门店按样子；别的线按配置（设计114：店长 / 联动 / 砍价不再压进货，折成利润加成） */
+export const baseCogs = (s, id) => { const c = IND_BY_ID[id]; return c.retail && s.inds[id] ? CB.cogsAt(c, s.inds[id].level) : c.cogs; };
+export const cogsRate = (s, id) => Math.min(0.98, baseCogs(s, id));
 export function industryIncome(s, id, secCfgById) { return industryRevenue(s, id, secCfgById) * (1 - cogsRate(s, id)); }
 export function totalIncome(s, secCfgById) {
   let t = 0; for (const id of Object.keys(s.inds)) t += industryIncome(s, id, secCfgById);
@@ -95,10 +145,8 @@ function lineNetMonth0(s, id) {
   const k = lineK(s, id); const sf = staffFactor(s, id) || 1;
   const rev = industryRevenue(s, id) / sf * MONTH_SEC; // 按满编的营收
   if (cfg.retail) return rev * (1 - cogsRate(s, id) - CB.ECO.calibVat) - (CB.storeFixed(cfg, ind.level) + CB.storeOther(cfg, ind.level)) * ind.branches * k;
-  let w = 0; for (const [r, n] of Object.entries(PAY.staffing[id][lookIndex(cfg, ind.level)])) w += n * PAY.roles[r].wage;
-  const heads = estTotal(s, id); const per = Object.values(PAY.staffing[id][lookIndex(cfg, ind.level)]).reduce((a, b) => a + b, 0) || 1;
-  const labor = w / per * heads * (1 + CB.SOCIAL) * k; const rent = (cfg.rentPerHead ? cfg.rentPerHead * heads : cfg.rent[lookIndex(cfg, ind.level)]) * k;
-  return rev * (1 - cogsRate(s, id) - CB.ECO.calibVat) - labor - rent;
+  const b = LINE_BASE[id] ? LINE_BASE[id](s) || {} : {};
+  return rev * (1 - cogsRate(s, id) - CB.ECO.calibVat) - fixedMonth(s, id) - (b.extra || 0);
 }
 /** 一条线的价值 = max（累计投入 × 70%，年净利 × 3）（设计21 第八节 1） */
 export const lineValue = (s, id) => { const V = CB.ECO.industryValue; return Math.max((s.inds[id].spent || 0) * V.costRate, lineNetMonth(s, id) * 12 * V.profitYears); };
@@ -108,32 +156,40 @@ export const industryValue = (s) => Object.keys(s.inds).reduce((a, id) => a + li
 /** 近 12 个游戏月的净利 / 营收（不满 12 个月按月均 × 12） */
 export const profit12 = (s) => { const m = (s.monthly || []).slice(-12); return m.length ? m.reduce((a, x) => a + (x.profit || 0), 0) / m.length * 12 : 0; };
 export const rev12 = (s) => { const m = (s.monthly || []).slice(-12); return m.length ? m.reduce((a, x) => a + (x.rev || 0), 0) / m.length * 12 : 0; };
-/** 经营估值（设计23 第一节）：每条线按现在的月净利年化 × 行业市盈率（多条线自然按利润加权）；整体亏损按营收 × 市销率；不低于产业投入 × 70%
- *  用「现在的月净利」而不是近 12 个月流水：开店、并店马上反映，收购估值也好扣，不会算两遍（结果文档写了） */
+/** 设计113：估值用的净利 = 最近 12 个游戏月实际净利（不满 12 个月按平均 × 12）− 不进估值的（地标租金，设计121），赚钱时扣企业所得税 */
+const EXCL = []; export const addProfitExclusionHook = (fn) => { EXCL.push(fn); };
+export const exclusions12 = (s) => EXCL.reduce((a, f) => a + (f(s) || 0), 0);
+export const trailingNet = (s) => { const n = profit12(s) - exclusions12(s); return n > 0 ? n * (1 - TAXC.cit.rate) : n; };
+/** 加权市盈率：按每条线现在的月净利占比给 CAP.pe 加权（只定倍数，不定金额）；没有赚钱的线按 12 倍 */
+export function peWeighted(s) {
+  let pe = 0, pos = 0; for (const id of Object.keys(s.inds)) { const n = lineNetMonth(s, id); if (n > 0) { pe += n * (CAP.pe[id] ?? 12); pos += n; } }
+  return pos > 0 ? pe / pos : 12;
+}
+/** 经营估值（设计113）：最近 12 个游戏月实际税后净利 × 加权市盈率 × 规模系数；亏损按营收 × 市销率；不低于产业投入 × 70% */
 export function earningsValue(s) {
-  let pe = 0, net = 0, ps = 0;
-  for (const id of Object.keys(s.inds)) { const n = lineNetMonth(s, id) * 12; net += n; if (n > 0) pe += n * (CAP.pe[id] ?? 12); ps += lineRevMonth(s, id) * 12 * (CAP.ps[id] ?? 0.5); }
+  const net = trailingNet(s); let ps = 0; for (const id of Object.keys(s.inds)) ps += lineRevMonth(s, id) * 12 * (CAP.ps[id] ?? 0.5);
   const floor = Object.values(s.inds).reduce((a, x) => a + (x.spent || 0), 0) * CB.ECO.industryValue.costRate;
-  return Math.max(floor, net > 0 ? pe * scaleK(s, net) : ps);
+  if (!(s.monthly || []).length) return floor; // 还没有月报：按投入 × 70%
+  return Math.max(floor, net > 0 ? net * peWeighted(s) * scaleK(s, net) : ps);
 }
-/** 规模折价（非上市）：年净利越小市盈率打得越狠；上市（s.cap.listed）不打折 */
-export const scaleK = (s, net) => (s.cap && s.cap.listed ? 1 : CAP.scale.find(([up]) => net < up)[1]);
+/** 规模折价：年净利越小市盈率打得越狠 */
+export const scaleK = (s, net) => CAP.scale.find(([up]) => net < up)[1];
 export const lineRevMonth = (s, id) => industryRevenue(s, id) * MONTH_SEC;
-/** 经营估值怎么算的（资本页显示，P-00 验收）：pe = 按利润加权的行业市盈率、k = 规模系数；亏损按市销率；不够投入 × 70% 就按投入 */
+/** 经营估值怎么算的（资本页 / 财富页显示）：net 过去 12 个游戏月税后净利、pe 加权市盈率、k 规模系数；mode：pe / ps（亏损）/ floor（按投入 × 70%） */
 export function valueBasis(s) {
-  let pe = 0, net = 0;
-  for (const id of Object.keys(s.inds)) { const n = lineNetMonth(s, id) * 12; net += n; if (n > 0) pe += n * (CAP.pe[id] ?? 12); }
-  const pos = Object.keys(s.inds).reduce((a, id) => a + Math.max(0, lineNetMonth(s, id) * 12), 0);
-  const floor = Object.values(s.inds).reduce((a, x) => a + (x.spent || 0), 0) * CB.ECO.industryValue.costRate;
-  const mode = net <= 0 ? 'ps' : 'pe'; const k = net > 0 ? scaleK(s, net) : 1; const raw = net > 0 ? pe * k : null;
-  return { mode: earningsValue(s) <= floor + 1e-6 && (raw == null || raw < floor) ? 'floor' : mode, pe: pos > 0 ? pe / pos : 0, k };
+  const net = trailingNet(s); const floor = Object.values(s.inds).reduce((a, x) => a + (x.spent || 0), 0) * CB.ECO.industryValue.costRate;
+  const k = net > 0 ? scaleK(s, net) : 1; const raw = net > 0 ? net * peWeighted(s) * k : null;
+  return { mode: raw == null ? (earningsValue(s) <= floor + 1e-6 ? 'floor' : 'ps') : raw < floor ? 'floor' : 'pe', pe: peWeighted(s), k, net, months: Math.min(12, (s.monthly || []).length) };
 }
-/** 估值用的市盈率（显示）= 经营估值 ÷ 年净利 */
-export const peShown = (s) => { const n = Object.keys(s.inds).reduce((a, id) => a + lineNetMonth(s, id) * 12, 0); return n > 0 ? earningsValue(s) / n : 0; };
+/** 估值用的市盈率（显示）= 经营估值 ÷ 过去 12 个月税后净利 */
+export const peShown = (s) => { const n = trailingNet(s); return n > 0 ? earningsValue(s) / n : 0; };
+/** 收购来的公司：按当时估值算资产，之后 12 个游戏月里随它的利润进了「过去 12 个月净利」一点点减掉（不算两遍） */
+export const acqValue = (s) => { const n = (s.monthly || []).length; return (s.acquiredValue || 0) + (s.acqVals || []).reduce((a, x) => a + x.v * Math.max(0, 1 - (n - x.m) / 12), 0); };
+export function addAcqValue(s, v) { if (v > 0) (s.acqVals = s.acqVals || []).push({ v, m: (s.monthly || []).length }); }
 /** 公司估值（股权价值）= 经营估值 + 公司账户 + 公司存款 + 地产项目 / 物业 + 车队 + 收购来的公司 − 公司负债（瑞霖、银行贷款、应付股权转让款、应付） */
 /** 公司名下别的资产挂进公司估值（地标等，第 3-07 项；开发2 各自的文件）：fn(s) → 金额 */
 const CO_HOOKS = []; export const addCompanyAssetHook = (fn) => { CO_HOOKS.push(fn); }; export const companyAssetHooks = (s) => CO_HOOKS.reduce((a, fn) => a + (fn(s) || 0), 0);
-export const companyEquity = (s) => companyAssetHooks(s) + earningsValue(s) + (s.company || 0) + depositTotal(s, 'company') + reValue(s) + fleetValue(s) + (s.acquiredValue || 0) - debt(s) - loanDebt(s) - equityOwed(s) - payables(s).total;
+export const companyEquity = (s) => companyAssetHooks(s) + earningsValue(s) + (s.company || 0) + depositTotal(s, 'company') + reValue(s) + fleetValue(s) + acqValue(s) - debt(s) - loanDebt(s) - equityOwed(s) - payables(s).total;
 /** 你的持股（开局 100%；融资、对赌、激励池会变） */
 export const stakeOf = (s) => (s.cap && s.cap.stake != null ? s.cap.stake : 1);
 /** 身价 = 个人现金 + 个人资产 + 个人存款 + 公司估值 × 你的持股（设计23：产业价值并进公司估值，不再单独算） */
@@ -147,12 +203,12 @@ export const retailTotal = (s) => RETAIL.reduce((a, id) => a + branchesOf(s, id)
 /** 条件现在的数和要的数 */
 export function needProgress(s, need) {
   if (!need) return null;
-  return need.retailTotal ? { cur: retailTotal(s), n: need.retailTotal } : { cur: branchesOf(s, need.line), n: need.n };
+  return need.retailTotal ? { cur: retailTotal(s), n: need.retailTotal } : need.lv ? { cur: s.inds[need.line] ? s.inds[need.line].level || 0 : 0, n: need.lv } : { cur: branchesOf(s, need.line), n: need.n };
 }
 export const needMet = (s, need) => { if (s.flags && s.flags.noNeed) return true; /* 只给老测试用：跳过前置条件 */ const p = needProgress(s, need); return !p || p.cur >= p.n; };
-const unit = (need) => (need.line === 'logistics' ? '个网点' : '家');
+const unit = (need) => (need.lv ? '级' : need.line === 'logistics' ? '个网点' : '家');
 /** 条件的说法：「便利店开到 3 家」「三种门店加起来 20 家」 */
-export const needName = (need) => (need.retailTotal ? `三种门店加起来 ${need.retailTotal} 家` : `${IND_BY_ID[need.line].name}开到 ${need.n} ${unit(need)}`);
+export const needName = (need) => (need.retailTotal ? `三种门店加起来 ${need.retailTotal} 家` : `${IND_BY_ID[need.line].name}开到 ${need.lv || need.n} ${unit(need)}`);
 /** 设计58：条件现在几家、要几家，主语放前面：{ who: '便利店现在 1 家', n: '3 家' } */
 export function needNow(s, need) {
   const p = needProgress(s, need); const u = need.retailTotal ? '家' : unit(need);
@@ -186,9 +242,10 @@ export function whyNotUpgrade(s, id) {
   if (cfg.retail && !ind.branches) return '先开一家';
   const lt = cfg.lookTitle || [0, 0, LOOK3_TITLE];
   for (let j = cfg.looks.length - 1; j > 0; j--) if (ind.level + 1 >= cfg.looks[j] && s.title < (lt[j] || 0)) return `升到 ${cfg.looks[j]} 级（${cfg.lookNames[j]}）要「${TITLES[lt[j]].name}」称号`;
+  if (id === 'aerospace') { const k = rndNeed(s, ind.level); if (k) return `升到 ${cfg.looks[k]} 级前先完成研发项目「${AERO_CFG.rnd[k].name}」`; } // 设计120
   return null;
 }
-export function whyNotBranch(s, id) { const ind = s.inds[id]; if (!ind || ['project', 'product', 'media'].includes(IND_BY_ID[id].kind)) return '这条线不开分店'; if (ind.branches >= maxBranches(s, id)) return ind.branches >= IND_BY_ID[id].maxBranch ? '分店满了' : `现在最多 ${maxBranches(s, id)} 家（升称号能多开）`; if (IND_BY_ID[id].retail && !roomCities(s, id).length) return '每个城市都开满了'; /* 设计92 */ return whyNeed(s, id, ind.branches ? 'needBranch' : 'needFirst'); }
+export function whyNotBranch(s, id) { const ind = s.inds[id]; if (!ind || ['project', 'product', 'media', 'aero'].includes(IND_BY_ID[id].kind)) return '这条线不开分店'; if (ind.branches >= maxBranches(s, id)) return ind.branches >= IND_BY_ID[id].maxBranch ? '分店满了' : `现在最多 ${maxBranches(s, id)} 家（升称号能多开）`; if (cityLine(id) && !roomCities(s, id).length) return '每个城市都开满了'; /* 设计92 */ return whyNeed(s, id, ind.branches ? 'needBranch' : 'needFirst'); }
 /** V0.2.3 升级带口碑（core/manage.js 挂进来） */
 /** V0.2.5 升级框（core/upbuild.js 挂进来）：升之前拍一张快照，升完按快照写「前 → 后」 */
 let upSnap = () => null, upDone = () => {}; export const setUpNoteHooks = (snap, done) => { upSnap = snap; upDone = done; };
@@ -196,26 +253,26 @@ let upHook = () => {}; export const setUpgradeHook = (fn) => { upHook = fn; };
 export function upgrade(s, id, t = Date.now(), by = '') {
   const ind = s.inds[id]; if (!ind || whyNotUpgrade(s, id)) return false; // 项目制另有玩法；第 3 个样子要老板
   if (whyCushion(s, upCostOf(s, id))) return false; /* V0.2.3 留够两个月工资（设计35） */
-  const snap = upSnap(s, id); if (!payInd(s, ind, upCostOf(s, id), id, `升到 ${ind.level + 1} 级`, t, by)) return false;
-  ind.level += 1; upHook(s, id); upDone(s, id, 'lv', snap, by, t); return true; /* V0.2.5 升级框（设计37 第三节） */
+  const snap = upSnap(s, id); if (!payInd(s, ind, upgradeCost(IND_BY_ID[id], ind.level, ind.branches), id, `升到 ${ind.level + 1} 级`, t, by)) return false;
+  ind.level += 1; FLEET.after(s, id, t, by); /* 设计115：车自动配齐 */ upHook(s, id); upDone(s, id, 'lv', snap, by, t); return true; /* V0.2.5 升级框（设计37 第三节） */
 }
 /** 设计92：门店线在这个城市不能开的原因（开满了）；不是门店线 / 能开 = null */
 export function whyNotCity(s, id, city) {
-  if (!IND_BY_ID[id] || !IND_BY_ID[id].retail || canOpenIn(s, id, city)) return null;
+  if (!IND_BY_ID[id] || !cityLine(id) || canOpenIn(s, id, city)) return null;
   return `${cityName(city)}已开满 ${cityCap(city)} 家`;
 }
 /** 开分店。city 不给：门店线自动挑没开满、系数高的城市（托管、秘书、自动玩都走这里；那个城市还没分公司就先注册），别的线开在总部 */
 export function openBranch(s, id, t = Date.now(), by = '', city = null) {
   const ind = s.inds[id]; const cfg = IND_BY_ID[id];
   if (!ind || whyNotBranch(s, id)) return false;
-  const auto = city == null; if (auto) city = cfg.retail ? pickCity(s, id, t) : CITY_CFG.hq;
+  const auto = city == null; if (auto) city = cityLine(id) ? pickCity(s, id, t) : CITY_CFG.hq;
   if (!city || whyNotCity(s, id, city)) return false; /* 设计92：这个城市开满了 */
   const cost = Math.ceil(branchCost(cfg, ind.branches, city, ind.level) * meetBr(s, id)); // V2-13 扩张打折；V2-08：开店费记进分店记录
-  if (whyCushion(s, cost)) return false; /* V0.2.3 留够两个月工资 */
+  if (whyCushion(s, cost + (FLEET.br(s, id) || 0))) return false; /* V0.2.3 留够两个月工资 */
   if (!cityOpen(s, city, t)) { if (!auto || !registerCity(s, city, t, by).ok || !cityOpen(s, city, t)) return false; } // 新城市先注册分公司（手动开要先在界面上注册）
   const cs = lineCities(s, id);
   const snap = upSnap(s, id); if (!payInd(s, ind, cost, id, `开第 ${ind.branches + 1} 家店（${cityName(city)}）`, t, by)) return false;
-  ind.branches += 1; cs[city] = (cs[city] || 0) + 1; s.stats.maxStoreBranches = Math.max(s.stats.maxStoreBranches || 0, s.inds.store ? s.inds.store.branches : 0);
+  ind.branches += 1; cs[city] = (cs[city] || 0) + 1; FLEET.after(s, id, t, by); /* 设计115 */ s.stats.maxStoreBranches = Math.max(s.stats.maxStoreBranches || 0, s.inds.store ? s.inds.store.branches : 0);
   if (siteOpen) siteOpen(s, id, city, t, cost); // V2-08 记铺位（core/sites.js）
   upDone(s, id, 'br', snap && { ...snap, city: cityName(city), cityCode: city }, by, t); /* V0.2.5 升级框 */
   return true;
@@ -243,7 +300,7 @@ function runIncome(s, sec, secCfgById, hook = null) {
   for (const id of Object.keys(s.inds)) {
     const rev = industryRevenue(s, id, secCfgById) * sec; const cogs = rev * cogsRate(s, id);
     // 店长这个月为你赚的（多出来的营收）和省的（少花的进货）
-    const m = managerRevMult(s, id); if (m > 1) { const boost = ((s.flags && s.flags.indBoost && s.flags.indBoost[id]) || 0) + visionIncome(s); const st = stat(s, 'manager_' + id); st.gain += rev * (m - 1) / (m + boost); st.save += rev * baseCogs(s, id) - cogs; }
+    const mb = managerBonus(s, id); if (mb > 0) { const st = stat(s, 'manager_' + id); st.gain += baseNetSec(s, id) * mb * sec; } // 设计114：店长那一项 = 基础净利 × 店长加成
     accrue(s, 'rev_' + id, 'company', 'revenue', rev, `${IND_BY_ID[id].name}营业收入`);
     accrue(s, 'cogs_' + id, 'company', 'cogs', cogs, `${IND_BY_ID[id].name}进货`, 'out');
     track(s, id, rev, cogs); g += rev - cogs;
@@ -262,9 +319,12 @@ export function offlineIncome(s, awaySec, secCfgById, t1 = s._now || Date.now())
 /** 能不能升称号：身价到线 + 收购了 TITLES[下一个].rival（每档不同：小老板 = 味道工坊、老板 = 恒远、企业家 = 华荣、商界名流 = 天穹，设计21 第九节）
  *  旧档：第 10 项写的 s.flags.finalBeaten[title] 也算 */
 export function promoteRival(s) { const next = TITLES[s.title + 1]; return next ? next.rival : null; }
+/** 设计122：首富 = 全球财富榜第一（core/richlist.js 挂进来） */
+let globalTop = () => false; export const setGlobalTopFn = (fn) => { globalTop = fn; };
 export function canPromote(s) {
-  const next = TITLES[s.title + 1];
-  if (!next || next.rival === null) return false;
+  const next = TITLES[s.title + 1]; if (!next) return false;
+  if (next.cond === 'globalTop') return netWorth(s) >= next.need && !!globalTop(s);
+  if (next.rival === null) return netWorth(s) >= next.need; // 商界名流以后不要求收购
   const acq = s.flags.acquired || {};
   const beaten = next.rival ? !!acq[next.rival] : false;
   const old = !!(s.flags.finalBeaten && s.flags.finalBeaten[s.title]);
@@ -272,5 +332,5 @@ export function canPromote(s) {
 }
 
 // 资产的验资要看身价（避免互相 import）
-import { setNetWorthFn } from './assets.js?v=6a9355f4';
+import { setNetWorthFn } from './assets.js?v=c1e580cd';
 setNetWorthFn(netWorth); setNW(netWorth);

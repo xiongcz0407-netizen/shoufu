@@ -1,26 +1,27 @@
 // V3-02 老板日程表界面 → 设计69 第二版：首页「日程」= 邀请箱（不分时段、不过期）：去参加 / 派人代去 / 推掉；外部事件「去处理」
 // 出席宴会、讲座、慈善、私人场合先选车 / 表 / 西装 / 女伴；参加 = 小场景（ui/scene.js）
-import * as LV from '../core/love.js?v=6a9355f4';   // 设计56
-import * as AG from '../core/agenda.js?v=6a9355f4';
-import { openTrip } from './trip.js?v=6a9355f4';
-import * as INB from './inbox.js?v=6a9355f4';
-import { SEC_BY_ID } from '../config/secretaries.js?v=6a9355f4';
-import { attrs } from '../core/posts.js?v=6a9355f4';
-import { game } from '../game.js?v=6a9355f4';
-import { now } from '../core/clock.js?v=6a9355f4';
-import { openPanel, toast, h } from './dom.js?v=6a9355f4';
-import { asset, hasAsset } from '../platform/assets.js?v=6a9355f4';
-import { playScene } from './scene.js?v=6a9355f4';
-import { lineOf, setFavorFn } from '../core/storylib.js?v=6a9355f4';
-import { favorStage } from '../core/secretary.js?v=6a9355f4';
+import * as LV from '../core/love.js?v=c1e580cd';   // 设计56
+import * as AG from '../core/agenda.js?v=c1e580cd';
+import { openTrip } from './trip.js?v=c1e580cd';
+import * as INB from './inbox.js?v=c1e580cd';
+import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
+import { attrs } from '../core/posts.js?v=c1e580cd';
+import { game } from '../game.js?v=c1e580cd';
+import { now } from '../core/clock.js?v=c1e580cd';
+import { openPanel, toast, h } from './dom.js?v=c1e580cd';
+import { asset, hasAsset } from '../platform/assets.js?v=c1e580cd';
+import { playScene } from './scene.js?v=c1e580cd';
+import { lineOf, setFavorFn } from '../core/storylib.js?v=c1e580cd';
+import { favorStage } from '../core/secretary.js?v=c1e580cd';
 setFavorFn((id) => { const r = game.state && game.state.secs && game.state.secs[id]; return r ? favorStage(r.favor || 0) : 0; }); // V3-04：{ t, fav } 好感到了才说
-import * as STY from '../core/styles.js?v=6a9355f4';
+import * as STY from '../core/styles.js?v=c1e580cd';
+import { v1Line } from '../core/v1lines.js?v=c1e580cd';   // 设计120 发射直播：她那句用 V1台词 航天.发射成功
 
 const C = AG.AGENDA_CFG;
 const OPENERS = {};
 /** 外部事件的「去处理」：registerOpen('project', (s, item) => …)（开发1 的大项目节点、对手进攻用；经营会已接） */
 export const registerOpen = (kind, fn) => { OPENERS[kind] = fn; };
-const BG = { inspect: 'bg_mall', talk: 'bg_meeting', banquet: 'bg_date_1', charity: 'bg_auction', sign: 'bg_meeting', media: 'bg_finance', private: 'bg_marina', datesec: 'bg_date_1' };
+const BG = { inspect: 'bg_mall', talk: 'bg_meeting', banquet: 'bg_date_1', charity: 'bg_auction', sign: 'bg_meeting', media: 'bg_finance', private: 'bg_marina', datesec: 'bg_date_1', launch: 'bg_launch' };
 /** 设计69 第二版：日程 = 邀请箱（按来的先后列，不分时段、不过期）；每条写谁请你 / 什么事 / 去了有什么好处；去参加 / 派人代去（一半）/ 推掉 */
 export function openAgenda(focusId = null) {   // focusId 给了就滚到那件事
   const p = openPanel('日程');
@@ -33,20 +34,20 @@ export function openAgenda(focusId = null) {   // focusId 给了就滚到那件�
       <div class="sd-rec-title">邀请箱 ${xs.length}/${AG.cap(s)}<small>　不过期，什么时候去都行；每天秘书补到满</small></div>
       ${ext.map((x) => card(s, x, t)).join('')}${xs.length ? xs.map((x) => card(s, x, t)).join('') : '<div class="ag-empty">邀请箱空了，明天秘书会再补</div>'}
       ${A.log.length ? `<div class="sd-rec-title">最近</div><div class="ag-log">${A.log.slice(0, 5).map((l) => `<div>${l.text}</div>`).join('')}</div>` : ''}`;
-    p.body.querySelectorAll('[data-bday]').forEach((b) => (b.onclick = () => { p.close(); import('./mall.js?v=6a9355f4').then((u) => u.openMall(b.dataset.bday, 'gift')); }));
+    p.body.querySelectorAll('[data-bday]').forEach((b) => (b.onclick = () => { p.close(); import('./mall.js?v=c1e580cd').then((u) => u.openMall(b.dataset.bday, 'gift')); }));
     p.body.querySelectorAll('[data-act]').forEach((b) => (b.onclick = () => act(b.dataset.act, +b.dataset.id, draw, p)));
   };
   draw();
   if (focusId != null) { const el = p.body.querySelector(`.ag-item[data-iid="${focusId}"]`); if (el) { el.classList.add('focus'); el.scrollIntoView({ block: 'center' }); } }
 }
-const whoOf = (s, x) => (x.kind === 'datesec' && x.sec && SEC_BY_ID[x.sec] ? SEC_BY_ID[x.sec].name : x.kind === 'trip' ? `去${x.city}` : x.host || '');
+const whoOf = (s, x) => (x.kind === 'datesec' && x.sec && SEC_BY_ID[x.sec] ? SEC_BY_ID[x.sec].name : x.kind === 'trip' ? `去${x.city}` : x.kind === 'launch' ? '星穹航天' : x.host || '');
 function card(s, x, t) {
   const K = C.kinds[x.kind] || { icon: '📌', name: '' }; const why = AG.whyAttend(s, x, t); const g = x.ext ? '' : AG.gainText(s, x);
   const btns = [];
   if (x.ext) btns.push(['ext', '去处理', 'gold']);
   else {
     if (!why) btns.push(['go', `${x.kind === 'trip' ? '出发' : '去参加'}${g ? `<small>${g}</small>` : ''}`, 'gold']);
-    if (x.kind !== 'trip' && x.kind !== 'datesec') btns.push(['del', `派人代去<small>效果一半</small>`, '']);
+    if (x.kind !== 'trip' && x.kind !== 'datesec' && x.kind !== 'launch') btns.push(['del', `派人代去<small>效果一半</small>`, '']);
     btns.push(['dec', '推掉', '']);
   }
   const who = whoOf(s, x);
@@ -60,7 +61,7 @@ function act(a, id, redraw, panel) {
   if (a === 'dec') r = AG.decline(s, id, now());
   if (a === 'del') { const sec = Object.keys(s.secs).find((k) => k !== s.current && !AG.whyDelegate(s, x, k)) || Object.keys(s.secs).find((k) => !AG.whyDelegate(s, x, k)); if (!sec) return toast('没有能代你去的秘书'); r = AG.delegate(s, id, sec, now()); if (r.ok) toast(`${SEC_BY_ID[sec].name}代你去了：${r.res.lines.join('，') || '没什么收获'}`, 2600); }
   if (a === 'ext') { const fn = OPENERS[x.kind]; if (!fn) return toast('这件事还没接上'); panel.close(); fn(s, x); return; }
-  if (a === 'go') { panel.close(); if (x.kind === 'trip') openTrip(x); else if (AG.needDress(x)) openDress(x); else runScene(x, null); return; }
+  if (a === 'go') { panel.close(); if (x.kind === 'trip') openTrip(x); else if (x.kind === 'launch') openLaunch(x); else if (AG.needDress(x)) openDress(x); else runScene(x, null); return; }
   if (!r.ok) toast(r.why); game.changed(); game.save(); redraw();
 }
 /** 出席前打扮：车 / 表 / 西装 / 女伴 */
@@ -79,6 +80,20 @@ function openDress(x) {
   };
   draw();
 }
+/** 设计120 发射直播：带哪位秘书去看 → 观礼台一小段（旁白 + 她一句）→ 好感 +10、爱慕 +2、人脉 +1 */
+function openLaunch(x) {
+  const s = game.state; const K = C.kinds.launch; const ids = Object.keys(s.secs || {}).filter((id) => SEC_BY_ID[id]);
+  const p = openPanel(`${K.icon} ${x.title}`);
+  p.body.innerHTML = `<div class="tr-gain">带一位秘书去发射场的观礼台看直播：她好感 +${K.favor}、爱慕 +${K.love}，你人脉 +${K.net}。不影响航天的收入和成功率。</div>
+    <div class="sd-rec-title">带谁去</div>${ids.map((id) => `<button class="tr-course ch ag-lpick" data-id="${id}" style="width:100%;display:flex;gap:10px;align-items:center">${hasAsset(`assets/sec/${id}/c1.webp`) ? `<img src="${asset(`assets/sec/${id}/c1.webp`)}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:top">` : ''}<b>${SEC_BY_ID[id].name}</b><small style="margin-left:auto">${id === s.current ? '陪着你' : ''}</small></button>`).join('') || '<div class="empty">还没有秘书</div>'}`;
+  p.body.querySelectorAll('.ag-lpick').forEach((b) => (b.onclick = () => { p.close(); runLaunch(x, b.dataset.id); }));
+}
+export function runLaunch(x, sec) {
+  const s = game.state; const K = C.kinds.launch; const ty = (SEC_BY_ID[sec] || {}).type;
+  const line = v1Line('航天', '发射成功', sec, {}, K.lines[ty] || K.lines['知性']);
+  const fin = () => { const r = AG.resolve(s, x, { sec }, now()); if (r.loveUp) setTimeout(() => game.emit('loveUp', r.loveUp.id, r.loveUp.r), 400); game.changed(); game.save(); return [`（${r.lines.join('；')}）`]; };
+  playScene([...K.narr, { who: sec, text: line }, { choice: { q: '火箭的尾迹慢慢散在天上。', opts: ['回去吧'] }, then: () => fin() }], { sec, bg: BG.launch, title: `${K.name} · ${x.title}` });
+}
 const big = (v) => (v >= 1e8 ? `${+(v / 1e8).toFixed(1)}亿` : v >= 1e4 ? `${+(v / 1e4).toFixed(0)}万` : `${v}`);
 /** 小场景：开头 → 两轮选择 → 结果 */
 export function runScene(x, sel) {
@@ -95,7 +110,7 @@ export function runScene(x, sel) {
   playScene([...(inv ? [{ who: comp, text: inv }] : []), ...fl, ...v.intro.map(sub), ...round(0)], { sec: comp && SEC_BY_ID[comp] ? comp : null, outfit: fit ? fit.o : undefined, bg: BG[x.kind], title: `${C.kinds[x.kind].name} · ${x.title}` });
 }
 INB.addActionUi((s, m, a) => { if (m.type !== 'agenda' || a !== 'open') return false; openAgenda(); return true; });
-import('./meeting.js?v=6a9355f4').then((M) => registerOpen('meeting', () => M.openMeeting()));
+import('./meeting.js?v=c1e580cd').then((M) => registerOpen('meeting', () => M.openMeeting()));
 for (const k of ['project', 'attack', 'realestate']) registerOpen(k, () => INB.openInbox('important')); // 开发1 的消息（带按钮），设计39 起在消息中心「重要」页处理
 let last = 0;
 game.addTicker((s) => { const t = now(); if (t - last < 2000) return; last = t; AG.tick(s, t); freshTick(s); });

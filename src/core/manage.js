@@ -1,20 +1,20 @@
 // P-05 前期核心玩法·经营（设计25 第一、三节）：老板精力、每家店四个亲自经营动作（可带秘书）、口碑、店长 / 秘书自动经营、大盘行情、老板以后的大事
 // 「店」= 一条门店线（便利店 / 餐饮 / 服装）；营业额、进货的加成通过 economy.setManageHooks 挂进去
-import { credit } from './credit.js?v=6a9355f4'; // V3-01 亲自拍板攒投入度
-import M from '../config/manage.json?v=6a9355f4' with { type: 'json' };
-import AD from '../config/ads.json?v=6a9355f4' with { type: 'json' }; // V0.2.5 口碑底线 = 广告升的口碑
-import { IND_BY_ID } from '../config/industries.js?v=6a9355f4';
-import { SEC_BY_ID } from '../config/secretaries.js?v=6a9355f4';
-import { YEAR_MS, MONTH_MS } from './gametime.js?v=6a9355f4';
-import { industryRevenue, setManageHooks } from './economy.js?v=6a9355f4';
-import { setRateAdjFn } from './bank.js?v=6a9355f4';
-import { pay, receive, canPay } from './ledger.js?v=6a9355f4';
-import { holder, isSec, attrs } from './posts.js?v=6a9355f4';
-import { bossAttrs } from './boss.js?v=6a9355f4';
-import { dayKey } from './affection.js?v=6a9355f4';
-import { isTraining } from './training.js?v=6a9355f4';
-import { mark, energyBonus, onReward } from './goals.js?v=6a9355f4'; // P-06 目标链（开发2）：做到了打勾、精力上限、奖励
-import { wage } from './staff.js?v=6a9355f4';
+import { credit } from './credit.js?v=c1e580cd'; // V3-01 亲自拍板攒投入度
+import M from '../config/manage.json?v=c1e580cd' with { type: 'json' };
+import AD from '../config/ads.json?v=c1e580cd' with { type: 'json' }; // V0.2.5 口碑底线 = 广告升的口碑
+import { IND_BY_ID } from '../config/industries.js?v=c1e580cd';
+import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
+import { YEAR_MS, MONTH_MS } from './gametime.js?v=c1e580cd';
+import { industryRevenue, setManageHooks } from './economy.js?v=c1e580cd';
+import { setRateAdjFn } from './bank.js?v=c1e580cd';
+import { pay, receive, canPay } from './ledger.js?v=c1e580cd';
+import { holder, isSec, attrs } from './posts.js?v=c1e580cd';
+import { bossAttrs } from './boss.js?v=c1e580cd';
+import { dayKey } from './affection.js?v=c1e580cd';
+import { isTraining } from './training.js?v=c1e580cd';
+import { mark, energyBonus, onReward } from './goals.js?v=c1e580cd'; // P-06 目标链（开发2）：做到了打勾、精力上限、奖励
+import { wage } from './staff.js?v=c1e580cd';
 
 export { M as MANAGE_CFG };
 export const DAY_MS = YEAR_MS / M.daysPerYear;
@@ -69,18 +69,21 @@ export const marketText = (s) => { const k = s.mkt && s.mkt.regime && s.mkt.regi
 /** V0.2.5 广告人流（core/ads.js 挂进来，永久，估值也算） */
 let pickHook = () => 1; export const setPickHook = (fn) => { pickHook = fn; }; // 设计49（core/pick.js 挂进来）
 let adsHook = () => 1; export const setAdsHook = (fn) => { adsHook = fn; };
-export function revMult(s, id, valueMode = false) {
-  const L = s.mg && s.mg.lines[id]; let k = repK(L ? L.rep : M.rep.start) * marketK(s);
-  if (L && !valueMode) for (const f of L.fx) if (f.rev && active(s, f)) k *= 1 + f.rev;
-  if (!valueMode) k *= pickHook(s, id); /* 设计49 今日主推自动选：营业额 +15%（估值不算） */
-  return k * adsHook(s, id, valueMode); /* V0.2.5 广告人流 */
+/** 设计114：门店的加成一项一项（加在利润上）：口碑、大盘、广告人流、今日主推、亲自上阵 / 事件（进货类「进货 −X%」= 利润 +X%） */
+export function revParts(s, id, valueMode = false) {
+  const L = s.mg && s.mg.lines[id]; const out = [];
+  out.push({ k: 'ads', name: '广告人流', v: adsHook(s, id, valueMode) - 1 });
+  out.push({ k: 'rep', name: '口碑', v: repK(L ? L.rep : M.rep.start) - 1 });
+  out.push({ k: 'market', name: '大盘', v: marketK(s) - 1 });
+  if (!valueMode) out.push({ k: 'pick', name: '今日主推', v: pickHook(s, id) - 1 });
+  let fx = 0; if (L) for (const f of L.fx) { if (!active(s, f) || (valueMode && !f.perm)) continue; fx += (f.rev || 0) - (f.cogs || 0) - (f.margin || 0); }
+  out.push({ k: 'fx', name: '亲自上阵 / 事件', v: fx });
+  return out;
 }
-export function cogsAdj(s, id, valueMode = false) {
-  const L = s.mg && s.mg.lines[id]; let k = 1, add = 0; if (!L) return [1, 0];
-  for (const f of L.fx) { if (!active(s, f) || (valueMode && !f.perm)) continue; if (f.cogs) k *= 1 + f.cogs; if (f.margin) add += f.margin; }
-  return [k, add];
-}
-setManageHooks(revMult, cogsAdj);
+/** 旧接口：营业额倍数 = 1 + 加成之和（只给界面兜底） */
+export const revMult = (s, id, valueMode = false) => 1 + revParts(s, id, valueMode).reduce((a, p) => a + p.v, 0);
+export const cogsAdj = () => [1, 0];
+setManageHooks(revParts);
 setRateAdjFn((s) => (s.mg && s.mg.rate && s.mg.rate.until > (s.mg.t || 0) ? s.mg.rate.adj : 0));
 /** 这条线一天的营业额（按现在的样子，给动作、事件算金额） */
 export const dayRev = (s, id) => industryRevenue(s, id) * DAY_SEC;
@@ -196,7 +199,7 @@ export function whyNotBig(s, key, t, id = null) {
 }
 export function doBig(s, key, t, id = null) {
   const why = whyNotBig(s, key, t, id); if (why) return { ok: false, why }; const B = M.big[key]; spend(s, B.energy, t);
-  if (key === 'battle' || key === 'deal') { mg(s).big[key] = true; return { ok: true, text: key === 'battle' ? `下一场商战你亲自带队，胜率 +${B.win * 100}%` : `下一次收购或融资你亲自谈，价钱好 ${B.better * 100}%` }; }
+  if (key === 'battle' || key === 'deal') { mg(s).big[key] = true; return { ok: true, text: key === 'battle' ? `下一场商战你亲自带队，胜率 +${B.win * 100}%` : `下一次收购你亲自谈，价钱好 ${B.better * 100}%` }; }
   const L = line(s, id); L.act['big_' + key] = dayIndex(s, t); L.care = dayIndex(s, t); if (key === 'inspect') (L.on = L.on || {}).big_inspect = t + ACT_MS;
   if (key === 'inspect') { addFxFor(s, id, { rev: B.profit * (M.actK != null ? M.actK : 1) }, t, ACT_MS); /* 设计39：到游戏天结束 → 6 小时 */ return { ok: true, text: `你去${IND_BY_ID[id].name}视察了一圈，大家干劲足，之后 ${M.energy.actHours} 小时营业额 +${+(B.profit * (M.actK != null ? M.actK : 1) * 100).toFixed(1)}%` }; }
   addFx(s, id, { cogs: -B.cogs }, t, B.days); return { ok: true, text: `你亲自见了${IND_BY_ID[id].name}的大供应商，${B.days} 天进货 −${B.cogs * 100}%` };

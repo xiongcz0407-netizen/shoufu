@@ -10,14 +10,15 @@
   "favorStage": 10
  },
  "items": {
-  "potion": { "img": "icon_potion", "name": "精力药水", "unit": "瓶", "icon": "🧪", "price": 10, "energy": 25, "what": "精力 +25，能超过当天上限" },
+  "potion": { "img": "icon_potion", "name": "精力药水", "unit": "瓶", "icon": "🧪", "price": 10, "energy": 100, "what": "精力 +100，能超过当天上限" },
   "battle": { "img": "icon_ticket_battle", "name": "商战券", "unit": "张", "icon": "⚔️", "price": 4, "what": "打一次商战不花精力" },
   "auto": { "img": "icon_ticket_auto", "name": "自动券", "unit": "张", "icon": "🤖", "price": 20, "days": 1, "what": "一条门店线自动上阵 1 天，生效中再用接在后面" },
   "event": { "img": "icon_ticket_event", "name": "事件券", "unit": "张", "icon": "📋", "price": 20, "what": "经营事件「再来 10 件」，小老板起一天最多 2 张" },
   "talk": { "img": "icon_ticket_talk", "name": "互动券", "unit": "张", "icon": "💬", "price": 5, "n": 5, "perSecDay": 3, "what": "某个秘书今天互动 +5 次，每人每天最多 3 张" },
-  "invest": { "img": "icon_ticket_invest", "name": "投资券", "unit": "张", "icon": "📈", "price": 15, "what": "看盘免费的 10 单用完后，每张多跟 1 单" }
+  "invest": { "img": "icon_ticket_invest", "name": "投资券", "unit": "张", "icon": "📈", "price": 15, "what": "看盘免费的 10 单用完后，每张多跟 1 单" },
+  "jade": { "img": "icon_ticket_jade", "name": "赌石券", "unit": "张", "icon": "💎", "price": 10, "what": "赌石公盘整批换成新的 8 块原石" }
  },
- "order": ["potion", "battle", "auto", "event", "talk", "invest"],
+ "order": ["potion", "battle", "auto", "event", "talk", "invest", "jade"],
  "packs": [[1, 1], [10, 0.9], [50, 0.8]],
  "gift": {
   "sign3": { "potion": 1 },

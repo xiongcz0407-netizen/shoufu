@@ -20,14 +20,17 @@ for (const c of INDUSTRIES) { c.retail = true; c.cogs = c.real[0].cogs; } // cog
 INDUSTRIES.push({ id: 'realestate', name: '地产', kind: 'project', unlockTitle: 2, income: 0, cogs: 0, rent: [60000, 60000, 60000], upCost: 0, upGrow: 1, branchCost: 0, branchGrow: 1, maxBranch: 6,
   looks: [1], img: ['ind_realestate_1', 'ind_realestate_2', 'ind_realestate_3'], lookNames: ['地产开发'] });
 // 物流（设计20 第二节 2）：规模制（kind 'scale'）：每升一级每个网点多 15 个人（payroll staffing 是「每级」的配比），收入按在岗人数（core/logistics.js）
-INDUSTRIES.push({ id: 'logistics', name: '物流', kind: 'scale', unlockTitle: 2, income: 0, cogs: 0.34, rent: [0, 0, 0], rentPerHead: 2600, upCost: 5e4, upGrow: 1.12, branchCost: 5e6, branchGrow: 1.35, maxBranch: 120,
+INDUSTRIES.push({ id: 'logistics', name: '物流', kind: 'scale', unlockTitle: 2, income: 0, cogs: 0.34, rent: [0, 0, 0], rentPerHead: 2600, upCost: 5e4, upGrow: 1.12, branchCost: 5e6, branchGrow: 1, maxBranch: 120, maxLevel: 60, ladder: true, /* 设计115 / 119：60 级、开网点费固定、车并进价钱 */
   looks: [1, 15, 40], img: ['ind_logistics_1', 'ind_logistics_2', 'ind_logistics_3'], lookNames: ['快递网点', '区域分拨中心', '物流园'] });
 // 科技（设计20 第二节 3）：产品制（kind 'product'）：升级扩编、多做产品，不开分店；收入看上线产品（core/tech.js）
-INDUSTRIES.push({ id: 'tech', name: '科技', kind: 'product', unlockTitle: 3, income: 0, cogs: 0.3, rent: [30000, 300000, 2000000], upCost: 2e6, upGrow: 1.15, branchCost: 0, branchGrow: 1, maxBranch: 1,
+INDUSTRIES.push({ id: 'tech', name: '科技', kind: 'product', unlockTitle: 3, income: 0, cogs: 0.3, rent: [30000, 300000, 2000000], upCost: 2e6, upGrow: 1.15, branchCost: 0, branchGrow: 1, maxBranch: 1, maxLevel: 60, ladder: true, /* 设计119：每级加人加产能 */
   looks: [1, 15, 40], img: ['ind_tech_1', 'ind_tech_2', 'ind_tech_3'], lookNames: ['软件工作室', '互联网公司', '科技集团'] });
 // 娱乐传媒（设计20 第二节 4）：kind 'media'：直播按主播人头、投拍是项目（core/media.js）；不开分店；进货成本 50% = 主播分成
-INDUSTRIES.push({ id: 'media', name: '娱乐传媒', kind: 'media', unlockTitle: 3, income: 0, cogs: 0.5, rent: [20000, 200000, 1200000], upCost: 1.5e6, upGrow: 1.15, branchCost: 0, branchGrow: 1, maxBranch: 1,
-  looks: [1, 15, 40], img: ['ind_media_1', 'ind_media_2', 'ind_media_3'], lookNames: ['MCN 直播工作室', '影视公司', '传媒集团'] });
+INDUSTRIES.push({ id: 'media', name: '娱乐传媒', kind: 'media', unlockTitle: 3, income: 0, cogs: 0.5, rent: [20000, 200000, 1200000], upCost: 1.5e6, upGrow: 1.15, branchCost: 0, branchGrow: 1, maxBranch: 1, maxLevel: 60, ladder: true, /* 设计125：签约网红 */
+  looks: [1, 15, 40], img: ['ind_media_1', 'ind_media_2', 'ind_media_3'], lookNames: ['MCN 直播工作室', '网红孵化公司', '传媒集团'] });
+// 航天（设计120，星穹航天）：kind 'aero'：一家公司，每级加工程师、加发射能力；自动发射会失败；15 级、40 级前要先做完大研发项目（core/aerospace.js）
+INDUSTRIES.push({ id: 'aerospace', name: '航天', company: '星穹航天', kind: 'aero', unlockTitle: 4, lookTitle: [4, 5, 6], income: 0, cogs: 0.4, rent: [500000, 3000000, 10000000], upCost: 0, upGrow: 1, branchCost: 0, branchGrow: 1, maxBranch: 1, maxLevel: 60, ladder: true,
+  looks: [1, 15, 40], img: ['ind_aerospace_1', 'ind_aerospace_2', 'ind_aerospace_3'], lookNames: ['商业火箭公司', '太空运输', '星际网络'] });
 /** V2-12 前置条件（设计31）：needFirst 开第一家 / 解锁要，needBranch 开第 2 家起要。{ line, n }：那条线分店 ≥ n；{ retailTotal }：三种门店合计 ≥ n。称号要求照旧 */
 const NEED = {
   food: { needBranch: { line: 'store', n: 3 }, firstCost: 10000 }, // V0.2.1（设计34）：第一家小吃摊、服装摊 1 万
@@ -36,6 +39,7 @@ const NEED = {
   realestate: { needFirst: { retailTotal: 30 } },
   tech: { needFirst: { line: 'logistics', n: 5 } },
   media: { needFirst: { line: 'fashion', n: 10 } },
+  aerospace: { needFirst: { line: 'tech', lv: 20 } }, // 设计120：科技开到 20 级
 };
 for (const x of INDUSTRIES) Object.assign(x, NEED[x.id] || {});
 export const IND_BY_ID = Object.fromEntries(INDUSTRIES.map((x) => [x.id, x]));

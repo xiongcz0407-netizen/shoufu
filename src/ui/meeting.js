@@ -1,13 +1,13 @@
 // V2-13 每周经营会 / 董事会界面（设计29 第五节）：消息「开经营会」→ 上周各线 → 秘书汇报 → 分预算（每格 10%）→ 董事会三选一 → 拍板
-import { ACQ_DISC } from '../config/rivals.js?v=6a9355f4';   // 设计64 并购 → 收购价优惠
-import * as MT from '../core/meeting.js?v=6a9355f4';
-import * as INB from './inbox.js?v=6a9355f4';
-import { SEC_BY_ID } from '../config/secretaries.js?v=6a9355f4';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=6a9355f4';
-import { asset } from '../platform/assets.js?v=6a9355f4';
-import { game } from '../game.js?v=6a9355f4';
-import { now } from '../core/clock.js?v=6a9355f4';
-import { openPanel, toast } from './dom.js?v=6a9355f4';
+import { ACQ_DISC } from '../config/rivals.js?v=c1e580cd';   // 设计64 并购 → 收购价优惠
+import * as MT from '../core/meeting.js?v=c1e580cd';
+import * as INB from './inbox.js?v=c1e580cd';
+import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=c1e580cd';
+import { asset } from '../platform/assets.js?v=c1e580cd';
+import { game } from '../game.js?v=c1e580cd';
+import { now } from '../core/clock.js?v=c1e580cd';
+import { openPanel, toast } from './dom.js?v=c1e580cd';
 
 const C = MT.MEET_CFG; const DIRS = Object.keys(C.dirs);
 const pct = (x, d = 1) => `${(x * 100).toFixed(d)}%`;
@@ -18,7 +18,7 @@ export function openMeeting() {
   const s = game.state; const c = MT.pending(s, now());
   if (!c) { openResult(); return; }
   let alloc = { ad: 40, exp: 30, res: 0, tal: 30 }; if (s.inds.tech && (s.inds.tech.branches || 0) >= 0 && c.stats.rows.some((r) => r.id === 'tech')) alloc = { ad: 30, exp: 20, res: 30, tal: 20 };
-  let board = c.board ? (MT.whyBoard(s, 'buyback') ? 'div' : 'buyback') : null;
+  let board = c.board ? 'ma' : null; // 设计117：董事会只剩并购
   const p = openPanel(`第 ${c.wk + 1} 周${c.board ? '董事会' : '经营会'}`);
   const timer = 0;   // 设计69：经营会不过期，没有倒计时
   const draw = () => {
@@ -29,7 +29,7 @@ export function openMeeting() {
       <div class="sd-rec-title">分预算：${fmtMoney(c.budget)}（上周利润的 ${Math.round(C.budgetPct * 100)}%，开了以后 ${C.weekDays} 个游戏天都有加成）</div>
       <div class="mt-alloc">${DIRS.map((d) => `<div><span><b>${C.dirs[d].name}</b><small>${C.dirs[d].fx}</small></span><button class="btn sm" data-d="${d}" data-v="-1">−</button><em>${alloc[d]}%</em><button class="btn sm" data-d="${d}" data-v="1">＋</button><i>${fxTxt(d, C.dirs[d].max * alloc[d] / 100)}</i></div>`).join('')}</div>
       <div class="tr-gain ${sum === 100 ? '' : 'neg'}">合计 ${sum}%${sum === 100 ? '' : '（要正好 100%）'}</div>
-      ${c.board ? `<div class="sd-rec-title">董事会议题（三选一）</div><div class="tabs mt-board">${Object.entries(C.board).map(([k, b]) => `<button class="tab ${board === k ? 'on' : ''}" data-b="${k}" ${MT.whyBoard(s, k) ? 'disabled' : ''}>${b.name}${MT.whyBoard(s, k) ? `（${MT.whyBoard(s, k)}）` : ''}</button>`).join('')}</div><div class="tr-gain">${board ? C.board[board].text : ''}</div>` : ''}
+      ${c.board ? `<div class="sd-rec-title">董事会议题：${C.board.ma.name}</div><div class="tr-gain">${C.board.ma.text}</div>` : ''}
       <button class="btn gold big mt-go" style="width:100%;margin-top:8px" ${sum === 100 ? '' : 'disabled'}>就这么定</button>`;
     p.body.querySelectorAll('.mt-alloc button').forEach((b) => (b.onclick = () => { const d = b.dataset.d; const v = alloc[d] + (+b.dataset.v) * C.step; if (v < 0 || v > 100) return; if (+b.dataset.v > 0 && sum >= 100) { const o = DIRS.filter((x) => x !== d && alloc[x] > 0).sort((x, y) => alloc[y] - alloc[x])[0]; if (!o) return; alloc[o] -= C.step; } alloc[d] = v; draw(); }));
     p.body.querySelectorAll('.mt-board .tab').forEach((b) => (b.onclick = () => { board = b.dataset.b; draw(); }));

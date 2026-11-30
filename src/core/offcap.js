@@ -1,16 +1,16 @@
 // 第 3-09 项：离线补算里的资本部分（股市、投资账户利息、上市、要约、集团费用、地标收租和估值）
 // main.js 的 settleAway 按游戏日一段段叫这些（跟在线 ticker 叫的是同一批函数，所以结果一样）；前后各拍一张快照，离开期间对账单里列出来
-import * as SK from './stocks.js?v=6a9355f4';
-import * as LS from './listing.js?v=6a9355f4';
-import * as TKO from './takeover.js?v=6a9355f4';
-import * as GR from './group.js?v=6a9355f4';
-import * as LMK from './landmark.js?v=6a9355f4';
-import { recalc } from './assets.js?v=6a9355f4';
-import { addMsg } from './inbox.js?v=6a9355f4';
-import * as TR from './trade.js?v=6a9355f4';
-import * as MT from './meeting.js?v=6a9355f4'; // V2-13 每周经营会
-import * as RL from './richlist.js?v=6a9355f4'; // V2-14 财富榜：跨年发榜（只发最近一年的）
-import * as AGD from './agenda.js?v=6a9355f4'; // V3-02 日程表：离线时秘书替你推掉，不扣
+import * as SK from './stocks.js?v=c1e580cd';
+import * as LS from './listing.js?v=c1e580cd';
+import * as TKO from './takeover.js?v=c1e580cd';
+import * as GR from './group.js?v=c1e580cd';
+import * as LMK from './landmark.js?v=c1e580cd';
+import { recalc } from './assets.js?v=c1e580cd';
+import { addMsg } from './inbox.js?v=c1e580cd';
+import * as TR from './trade.js?v=c1e580cd';
+import * as MT from './meeting.js?v=c1e580cd'; // V2-13 每周经营会
+import * as RL from './richlist.js?v=c1e580cd'; // V2-14 财富榜：跨年发榜（只发最近一年的）
+import * as AGD from './agenda.js?v=c1e580cd'; // V3-02 日程表：离线时秘书替你推掉，不扣
 
 const TICK_MS = SK.SCFG.tickSec * 1000;
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -29,7 +29,6 @@ export function capitalTicks(to, ctx = { news: [] }) {
       if (r.ticks) recalc(s);
     },
     (s, t) => { if (s.mkt) TR.tick(s, t, ctx.rnd); },   // 第 P-06 项：打新、炒股周报（条件单在每跳里）
-    (s, t) => { if (s.listing) LS.tick(s, t, ctx.rnd); },
     (s, t) => { if (s.takeover) TKO.tick(s, t); },
     (s, t) => { if (s.group) GR.tick(s, t); },
     (s, t) => { if (s.landmark) LMK.tick(s, t, ctx.rnd); },
@@ -71,8 +70,6 @@ export function diff(a, b) {
   if (b.idle - a.idle >= 0.01) out.push(['投资账户利息', `+${fmt(b.idle - a.idle)}`]);   // 设计72
   if (a.co || b.co) out.push(['公司持有的股票', `${fmt(a.co)} → ${fmt(b.co)}`]);
   if (b.self) out.push(['你公司的股价', a.self ? `${a.self.px.toFixed(2)} → ${b.self.px.toFixed(2)}（${pctTxt(a.self.px, b.self.px)}），市值 ${fmt(b.self.cap)}` : `上市了！市值 ${fmt(b.self.cap)}`]);
-  if (a.stage !== b.stage && b.stage) out.push(['上市进度', `${LS.STAGE[a.stage] || '还没开始'} → ${LS.STAGE[b.stage]}`]);
-  else if (b.stage && b.stage !== 'listed') out.push(['上市进度', LS.STAGE[b.stage]]);
   if (b.lmN) out.push(['地标租金', `收了 ${fmt(b.lmRent - a.lmRent)}；估值 ${fmt(a.lmVal)} → ${fmt(b.lmVal)}`]);
   else if (a.lmN) out.push(['地标', `卖掉了 ${a.lmN - b.lmN} 座`]);
   if (a.offers > b.offers) out.push(['要约收购', `${a.offers - b.offers} 个要约期满了${b.ctrl > a.ctrl ? `，新控股 ${b.ctrl - a.ctrl} 家` : ''}（详情在消息中心）`]);

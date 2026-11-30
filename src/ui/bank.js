@@ -1,22 +1,21 @@
-// 财富 → 银行：征信、存款、贷款（经营贷、开发贷、股票质押、艺术品质押）、私人银行；申请和存款在底部抽屉
-import ECO from '../config/economy.json?v=6a9355f4' with { type: 'json' };
+// 财富 → 银行（设计116）：理财为主（4 款稳赚产品，每款封顶跟称号）、贷款一小块（经营贷、开发贷）；股票质押、艺术品质押、私人银行、存款去掉
+import ECO from '../config/economy.json?v=c1e580cd' with { type: 'json' };
 const PM = ECO.profitMul;
 /** 利率后面的小字：游戏年利率 = 现实 × 赚钱倍数（验收 2-16b） */
 const rn = (r) => `<small class="rate-note">（游戏年利率；现实 ${(r / PM * 100).toFixed(2).replace(/\.?0+$/, '')}% × 赚钱倍数 ${PM}）</small>`;
-import * as BK from '../core/bank.js?v=6a9355f4';
-import * as RE from '../core/realestate.js?v=6a9355f4';
-import * as PL from '../core/pledge.js?v=6a9355f4';
-import * as SK from '../core/stocks.js?v=6a9355f4';
-import * as AQ from '../core/antique.js?v=6a9355f4';
-import * as LS from '../core/listing.js?v=6a9355f4';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=6a9355f4';
-import { asset, hasAsset } from '../platform/assets.js?v=6a9355f4';
-import { now } from '../core/clock.js?v=6a9355f4';
-import { game } from '../game.js?v=6a9355f4';
-import { h, openPanel, toast, liveRender } from './dom.js?v=6a9355f4';
-import { hint } from './guide.js?v=6a9355f4';
-import { hintLater } from './guide2.js?v=6a9355f4';
-import { confirmBox } from './confirm.js?v=6a9355f4'; // 设计37 第一节：游戏样式确认框
+import * as BK from '../core/bank.js?v=c1e580cd';
+import * as RE from '../core/realestate.js?v=c1e580cd';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=c1e580cd';
+import { asset, hasAsset } from '../platform/assets.js?v=c1e580cd';
+import { now } from '../core/clock.js?v=c1e580cd';
+import { game } from '../game.js?v=c1e580cd';
+import { h, openPanel, toast, liveRender } from './dom.js?v=c1e580cd';
+import { hint } from './guide.js?v=c1e580cd';
+import { hintLater } from './guide2.js?v=c1e580cd';
+import { confirmBox } from './confirm.js?v=c1e580cd';
+import { unitAmount } from './unitamt.js?v=c1e580cd'; // 设计103
+import { okToSpend } from './company.js?v=c1e580cd'; // 设计112
+import { MONTH_MS } from '../core/gametime.js?v=c1e580cd'; // 设计37 第一节：游戏样式确认框
 
 const C = BK.BANK_CFG;
 const logo = (k) => (hasAsset(`assets/org/${C.banks[k].logo}.webp`) ? `<img class="bk-logo" src="${asset(`assets/org/${C.banks[k].logo}.webp`)}" alt="">` : `<div class="bk-logo ph">${C.banks[k].name.slice(0, 2)}</div>`);
@@ -26,63 +25,66 @@ export function renderBank(body, ctx) {
   const wrap = h('div'); body.appendChild(wrap); setTimeout(() => hint('bank'), 400);
   ctx.onCleanup(liveRender(wrap, () => { wrap.innerHTML = ''; draw(wrap); }, (fn) => game.onChange(fn), body));
 }
+const gameDays = (months) => months * MONTH_MS / 86400e3; // 现实天数
+const termText = (m) => `${m >= 12 ? `${m / 12} 个游戏年` : `${m} 个游戏月`}（现实 ${+gameDays(m).toFixed(1)} 天）`;
+/** 设计116：银行以理财为主（上面），贷款只是一小块（最下面） */
 function draw(el) {
   const s = game.state; const t = now(); const X = BK.bank(s);
-  el.appendChild(h('div', 'sum-card', `<div><small>征信</small><b class="${X.credit === 'good' ? 'pos' : 'neg'}">${BK.CREDIT_NAME[X.credit].split('（')[0]}</b></div>
-    <div><small>存款</small><b>${fmtMoney(BK.depositTotal(s))}</b></div><div><small>贷款余额</small><b class="neg">${fmtMoney(BK.loanDebt(s))}</b></div>
-    <div><small>每月要还</small><b>${fmtMoney(BK.monthlyDue(s))}</b></div>`));
-  el.appendChild(h('div', 'tr-gain', `银行只借给公司：钱进公司账户，专款专用（贷款资金限用途 <b>${fmtMoney(X.restricted)}</b>，先花在产业经营上，不能拿地、不能分红）。个人买东西一律不能贷款。银行看的年营收 ${fmtMoney(BK.annualRevenue(s))}，经营贷还能贷 ${fmtMoney(BK.bizLimit(s))}。`));
-  const tier = PL.privateTier(s); const PV = C.private; if (tier) hintLater('privatebank');
-  el.appendChild(h('div', 'tr-course pv-card', `<div style="flex:1"><b>私人银行 ${tier ? `· ${PV[tier].name}客户` : '· 还不是'}</b><div class="tr-gain">金融资产（存款 + 股票 + 投资账户现金）${fmtMoney(PL.finAssets(s))}。${PV.zhaoshang.name} ≥ ${fmtMoney(PV.zhaoshang.min)}、${PV.ruixin.name} ≥ ${fmtMoney(PV.ruixin.min)}：那家存款高一档、贷款低一档，拍卖会和限量车优先（人脉 +${PV.network}）${tier ? `；专属：${PV[tier].manager}` : ''}。</div></div>`));
-  // 我的贷款
-  el.appendChild(h('div', 'sd-rec-title', '我的贷款'));
-  for (const a of X.apps.filter((x) => x.status !== 'done')) el.appendChild(h('div', 'tr-course', `<div><b>${C.banks[a.bank].name} · ${a.type === 'dev' ? '开发贷' : '经营贷'} ${fmtMoney(a.amount)}</b><div class="tr-gain">${a.status === 'pending' ? `审批中，还要 ${fmtDuration(Math.max(0, (a.at - t) / 1000))}` : '批了，去消息中心「请示」签合同'}</div></div>`));
+  el.appendChild(h('div', 'sum-card', `<div><small>理财本金</small><b class="pos">${fmtMoney(BK.wealthTotal(s))}</b></div><div><small>每款额度</small><b>${BK.wealthCap(s) ? fmtMoney(BK.wealthCap(s)) : '小老板起'}</b></div>
+    <div><small>贷款余额</small><b class="neg">${fmtMoney(BK.loanDebt(s))}</b></div><div><small>征信</small><b class="${X.credit === 'good' ? 'pos' : 'neg'}">${BK.CREDIT_NAME[X.credit].split('（')[0]}</b></div>`));
+  el.appendChild(h('div', 'sd-rec-title', '理财（稳赚不赔）'));
+  el.appendChild(h('div', 'tr-gain', `回报率接近现实（游戏年化 = 真实 × ${PM}）；每款单独封顶，升称号额度变大；到期本金 + 收益自动回原来的账户；提前取只退本金，不亏。`));
+  for (const P of BK.WEALTH) {
+    const room = BK.wealthRoom(s, P.key); const r = BK.wealthRate(P.key);
+    const c = h('div', 'tr-course', `<div style="flex:1"><b>${P.name}</b> <small>年化 ${(r * 100).toFixed(1)}%${rn(r)}</small><div class="tr-gain">${termText(P.months)}${P.note ? ` · ${P.note}` : ''}<br>${BK.wealthCap(s) ? `已买 ${fmtMoney(BK.wealthHeld(s, P.key))}，还能买 <b>${fmtMoney(room)}</b>` : '小老板起开放'}</div></div><button class="btn gold wb" ${room > 0 ? '' : 'disabled'}>买</button>`);
+    c.querySelector('.wb').onclick = () => openWealth(P.key); el.appendChild(c);
+  }
+  const mine = X.wealth || [];
+  if (mine.length) {
+    el.appendChild(h('div', 'sd-rec-title', '我的理财'));
+    for (const d of mine) {
+      const P = BK.WEALTH_BY[d.key];
+      const c = h('div', 'tr-course', `<div style="flex:1"><b>${P.name} ${fmtMoney(d.amount)}</b> <small>${d.wallet === 'company' ? '公司' : '个人'}</small><div class="tr-gain">到期拿回 ${fmtMoney(BK.wealthBack(d.key, d.amount))}，还有 ${fmtDuration(Math.max(0, (d.end - t) / 1000))}<br><label><input type="checkbox" class="wa" ${d.auto ? 'checked' : ''}> 到期自动续</label></div></div><button class="btn wr">提前取</button>`);
+      c.querySelector('.wa').onchange = (e) => { BK.setWealthAuto(s, d.id, e.target.checked); game.changed(); game.save(); };
+      c.querySelector('.wr').onclick = async () => { if (!(await confirmBox({ title: '提前取', body: `提前取只退本金 ${fmtMoney(d.amount)}，收益不给。取吗？`, ok: '取出来' }))) return; const r = BK.redeemWealth(s, d.id, now()); toast(r.ok ? `本金 ${fmtMoney(r.amount)} 回来了` : r.why); game.changed(); game.save(); };
+      el.appendChild(c);
+    }
+  }
+  // 贷款（一小块）
+  el.appendChild(h('div', 'sd-rec-title', '贷款'));
+  el.appendChild(h('div', 'tr-gain', `只借给公司，专款专用（限用途 ${fmtMoney(X.restricted)}）。开店、升级钱不够时，按钮旁边就有「找银行借」，一点就办好。身价 1 亿以上贷款利率自动低一档。银行看的年营收 ${fmtMoney(BK.annualRevenue(s))}，经营贷还能贷 ${fmtMoney(BK.bizLimit(s))}。`));
+  for (const a of X.apps.filter((x) => x.status !== 'done')) el.appendChild(h('div', 'tr-course', `<div><b>${C.banks[a.bank].name} · ${a.type === 'dev' ? '开发贷' : '经营贷'} ${fmtMoney(a.amount)}</b><div class="tr-gain">${a.status === 'pending' ? '审批中' : '批下来了，去消息中心「请示」签合同'}</div></div>`));
   for (const l of X.loans) {
     const c = h('div', 'tr-course', `${logo(l.bank)}<div style="flex:1"><b>${C.banks[l.bank].name} · ${BK.LOAN_NAME[l.type] || '贷款'}</b><div class="tr-gain">本金余额 ${fmtMoney(l.principal)} / ${fmtMoney(l.amount)} · 年利率 ${pct(l.rate)}${rn(l.rate)} · ${loanTail(s, l, t)}${l.overdue ? `<br><span class="neg">逾期 ${l.overdue} 期</span>` : ''}</div></div><button class="btn rp">提前还清</button>`);
     c.querySelector('.rp').onclick = async () => { if (!(await confirmBox({ body: `从公司账户还 ${fmtMoney(l.principal)}？`, title: '提前还贷', ok: '还清' }))) return; const r = BK.repay(s, l.id, now()); toast(r.ok ? '还清了' : r.why); game.changed(); game.save(); };
     el.appendChild(c);
   }
-  if (!X.loans.length && !X.apps.some((x) => x.status !== 'done')) el.appendChild(h('div', 'tr-gain', '没有贷款'));
-  // 我的存款
-  el.appendChild(h('div', 'sd-rec-title', '我的存款'));
-  for (const d of X.deposits) {
-    const c = h('div', 'tr-course', `${logo(d.bank)}<div style="flex:1"><b>${C.deposits[d.kind].name} ${fmtMoney(d.amount)}</b><div class="tr-gain">${d.wallet === 'company' ? '公司' : '个人'} · 年利率 ${pct(d.rate)}${rn(d.rate)} · 利息到现在 ${fmtMoney(BK.interestOf(d, t))}${d.end ? `<br>${t < d.end ? `还有 ${fmtDuration((d.end - t) / 1000)} 到期（提前取按活期）` : '到期了'}` : ''}</div></div><button class="btn wd">取出</button>`);
-    c.querySelector('.wd').onclick = () => { const r = BK.withdraw(s, d.id, now()); toast(r.ok ? `取出来了，利息 ${fmtMoney(r.interest)}${r.early ? '（提前支取按活期）' : ''}` : r.why); game.changed(); game.save(); };
-    el.appendChild(c);
-  }
-  if (!X.deposits.length) el.appendChild(h('div', 'tr-gain', '没有存款'));
-  // 银行
-  el.appendChild(h('div', 'sd-rec-title', '银行'));
-  for (const k of Object.keys(C.banks)) {
-    const K = C.banks[k];
-    const c = h('div', 'tr-course', `${logo(k)}<div style="flex:1"><b>${K.name}</b>${BK.isPrivateAt(s, k) ? ' <span class="pv-tag">私行客户</span>' : ''}<div class="tr-gain">${K.note}<br>经营贷 ${pct(BK.rateFor(s, k, 'biz', 1))} 起${K.noDev ? '' : ` · 开发贷 ${pct(BK.rateFor(s, k, 'dev'))}`}<br><small class="rate-note">游戏年利率；现实 ${pct(BK.rateFor(s, k, 'biz', 1) / PM)} × 赚钱倍数 ${PM}</small></div></div><div class="ind-btns" style="flex-direction:column"><button class="btn dp">存款</button><button class="btn gold ln">贷款</button>${C.stockPledge.banks.includes(k) ? '<button class="btn sp">股票质押</button>' : ''}${C.artPledge.banks.includes(k) ? '<button class="btn ap">艺术品质押</button>' : ''}</div>`);
-    c.querySelector('.dp').onclick = () => openDeposit(k); c.querySelector('.ln').onclick = () => openLoan(k);
-    if (c.querySelector('.sp')) c.querySelector('.sp').onclick = () => openStockPledge(k); if (c.querySelector('.ap')) c.querySelector('.ap').onclick = () => openArtPledge(k);
-    el.appendChild(c);
-  }
+  const row = h('div', 'tabs'); for (const k of Object.keys(C.banks)) { const b = h('button', 'tab', `${C.banks[k].name} ${pct(BK.rateFor(s, k, 'biz', 1))} 起`); b.onclick = () => openLoan(k); row.appendChild(b); }
+  el.appendChild(row);
+}
+/** 买理财：从哪个账户、多少（单位按钮），按钮写「买 ¥X → N 天后拿回 ¥Y」 */
+function openWealth(key) {
+  const P = BK.WEALTH_BY[key]; const p = openPanel(`买${P.name}`); const o = { wallet: 'personal', auto: false };
+  const render = () => {
+    const s = game.state; const room = BK.wealthRoom(s, key); const bal = () => (o.wallet === 'company' ? s.company : s.cash);
+    p.body.innerHTML = `<div class="tr-gain">年化 ${(BK.wealthRate(key) * 100).toFixed(1)}%，${termText(P.months)}到期；这款还能买 ${fmtMoney(room)}。</div>
+      <div class="sd-rec-title">从哪个账户</div><div class="tabs"><button class="tab ${o.wallet === 'personal' ? 'on' : ''}" data-w="personal">个人现金 ${fmtMoney(s.cash)}</button><button class="tab ${o.wallet === 'company' ? 'on' : ''}" data-w="company">公司账户 ${fmtMoney(s.company)}</button></div>
+      <div class="sd-rec-title">买多少</div><div class="ua-slot"></div><label class="tr-gain"><input type="checkbox" class="au" ${o.auto ? 'checked' : ''}> 到期自动续</label>
+      <button class="btn gold big go" disabled>买</button>`;
+    const go = p.body.querySelector('.go');
+    const ui = unitAmount({ max: () => Math.min(room, bal()), overText: (m) => `最多 ${fmtMoney(m)}`, onChange: (x) => { go.disabled = !x.ok; go.textContent = x.ok ? `买 ${fmtMoney(x.v)} → ${+gameDays(P.months).toFixed(1)} 天后拿回 ${fmtMoney(BK.wealthBack(key, x.v))}` : '买'; } });
+    p.body.querySelector('.ua-slot').appendChild(ui.el);
+    p.body.querySelectorAll('[data-w]').forEach((b) => (b.onclick = () => { o.wallet = b.dataset.w; render(); }));
+    p.body.querySelector('.au').onchange = (e) => { o.auto = e.target.checked; };
+    go.onclick = async () => { const v = ui.state().v; if (o.wallet === 'company' && !(await okToSpend(s, v, `买${P.name}`))) return; const r = BK.buyWealth(s, key, o.wallet, v, now(), o.auto); if (!r.ok) { toast(r.why); return; } toast(`买好了，${+gameDays(P.months).toFixed(1)} 天后拿回 ${fmtMoney(BK.wealthBack(key, v))}`); game.changed(); game.save(); p.close(); };
+  };
+  render();
 }
 function loanTail(s, l, t) {
   if (l.type === 'dev') return `每月付息约 ${fmtMoney(l.principal * l.rate / 12)}，预售先还本`;
   if (!l.collateral) return `月供 ${fmtMoney(l.payment)}，还剩 ${l.left} 期`;
   const tail = `每月付息约 ${fmtMoney(l.principal * l.rate / 12)}，${t < l.end ? `还有 ${fmtDuration((l.end - t) / 1000)} 到期还本` : '到期了'}`;
-  if (l.collateral.kind === 'art') { const it = AQ.pieces(s).find((x) => x.uid === l.collateral.uid); return `质押：${it ? AQ.AQ[it.id].name : '藏品'}<br>${tail}`; }
-  const cv = PL.coverOf(s, l); const cls = cv <= C.stockPledge.warn ? 'neg' : 'pos';
-  return `质押：${l.collateral.kind === 'own' ? `自己公司 ${+(l.collateral.pct * 100).toFixed(2)}% 股份` : `${SK.BY[l.collateral.code].name} ${l.collateral.n} 股`} · 履约保障比例 <b class="${cls}">${Math.round(cv * 100)}%</b>（${C.stockPledge.warn * 100}% 预警、${C.stockPledge.liquidate * 100}% 平仓）<br>${tail}`;
-}
-function openDeposit(bk) {
-  const p = openPanel(`${C.banks[bk].name} · 存款`); const o = { kind: 't1y', wallet: 'personal', amount: 1e6 };
-  const render = () => {
-    const s = game.state; const why = BK.whyNotDeposit(s, bk, o.kind, o.wallet, o.amount);
-    p.body.innerHTML = `<div class="sd-rec-title">从哪个钱包</div><div class="tabs"><button class="tab ${o.wallet === 'personal' ? 'on' : ''}" data-w="personal">个人现金 ${fmtMoney(s.cash)}</button><button class="tab ${o.wallet === 'company' ? 'on' : ''}" data-w="company">公司账户 ${fmtMoney(s.company)}</button></div>
-      <div class="sd-rec-title">种类</div><div class="tabs">${Object.entries(C.deposits).map(([k, d]) => `<button class="tab ${o.kind === k ? 'on' : ''}" data-k="${k}">${d.name} ${pct(BK.depRate(bk, k))}</button>`).join('')}</div><small class="rate-note">都是游戏年利率；现实 ${pct(BK.depRate(bk, o.kind) / PM)} × 赚钱倍数 ${PM}</small>
-      <div class="sd-rec-title">金额（元）</div><input class="amt" inputmode="numeric" pattern="[0-9]*" value="${o.amount}" style="width:100%;padding:10px;border-radius:8px;border:1px solid #34425c;background:#18223a;color:var(--paper);font-size:16px">
-      <div class="rate">${why ? `<span class="sc-cond">${why}</span>` : `存 ${fmtMoney(o.amount)}，${C.deposits[o.kind].months ? `${C.deposits[o.kind].months} 个游戏月到期自动连本带息回来` : '随时取'}；储蓄存款利息免个税`}</div><button class="btn gold big go" ${why ? 'disabled' : ''}>存进去</button>`;
-    p.body.querySelectorAll('[data-w]').forEach((b) => (b.onclick = () => { o.wallet = b.dataset.w; render(); }));
-    p.body.querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => { o.kind = b.dataset.k; render(); }));
-    const a = p.body.querySelector('.amt'); a.onchange = () => { o.amount = Math.floor(+a.value || 0); render(); };
-    p.body.querySelector('.go').onclick = () => { const r = BK.deposit(s, bk, o.kind, o.wallet, o.amount, now()); if (!r.ok) { toast(r.why); return; } toast('存好了'); game.changed(); game.save(); p.close(); };
-  };
-  render();
+  return tail; // 设计116 / 117：质押去掉，老档里的质押借款只显示付息和到期
 }
 function openLoan(bk) {
   const p = openPanel(`${C.banks[bk].name} · 贷款`); const s0 = game.state;
@@ -104,38 +106,6 @@ function openLoan(bk) {
     p.body.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { o.project = +b.dataset.p; render(); }));
     const a = p.body.querySelector('.amt'); a.onchange = () => { o.amount = Math.floor(+a.value || 0); render(); };
     p.body.querySelector('.go').onclick = () => { const r = BK.applyLoan(s, { ...o }, now()); if (!r.ok) { toast(r.why); return; } toast('申请交了，等银行审批'); game.changed(); game.save(); p.close(); };
-  };
-  render();
-}
-
-/** 股票质押：个人的股票押给银行，钱借给公司 */
-function openStockPledge(bk) {
-  const p = openPanel(`${C.banks[bk].name} · 股票质押`); hintLater('stockpledge'); const SP = C.stockPledge; const o = { code: null, n: 0 };
-  const render = () => {
-    const s = game.state; const hs = SK.holdings(s).filter((x) => PL.freeShares(s, x.code) > 0); const own = PL.freeOwn(s) > 1e-6; const OWN = '__own';
-    if (!o.code || (o.code === OWN ? !own : !hs.some((x) => x.code === o.code))) { o.code = own ? OWN : (hs[0] || {}).code || null; o.n = o.code === OWN ? +(PL.freeOwn(s) * 100).toFixed(2) : o.code ? PL.freeShares(s, o.code) : 0; }
-    const isOwn = o.code === OWN; const k = isOwn ? PL.ownRatio(s) : PL.stockRatio();
-    const why = isOwn ? PL.whyNotOwnPledge(s, bk, o.n / 100) : o.code ? PL.whyNotStockPledge(s, bk, o.code, o.n) : '没有可以押的股票（先去股票买）';
-    const val = isOwn ? LS.marketCap(s) * o.n / 100 : o.code ? SK.price(s, o.code) * o.n : 0; const amt = Math.floor(val * k); const rate = BK.rateFor(s, bk, 'stock');
-    p.body.innerHTML = `<div class="tr-gain">个人的股票押给银行，钱借给<b>公司</b>（专款专用）。质押率 ${SP.ratio * 100}%（上市后自己公司的股 ${SP.ownRatio.map((x) => x * 100).join('～')}%）；按月付息、${SP.years} 个游戏年到期还本。股价跌到履约保障比例 ${SP.warn * 100}% 预警，${SP.liquidate * 100}% 银行强制平仓。押着的股不能卖。</div>
-      <div class="sd-rec-title">押哪只</div><div class="tabs">${own ? `<button class="tab ${isOwn ? 'on' : ''}" data-c="${OWN}">自己公司 ${s.listing.listed.name} ${+(PL.freeOwn(s) * 100).toFixed(2)}%</button>` : ''}${hs.map((x) => `<button class="tab ${o.code === x.code ? 'on' : ''}" data-c="${x.code}">${SK.BY[x.code].name} ${PL.freeShares(s, x.code)} 股</button>`).join('') || (own ? '' : '<span class="tr-gain">没有没押的股票</span>')}</div>
-      <div class="sd-rec-title">${isOwn ? '押多少（占总股本 %）' : '押多少股'}</div><input class="amt" ${isOwn ? 'inputmode="decimal"' : 'inputmode="numeric" pattern="[0-9]*"'} value="${o.n}" style="width:100%;padding:10px;border-radius:8px;border:1px solid #34425c;background:#18223a;color:var(--paper);font-size:16px">
-      <div class="rate">市值 ${fmtMoney(val)} × ${Math.round(k * 100)}%${isOwn ? '（自己公司：市值 100 亿以上 50%，以下 30%）' : ''} = 借 <b>${fmtMoney(amt)}</b>；年利率 ${pct(rate)}${rn(rate)}，每月付息约 ${fmtMoney(amt * rate / 12)}${why ? `<br><span class="sc-cond">${why}</span>` : ''}</div>
-      <button class="btn gold big go" ${why ? 'disabled' : ''}>签《股票质押合同》，放款</button>`;
-    p.body.querySelectorAll('[data-c]').forEach((b) => (b.onclick = () => { o.code = b.dataset.c; o.n = o.code === OWN ? +(PL.freeOwn(game.state) * 100).toFixed(2) : PL.freeShares(game.state, o.code); render(); }));
-    const a = p.body.querySelector('.amt'); a.onchange = () => { o.n = o.code === OWN ? Math.max(0, +a.value || 0) : Math.floor(+a.value || 0); render(); };
-    p.body.querySelector('.go').onclick = () => { const r = o.code === OWN ? PL.pledgeOwn(s, bk, o.n / 100, now()) : PL.pledgeStock(s, bk, o.code, o.n, now()); if (!r.ok) { toast(r.why); return; } toast(`放款 ${fmtMoney(r.amount)}，进公司账户`); game.changed(); game.save(); p.close(); };
-  };
-  render();
-}
-/** 艺术品质押：只有瑞鑫私行；孤品 50%、其他 40% */
-function openArtPledge(bk) {
-  const p = openPanel(`${C.banks[bk].name} · 艺术品质押`); hintLater('artpledge'); const AP = C.artPledge;
-  const render = () => {
-    const s = game.state; const items = AQ.pieces(s); const rate = BK.rateFor(s, bk, 'art');
-    p.body.innerHTML = `<div class="tr-gain">藏品押给瑞鑫私行，按银行估值借 ${AP.ratio.map((x) => x * 100).join('～')}%（孤品 ${AP.ratio[1] * 100}%），钱借给公司（专款专用）。年利率 ${pct(rate)}${rn(rate)}，按月付息、${AP.years} 个游戏年到期还本。押着期间不能卖、不能借展；还不上银行送拍。</div>
-      ${items.map((it) => { const why = PL.whyNotArtPledge(s, bk, it.uid); return `<div class="tr-course"><div style="flex:1"><b>${AQ.AQ[it.id].name}${AQ.AQ[it.id].limit === 1 ? ' · 孤品' : ''}</b><div class="tr-gain">估值 ${fmtMoney(it.est)} → 可借 ${fmtMoney(Math.floor(it.est * PL.artRatio(it)))}${why ? `<br><span class="sc-cond">${why}</span>` : ''}</div></div><button class="btn gold pa" data-u="${it.uid}" ${why ? 'disabled' : ''}>质押</button></div>`; }).join('') || '<div class="tr-gain">没有藏品（先去古董买）</div>'}`;
-    p.body.querySelectorAll('.pa').forEach((b) => (b.onclick = () => { const r = PL.pledgeArt(s, bk, +b.dataset.u, now()); if (!r.ok) { toast(r.why); return; } toast(`放款 ${fmtMoney(r.amount)}，进公司账户`); game.changed(); game.save(); render(); }));
   };
   render();
 }

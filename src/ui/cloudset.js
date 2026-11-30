@@ -1,12 +1,12 @@
 // 老板页「设置」里的存档和素材（设计22 第二、三节）：登录名 + 口令（点眼睛看）、换个名字登录、重新开始、手机里的素材
-import { game } from '../game.js?v=6a9355f4';
-import { h, openPanel, toast } from './dom.js?v=6a9355f4';
-import * as CL from '../core/cloud.js?v=6a9355f4';
-import * as AD from '../platform/assetdb.js?v=6a9355f4';
-import { LOAD } from '../platform/assets.js?v=6a9355f4';
-import { defaultState, serialize } from '../core/save.js?v=6a9355f4';
-import { now } from '../core/clock.js?v=6a9355f4';
-import { APP_V, versionText } from '../version.js?v=6a9355f4';
+import { game } from '../game.js?v=c1e580cd';
+import { h, openPanel, toast } from './dom.js?v=c1e580cd';
+import * as CL from '../core/cloud.js?v=c1e580cd';
+import * as AD from '../platform/assetdb.js?v=c1e580cd';
+import { LOAD } from '../platform/assets.js?v=c1e580cd';
+import { defaultState, serialize } from '../core/save.js?v=c1e580cd';
+import { now } from '../core/clock.js?v=c1e580cd';
+import { APP_V, versionText } from '../version.js?v=c1e580cd';
 
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 /** 二次确认：底部弹层，两个按钮 */

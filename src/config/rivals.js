@@ -91,3 +91,9 @@ for (const r of RIVALS) { const x = STYLE[r.id]; if (x) { r.style = x[0]; r.line
 export const ACQ_NEGO = { ask: 1.15, range: [0.75, 0.9], validMin: 60 };
 const NEGO_P = { xinxin: '精明', weidao: '随和', hengyuan: '强硬', jifeng: '强硬', jincheng: '精明', huarong: '精明', xingmang: '随和', yunzhan: '强硬', tianqiong: '强硬' };
 for (const r of RIVALS) if (NEGO_P[r.id]) r.nego = NEGO_P[r.id];
+/** 设计123：对手按称号门槛放大——称号对手估值 ≈ 那个称号门槛的 20%（味道 200 万、恒远 2,000 万、华荣 20 亿、天穹 200 亿），同阶段的对手同比例放大；
+ *  估值、利润、并进来的门店 / 车队按比例变大；商战战力（power）不动，胜率跟改之前同阶段一样；瑞霖资本不动 */
+export const RIVAL_SCALE = { xinxin: 2, weidao: 2, hengyuan: 2e7 / 12e6, jifeng: 2e9 / 6e8, jincheng: 2e9 / 6e8, huarong: 2e9 / 6e8, xingmang: 2e10 / 3e9, yunzhan: 2e10 / 3e9, tianqiong: 2e10 / 3e9 };
+for (const r of RIVALS) { const k = RIVAL_SCALE[r.id]; if (!k) continue; r.value = Math.round(r.value * k); r.profit = Math.round(r.profit * k); r.scaleK = k;
+  if (r.merge) r.merge = Object.fromEntries(Object.entries(r.merge).map(([i, n]) => [i, Math.max(1, Math.round(n * k))]));
+  if (r.effect && r.effect.fleetUnits) r.effect = { ...r.effect, fleetUnits: Math.round(r.effect.fleetUnits * k) }; }

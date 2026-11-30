@@ -17,6 +17,7 @@
   "bg_hotel_night": "bg_hotel_night_酒店套房夜",
   "bg_ipo": "bg_ipo_上市敲钟",
   "bg_jet_cabin": "bg_jet_cabin_私人飞机舱",
+  "bg_launch": "bg_launch_发射观礼台",
   "bg_love": "bg_love_爱慕剧情",
   "bg_mall": "bg_mall_商场",
   "bg_marina": "bg_marina_码头",
@@ -24,6 +25,7 @@
   "bg_office_1": "bg_office_1_小办公室",
   "bg_office_2": "bg_office_2_写字楼",
   "bg_office_3": "bg_office_3_总裁办公室",
+  "bg_spacehotel": "bg_spacehotel_太空酒店",
   "bg_teambuild": "bg_teambuild_团建",
   "bg_title": "bg_title_开场"
  },
@@ -39,6 +41,9 @@
   "boss_zhou": "boss_zhou_周嘉豪"
  },
  "ind": {
+  "ind_aerospace_1": "ind_aerospace_1_商业火箭公司",
+  "ind_aerospace_2": "ind_aerospace_2_太空运输",
+  "ind_aerospace_3": "ind_aerospace_3_星际网络",
   "ind_fashion_1": "ind_fashion_1_服装摊",
   "ind_fashion_2": "ind_fashion_2_精品店",
   "ind_fashion_3": "ind_fashion_3_旗舰店",
@@ -49,7 +54,7 @@
   "ind_logistics_2": "ind_logistics_2_区域分拨中心",
   "ind_logistics_3": "ind_logistics_3_物流园",
   "ind_media_1": "ind_media_1_直播工作室",
-  "ind_media_2": "ind_media_2_影视公司",
+  "ind_media_2": "ind_media_2_网红孵化公司",
   "ind_media_3": "ind_media_3_传媒集团",
   "ind_realestate_1": "ind_realestate_1_住宅小区",
   "ind_realestate_2": "ind_realestate_2_商业综合体",
@@ -102,6 +107,12 @@
   "icon_industry": "icon_industry_产业",
   "icon_insurance": "icon_insurance_社保",
   "icon_invite": "icon_invite_邀请",
+  "icon_jade": "icon_jade_赌石",
+  "icon_kol_beauty": "icon_kol_beauty_美妆",
+  "icon_kol_funny": "icon_kol_funny_搞笑",
+  "icon_kol_game": "icon_kol_game_游戏",
+  "icon_kol_sell": "icon_kol_sell_带货",
+  "icon_kol_talent": "icon_kol_talent_才艺",
   "icon_love": "icon_love_爱慕",
   "icon_mall": "icon_mall_商场",
   "icon_marina": "icon_marina_码头",
@@ -125,6 +136,10 @@
   "icon_stocks": "icon_stocks_股票",
   "icon_tab_wealth": "icon_tab_wealth_财富",
   "icon_taxcert": "icon_taxcert_完税凭证",
+  "icon_ticket_jade": "icon_ticket_jade_赌石券",
+  "icon_tool_carve": "icon_tool_carve_雕刻工坊",
+  "icon_tool_saw": "icon_tool_saw_切割机",
+  "icon_tool_torch": "icon_tool_torch_强光手电",
   "icon_vision": "icon_vision_眼光",
   "icon_wallet_company": "icon_wallet_company_公司账户",
   "icon_wallet_personal": "icon_wallet_personal_个人现金",
@@ -618,5 +633,14 @@
   "an_16": "an_16_一分洋红邮票",
   "an_17": "an_17_1926麦卡伦威士忌",
   "an_18": "an_18_粉红之星钻石"
+ },
+ "jade": {
+  "jade_item_bangle": "jade_item_bangle_手镯",
+  "jade_item_beads": "jade_item_beads_手串",
+  "jade_item_ornament": "jade_item_ornament_摆件",
+  "jade_item_pendant": "jade_item_pendant_挂件",
+  "jade_rough_1": "jade_rough_1_细砂皮",
+  "jade_rough_2": "jade_rough_2_粗砂皮",
+  "jade_rough_3": "jade_rough_3_水翻砂"
  }
 }

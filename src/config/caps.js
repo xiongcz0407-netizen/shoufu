@@ -14,6 +14,7 @@ export const LOG = {
   'invoices': { max: 100 },                     // 发票（给人看）
   'inbox': { max: 300, front: true },
   'battleLog': { max: 100, front: true },
+  'aero.log': { max: 50 }, // 设计120 最近发射
   'eventLog': { max: 50, front: true },
   'monthly': { max: 60 },
   'iitWithheld': { max: 120 },
@@ -36,6 +37,7 @@ export const LOG = {
   'mkt.soldQ': { max: 10 },
   'mkt.wrongQ': { max: 5 },
   'mkt.ipoPop': { max: 10 },                    // 设计90 中签 / 没中 / 上市弹框（界面拿一次就清）
+  'mkt.bigPop': { max: 10 },                    // 设计124 买满成为大股东的秘书弹框（界面拿一次就清）
   'mkt.ws.scans': { max: 160 },
   'mkt.ipo.daily': { max: 30 },
   'mkt.ipo.done': { max: 100 },
@@ -59,13 +61,14 @@ export const BOUND = {
   'bank.apps': 50, 'bank.deposits': 100, 'bank.loans': 100, 'cap.holders': 50, 'cap.rounds': 20, 'cap.vams': 20,
   'battleLog[].cards': 20, 'battleLog[].cards[]': 20, 'battleLog[].merged': 20, 'battleLog[].team': 10,
   'contracts[].parties': 10, 'contracts[].parties[]': 5, 'contracts[].rows': 60, 'contracts[].rows[]': 10,
-  'inbox[].actions': 10, 'inbox[].data.pages': 30, 'inbox[].data.pages[].inn': 60, 'inbox[].data.pages[].out': 60,
+  'inbox[].actions': 10, 'inbox[].data.pages': 30, 'inbox[].data.rows': 60, 'inbox[].data.pages[].inn': 60, 'inbox[].data.pages[].out': 60,
   'equityDeals': 100, 'equityDeals[].merged': 20, 'equityDeals[].plan': 60, 'bev.ids': 300, 'group.red.done': 20,
   'hires': 100, 'training': 50, 'goals.fresh': 50, 'late.atk': 50, 'late.fx': 50,
-  'media.films': 200, 'tech.products': 200, 'meet.cur.rep': 20, 'meet.cur.stats.rows': 50,
+  'media.films': 200, 'tech.products': 200, 'bank.wealth': 100, 'media.kols': 80, 'media.market.list': 10, 'meet.cur.rep': 20, 'meet.cur.stats.rows': 50,
   'mg.lines.*.fx': 100, 'mg.prepaid': 100, 'mg.stock': 100,
   'mkt.guards': 100, 'mkt.hintQ': 50, 'mkt.lu.act': 60, 'mkt.mgr.cur.legs': 20, 'mkt.orders': 500, 'mkt.wk.sells': 200,
   'mkt.ws.grps': 500, 'mkt.ws.toast': 50, 'mkt.wsLast.grps': 500, 'mkt.wsTips': 50, 'mkt.wsPre': 50, 'mkt.ipoOn': 60,
   'pick.log': 30, 'postMeta.*.notes': 20, 'sites.lines.*': 200, 'upAuto.by': 50, 'upq[].fx': 20,
   'war.log': 60, 'war.plan': 60, 'war.team': 10, 'war.usedSpec': 20,
+  'jade.mkt': 8, 'jade.mine': 200, 'jade.coll': 500, 'jade.pend': 50, 'jade.auc': 50, 'jade.auc[].items': 50,   // 设计126 赌石：公盘 8 块、我的原石、收藏、套型待处理、拍卖中
 };

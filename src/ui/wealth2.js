@@ -1,16 +1,16 @@
-// 财务页补充（第 2-15 项）：资产负债表、完整资产清单、员工满意度和福利、家族办公室、进项抵扣、年度汇算、欠税
-import * as F from '../core/finance.js?v=6a9355f4';
-import * as FI from '../core/fiscal.js?v=6a9355f4';
-import * as ST from '../core/staff.js?v=6a9355f4';
-import { TAX } from '../core/companytax.js?v=6a9355f4';
-import { bank } from '../core/bank.js?v=6a9355f4';
-import { YEAR_MS } from '../core/gametime.js?v=6a9355f4';
-import { fmtMoney } from '../core/format.js?v=6a9355f4';
-import { SECRETARIES } from '../config/secretaries.js?v=6a9355f4';
-import { now } from '../core/clock.js?v=6a9355f4';
-import { game } from '../game.js?v=6a9355f4';
-import { toast } from './dom.js?v=6a9355f4';
-import { hintLater } from './guide2.js?v=6a9355f4';
+// 财务页补充（第 2-15 项）：资产负债表、完整资产清单、员工满意度和福利、进项抵扣、年度汇算、欠税
+import * as F from '../core/finance.js?v=c1e580cd';
+import * as FI from '../core/fiscal.js?v=c1e580cd';
+import * as ST from '../core/staff.js?v=c1e580cd';
+import { TAX } from '../core/companytax.js?v=c1e580cd';
+import { bank } from '../core/bank.js?v=c1e580cd';
+import { YEAR_MS } from '../core/gametime.js?v=c1e580cd';
+import { fmtMoney } from '../core/format.js?v=c1e580cd';
+import { SECRETARIES } from '../config/secretaries.js?v=c1e580cd';
+import { now } from '../core/clock.js?v=c1e580cd';
+import { game } from '../game.js?v=c1e580cd';
+import { toast } from './dom.js?v=c1e580cd';
+import { hintLater } from './guide2.js?v=c1e580cd';
 
 const row = (k, v, cls = '') => `<div class="fn-row ${cls}"><span>${k}</span><b>${typeof v === 'number' ? fmtMoney(v) : v}</b></div>`;
 const RARE = { unique: '<em class="fn-rare u">孤品</em>', limited: '<em class="fn-rare l">限量</em>' };
@@ -34,21 +34,18 @@ function assets(el, s) {
     <div class="fn-card">${g.items.map((x) => `<div class="fn-asset"><b>${x.name}${x.no ? ` <small>${x.no}</small>` : ''}${x.rare ? RARE[x.rare] : ''}</b><small>${x.given ? `送出 ${fmtMoney(x.buy)}` : `买入 ${fmtMoney(x.buy)} · 现值 ${fmtMoney(x.now)} · 盈亏 <span class="${x.now - x.buy < 0 ? 'neg' : 'pos'}">${fmtMoney(x.now - x.buy)}</span>`}${x.upkeep ? ` · 每年 ${fmtMoney(x.upkeep)}` : ''}${x.rented ? ' · 出租中' : ''}${x.at ? ` · ${new Date(x.at).toLocaleDateString('zh-CN')}` : ''}${x.ref ? ` · ${x.ref}` : ''}</small></div>`).join('')}</div>`).join('') || '<div class="empty">还没有资产</div>'}
     <div class="sd-rec-title">送给秘书的（礼物、衣服、名包）</div><div class="fn-card">${SECRETARIES.filter((c) => s.secs[c.id]).map((c) => { const x = gifts[c.id] || { gift: [0, 0], clothes: [0, 0], bag: [0, 0] }; const n = x.gift[0] + x.clothes[0] + x.bag[0]; return row(c.name, n ? `礼物 ${x.gift[0]} · 衣服 ${x.clothes[0]} · 名包 ${x.bag[0]}　${fmtMoney(x.gift[1] + x.clothes[1] + x.bag[1])}` : '还没送过'); }).join('')}</div>`;
 }
-/** 总览下面加：员工满意度和福利、家族办公室、进项抵扣、欠税 */
+/** 总览下面加：员工满意度和福利、进项抵扣、欠税（设计128：家族办公室去掉） */
 function overviewMore(el, s) {
-  const sat = FI.satisfaction(s, ST.avgMgmt(s)); const S = FI.FICFG.satisfaction; const lv = FI.welfareLevel(s); const FO = FI.FICFG.familyOffice;
-  const inp = (s.period && s.period.inputDetail) || null; const A = s.taxArrears || { streak: 0 }; const fo = FI.familyOffice(s);
+  const sat = FI.satisfaction(s, ST.avgMgmt(s)); const S = FI.FICFG.satisfaction; const lv = FI.welfareLevel(s);
+  const inp = (s.period && s.period.inputDetail) || null; const A = s.taxArrears || { streak: 0 };
   const box = document.createElement('div');
   box.innerHTML = `<div class="sd-rec-title">员工满意度</div><div class="fn-card">${row('满意度', `<span class="${sat < 40 ? 'neg' : sat >= 65 ? 'pos' : ''}">${sat} / 100</span>　<small>流失率 × ${FI.turnoverMult(sat).toFixed(2)}</small>`)}
       <div class="fn-row"><span>员工福利（每人每月）</span><b class="fn-seg">${S.welfareName.map((n, i) => `<button class="${i === lv ? 'on' : ''}" data-wf="${i}">${n}${S.welfareCost[i] ? ` ${S.welfareCost[i]}元` : ''}</button>`).join('')}</b></div>
       <small class="fn-note">年终奖、福利拉高满意度，拖欠工资拉低；店长管理强也加一点。销售和置业顾问另拿提成（科技 3%、地产 0.3%）。</small></div>
-    <div class="sd-rec-title">家族办公室</div><div class="fn-card">${fo ? row('状态', `<span class="pos">已成立</span>（${new Date(s.family.at).toLocaleDateString('zh-CN')}）`) + '<small class="fn-note">资产管家、投资经理、收藏顾问的工资和提成从个人账户出，不算公司费用。</small><button class="btn sm fo-close">解散</button>' : `<small class="fn-note">称号「企业家」起可以成立（${fmtMoney(FO.setupFee)}）。成立后资产管家、投资经理、收藏顾问改由家族办公室雇佣，工资和提成从个人出，不再进公司账。</small><button class="btn sm fo-open" ${s.title < FO.title ? 'disabled' : ''}>成立家族办公室</button>`}</div>
     ${inp && inp.total ? `<div class="sd-rec-title">本月进项抵扣（一般纳税人）</div><div class="fn-card">${row('房租（9%）', inp.rent)}${row('水电杂费（6%）', inp.other)}${row('装修设备（13%）', inp.capex)}${row('合计', inp.total, 'sum')}</div>` : ''}
     ${s.company < 0 || A.streak ? `<div class="tr-gain neg">欠税：公司账户 ${fmtMoney(s.company)}，按日 0.05% 收滞纳金，已连续 ${A.streak} 个月；征信 ${CREDIT[bank(s).credit] || bank(s).credit}</div>` : ''}`;
-  el.append(box); if (s.title >= FO.title && !fo) hintLater('family');
+  el.append(box);   // 设计128：家族办公室那块去掉（设计118）
   box.querySelectorAll('[data-wf]').forEach((b) => (b.onclick = () => ok(FI.setWelfare(s, +b.dataset.wf), `福利改成「${S.welfareName[+b.dataset.wf]}」`)));
-  const o = box.querySelector('.fo-open'); if (o) o.onclick = () => ok(FI.openFamilyOffice(s, now()), '家族办公室成立了');
-  const c = box.querySelector('.fo-close'); if (c) c.onclick = () => ok(FI.closeFamilyOffice(s), '家族办公室解散了，相关职位回到公司');
 }
 /** 纳税页上面加：本年度汇算预估、个人分类所得税 */
 function taxMore(el, s, t) {
@@ -70,12 +67,12 @@ export function extendFinance(TABS, DRAW) {
 }
 
 // ---------- 第 3-06 项：「集团」页（架构、节税、合并报表） ----------
-import * as GR from '../core/group.js?v=6a9355f4';
-import { CAPITAL_SECTIONS } from './capital.js?v=6a9355f4';
-import * as TKC from '../core/takeover.js?v=6a9355f4';
-import { allRows as _allRows } from '../core/finance.js?v=6a9355f4';
-import { fmtDuration } from '../core/format.js?v=6a9355f4';
-import * as DL3 from '../core/daily.js?v=6a9355f4';
+import * as GR from '../core/group.js?v=c1e580cd';
+import { CAPITAL_SECTIONS } from './capital.js?v=c1e580cd';
+import * as TKC from '../core/takeover.js?v=c1e580cd';
+import { allRows as _allRows } from '../core/finance.js?v=c1e580cd';
+import { fmtDuration } from '../core/format.js?v=c1e580cd';
+import * as DL3 from '../core/daily.js?v=c1e580cd';
 const tick36 = (s) => { for (const x of GR.tick(s, now())) toast(x, 2600); };
 game.addTicker(tick36);
 function groupData(s, from, t) {

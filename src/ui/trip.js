@@ -1,17 +1,17 @@
 // V3-03 出差界面：选带谁去（她这趟要用的属性、爱慕阶段、有没有专属剧情）→ 看交通住宿和花费 → 出发：白天办事（选一次）→ 晚上 → 过夜 → 早上
-import * as TP from '../core/trip.js?v=6a9355f4';
-import * as AG from '../core/agenda.js?v=6a9355f4';
-import * as SL from '../core/storylib.js?v=6a9355f4';
-import * as STY from '../core/styles.js?v=6a9355f4';
-import { SEC_BY_ID } from '../config/secretaries.js?v=6a9355f4';
-import { attrs } from '../core/posts.js?v=6a9355f4';
-import { ensureSec, loveStage, LOVE_STAGES } from '../core/secretary.js?v=6a9355f4';
-import { fmtMoney } from '../core/format.js?v=6a9355f4';
-import { asset } from '../platform/assets.js?v=6a9355f4';
-import { game } from '../game.js?v=6a9355f4';
-import { now } from '../core/clock.js?v=6a9355f4';
-import { openPanel, toast } from './dom.js?v=6a9355f4';
-import { playScene } from './scene.js?v=6a9355f4';
+import * as TP from '../core/trip.js?v=c1e580cd';
+import * as AG from '../core/agenda.js?v=c1e580cd';
+import * as SL from '../core/storylib.js?v=c1e580cd';
+import * as STY from '../core/styles.js?v=c1e580cd';
+import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
+import { attrs } from '../core/posts.js?v=c1e580cd';
+import { ensureSec, loveStage, LOVE_STAGES } from '../core/secretary.js?v=c1e580cd';
+import { fmtMoney } from '../core/format.js?v=c1e580cd';
+import { asset } from '../platform/assets.js?v=c1e580cd';
+import { game } from '../game.js?v=c1e580cd';
+import { now } from '../core/clock.js?v=c1e580cd';
+import { openPanel, toast } from './dom.js?v=c1e580cd';
+import { playScene } from './scene.js?v=c1e580cd';
 
 const C = TP.TRIP_CFG; const ATTR = { charm: '魅力', wit: '智慧', social: '交际', manage: '管理' };
 export function openTrip(it) {

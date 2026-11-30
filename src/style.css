@@ -1295,3 +1295,35 @@ body.has-goal .floats { top: calc(var(--safe-t) + 136px); }
 .ua-eq { min-height: 18px; margin: 4px 2px 8px; font-size: 13px; opacity: .75; } .ua-eq.neg { color: #ff6b6b; opacity: 1; }
 /* 设计111 投拍进度条下面的分段 */
 .md-segs { display: flex; align-items: center; gap: 4px; margin-top: 3px; font-size: 11px; opacity: .6; } .md-segs span.on { color: var(--gold); font-weight: 700; opacity: 1; } .md-segs em { font-style: normal; opacity: .6; } .md-segs small { margin-left: auto; }
+/* 设计126 赌石（开发2） */
+.jd-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; }
+.jd-top small { display: block; font-size: 11px; opacity: .7; } .jd-top b { font-size: 18px; color: var(--gold); }
+.jd-mini { width: 18px; height: 18px; vertical-align: -4px; margin-right: 3px; } .jd-ic { width: 44px; height: 44px; flex: none; }
+.jd-lock { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px; text-align: center; }
+.jd-stone { display: flex; gap: 10px; padding: 8px 10px; }
+.jd-st-l { flex: 0 0 96px; display: flex; align-items: center; justify-content: center; } .jd-rough { width: 96px; height: auto; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); } .jd-rough.sm { width: 56px; }
+.jd-st-r { flex: 1; min-width: 0; } .jd-st-r .btn { width: 100%; margin-top: 6px; }
+.jd-tags { display: flex; flex-wrap: wrap; gap: 4px; } .jd-tags i { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 8px; background: #26324b; color: #c9d3e8; }
+.jd-look { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; margin-top: 6px; color: #dfe6f3; } .jd-look b { color: var(--gold); }
+.jd-sec { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; object-position: top; flex: none; }
+.jd-mine { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; color: inherit; } .jd-mine small { display: block; font-size: 12px; opacity: .85; }
+.jd-item { display: flex; gap: 10px; align-items: center; } .jd-item small { display: block; font-size: 12px; opacity: .8; } .jd-item > div { flex: 1; } .jd-ipic { width: 54px; height: 54px; object-fit: contain; flex: none; }
+.jd-acts { display: flex; flex-direction: column; gap: 4px; }
+.jd-tool { display: flex; gap: 10px; align-items: center; } .jd-tool > div { flex: 1; } .jd-tool small { display: block; font-size: 12px; opacity: .8; } .jd-tool .btn { max-width: 52%; }
+.jd-est { text-align: center; margin: 4px 0 6px; } .jd-est small { display: block; font-size: 12px; opacity: .75; } .jd-est b { font-size: 26px; }
+.jd-est b.jd-up { animation: jdUp .6s; } .jd-est b.jd-dn { animation: jdDn .6s; }
+@keyframes jdUp { 0% { transform: scale(1.25); text-shadow: 0 0 12px #e5484d; } 100% { transform: none; } }
+@keyframes jdDn { 0% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 100% { transform: none; } }
+.jd-say { display: flex; gap: 6px; align-items: center; font-size: 13px; background: #1f2a42; border-radius: 10px; padding: 6px 8px; margin-bottom: 6px; }
+.jd-board { position: relative; width: 78%; margin: 0 auto 8px; aspect-ratio: var(--cols) / var(--rows); touch-action: none; user-select: none; }
+.jd-board-img { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: fill; filter: drop-shadow(0 6px 10px rgba(0,0,0,.6)); pointer-events: none; }
+.jd-grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-template-rows: repeat(var(--rows), 1fr); border-radius: 18%; overflow: hidden; }
+.jd-grid i { display: block; transition: background .25s, opacity .25s; }
+.jd-grid i.on { animation: jdCell .35s; }
+@keyframes jdCell { 0% { filter: brightness(1.8); } 100% { filter: none; } }
+.jd-board.jd-glow::after { content: ''; position: absolute; inset: -4%; border-radius: 22%; box-shadow: 0 0 28px 6px rgba(40,220,110,.55); pointer-events: none; animation: jdGlow 1.4s ease-out forwards; }
+@keyframes jdGlow { 0% { opacity: 1; } 100% { opacity: 0; } }
+.jd-cuts .btn small { display: block; font-size: 10px; opacity: .8; white-space: normal; }
+/* 设计124 个股页「最多 N 股，已持有 M%」进度条 */
+.sk-cap .tk-bar { position: relative; height: 8px; border-radius: 4px; background: #243049; margin: 6px 0 2px; overflow: hidden; }
+.sk-cap .fn-row { display: flex; justify-content: space-between; align-items: center; padding-top: 6px; } .sk-cap .fn-row small { font-size: 11px; opacity: .7; margin-left: 4px; }

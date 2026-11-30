@@ -1,18 +1,18 @@
 // 地标建筑（第 3-07 项，设计19 第四节 + 设计23 第八节）：公司买（公司账户 + 并购贷款）
 // 流程：仲梁联行牵线 → 尽职调查 15 分钟 → 谈判报价 / 竞标 → 签意向、付 10% 定金 → 审批（海外：当地审查（设计30 去掉了 ODI），可能被否，被否定金退回）→ 签资产买卖合同付尾款
-// 持有：每个游戏月收租（估值 × 真实回报率 × profitMul），运营成本、房产税照真实；人脉、眼光加；身价按估值（公司资产）
-import CFG from '../config/landmarks.json?v=6a9355f4' with { type: 'json' };
-import { pay, receive } from './ledger.js?v=6a9355f4';
-import { addContract } from './contracts.js?v=6a9355f4';
-import { MONTH_MS, monthIndex } from './gametime.js?v=6a9355f4';
-import { payTaxItem } from './companytax.js?v=6a9355f4';
-import { taxRec } from './fiscal.js?v=6a9355f4';
-import { profitMul } from './calib.js?v=6a9355f4';
-import { addMsg } from './inbox.js?v=6a9355f4';
-import { holder, isSec } from './posts.js?v=6a9355f4';
-import { addAttrHook, bossAttrs } from './boss.js?v=6a9355f4';
-import { netWorth, addCompanyAssetHook } from './economy.js?v=6a9355f4';
-import { maMax, whyNotMa, maLoan, repay as repayLoan } from './bank.js?v=6a9355f4';
+// 持有：每个游戏月收租（买价 × 真实回报率，设计121 不 × profitMul），运营成本、房产税照真实；人脉、眼光加；身价按买价（公司资产），租金不进估值用的利润
+import CFG from '../config/landmarks.json?v=c1e580cd' with { type: 'json' };
+import { pay, receive } from './ledger.js?v=c1e580cd';
+import { addContract } from './contracts.js?v=c1e580cd';
+import { MONTH_MS, monthIndex } from './gametime.js?v=c1e580cd';
+import { payTaxItem } from './companytax.js?v=c1e580cd';
+import { taxRec } from './fiscal.js?v=c1e580cd';
+import { profitMul } from './calib.js?v=c1e580cd';
+import { addMsg } from './inbox.js?v=c1e580cd';
+import { holder, isSec } from './posts.js?v=c1e580cd';
+import { addAttrHook, bossAttrs } from './boss.js?v=c1e580cd';
+import { netWorth, addCompanyAssetHook, addProfitExclusionHook } from './economy.js?v=c1e580cd';
+import { maMax, whyNotMa, maLoan, repay as repayLoan } from './bank.js?v=c1e580cd';
 
 export const LCFG = CFG;
 export const LANDMARKS = CFG.landmarks;
@@ -27,7 +27,7 @@ export function lm(s) { const d = (s.landmark = s.landmark || {}); d.own = d.own
 export const owns = (s, id) => !!lm(s).own[id];
 export const mine = (s) => Object.keys(lm(s).own).filter((id) => LM[id]);
 /** 现在的估值（买入价按月复利涨：现实 3% × profitMul / 游戏年） */
-export const valOf = (o) => (o.val != null ? o.val : o.price);
+export const valOf = (o) => o.price; // 设计121：地标按买价算公司资产，不再按月涨
 export const value = (s) => (s.landmark ? mine(s).reduce((a, id) => a + valOf(lm(s).own[id]), 0) : 0);
 /** 付进共管账户的定金（审批中、待签约），还是公司的钱 */
 export const escrow = (s) => (s.landmark ? Object.values(lm(s).deals).filter((d) => ['approve', 'ready'].includes(d.stage)).reduce((a, d) => a + (d.deposit || 0), 0) : 0);
@@ -36,9 +36,9 @@ const freeCompany = (s) => (s.company || 0) - ((s.bank && s.bank.restricted) || 
 
 /** 买的时候的税费 */
 export function buyTaxes(x, price) { return x.buyTax.map(([name, rate]) => [name, r2(price * rate), rate]); }
-/** 每年：租金（× profitMul）、运营成本、房产税（真实） */
+/** 每年：租金、运营成本、房产税（都按真实，设计121） */
 export function yearly(x, price = x.value) {
-  const rent = price * x.yield * profitMul(); const opex = price * x.opexYear;
+  const rent = price * x.yield; const opex = price * x.opexYear; // 设计121：租金按真实回报，不 × profitMul
   const H = x.holdTax; const tax = !H ? 0 : H.type === 'value' ? price * H.rate : rent * H.rate;
   return { rent: r2(rent), opex: r2(opex), tax: r2(tax), net: r2(rent - opex - tax) };
 }
@@ -144,7 +144,7 @@ export function close(s, id, t, { loan = 0, bank: bk = null } = {}) {
   pay(s, { wallet: 'company', cat: 'landmark', amount: d.price - d.deposit, force: true, ref: ct.no, party: `${x.name}业主`, note: `${x.name} 收购尾款` }, t);
   for (const [n, a, r] of q.tax) { const cert = taxRec(s, { kind: `${n}（${x.name}）`, base: d.price, rate: r, amount: a, payer: 'company', t }); pay(s, { wallet: 'company', cat: 'tax_company', amount: a, force: true, ref: cert || ct.no, party: isAbroad(x) ? `${x.city}税务` : '税务局', note: `${x.name} ${n}` }, t); }
   pay(s, { wallet: 'company', cat: 'outsource', amount: q.fee, force: true, ref: ct.no, party: CFG.broker.name, note: `${x.name} 经纪费` }, t);
-  lm(s).own[id] = { price: d.price, at: t, contract: ct.no, rentMonth: monthIndex(s, t), rentTotal: 0, loan: l ? l.id : null };
+  lm(s).own[id] = { price: d.price, at: t, contract: ct.no, rentMonth: monthIndex(s, t), rentMonth0: monthIndex(s, t), rentTotal: 0, loan: l ? l.id : null };
   delete lm(s).deals[id];
   s.stats = s.stats || {}; s.stats.landmarks = (s.stats.landmarks || 0) + 1;
   return { ok: true, contract: ct, loan: l };
@@ -156,7 +156,7 @@ export function collect(s, t) {
   for (const id of mine(s)) {
     const o = lm(s).own[id]; const x = LM[id]; const m = monthIndex(s, t);
     while (o.rentMonth < m) {
-      o.rentMonth += 1; const at = s.createdAt + o.rentMonth * MONTH_MS; o.val = r2(valOf(o) * Math.pow(1 + CFG.growthReal * profitMul(), 1 / 12)); const y = yearly(x, valOf(o));
+      o.rentMonth += 1; const at = s.createdAt + o.rentMonth * MONTH_MS; const y = yearly(x, valOf(o));
       const rent = r2(y.rent / 12), opex = r2(y.opex / 12), tax = r2(y.tax / 12);
       receive(s, { wallet: 'company', cat: 'rent_co', amount: rent, party: x.kind === 'hotel' ? '酒店经营' : '租户', note: `地标 ${x.name} ${x.kind === 'hotel' ? '经营收入' : '租金'}` }, at);
       pay(s, { wallet: 'company', cat: 'outsource', amount: opex, force: true, party: '物业运营', note: `地标 ${x.name} 运营成本` }, at);
@@ -194,7 +194,10 @@ export function tick(s, t, rnd) {
 }
 
 // ---------- 身价、属性 ----------
-addCompanyAssetHook((s) => value(s) + escrow(s));   // 公司资产（按买入价），进公司估值 × 你的持股；并购贷款本金在 loanDebt 里已经算负债
-import { addPlaceGate } from './dates.js?v=6a9355f4';
+addCompanyAssetHook((s) => value(s) + escrow(s));
+/** 设计113 / 121：地标租金净收入不进估值用的「过去 12 个月净利」（地标本身已经按资产算了，不再乘市盈率重复算） */
+addProfitExclusionHook((s) => { if (!s.landmark) return 0; const len = Math.min(12, (s.monthly || []).length); if (!len) return 0; const cur = (s.monthly || []).slice(-1)[0].m;
+  return mine(s).reduce((a, id) => { const o = lm(s).own[id]; const owned = Math.max(0, cur - (o.rentMonth0 ?? o.rentMonth) + 1); return a + yearly(LM[id], valOf(o)).net * Math.min(owned, len) / len; }, 0); });   // 公司资产（按买入价），进公司估值 × 你的持股；并购贷款本金在 loanDebt 里已经算负债
+import { addPlaceGate } from './dates.js?v=c1e580cd';
 addPlaceGate((s, pid) => (pid === 'rooftop' && !(s.landmark && mine(s).length) ? '要先有一座地标' : null));   // 楼顶约会（验收阶段三）
 addAttrHook((s) => { const n = s.landmark ? mine(s).length : 0; return { network: n * CFG.attr.network, vision: n * CFG.attr.vision }; });

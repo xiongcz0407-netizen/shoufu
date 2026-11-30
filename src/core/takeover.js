@@ -3,21 +3,21 @@
 // 股票列表里的公司：公司持股每 5% 举牌公告（core/stocks.js stake）；二级市场最多买到 30%，再往上要发要约（价格 ≥ 最近 3 个游戏天均价 = 现实 30 天 ÷ profitMul），
 // 要约期 3 个游戏天，股东按溢价决定卖多少；到 50% 以上 = 控股（并进集团，资本页、集团页显示）
 // 换股：上市以后收购对手（battle.acquire 的挂钩），最多 50% 用你公司的新股付，按你的股价算，你的持股被稀释
-import CFG from '../config/takeover.json?v=6a9355f4' with { type: 'json' };
-import SCFG from '../config/stocks.json?v=6a9355f4' with { type: 'json' };
-import * as SK from './stocks.js?v=6a9355f4';
-import { pay, receive, canPay } from './ledger.js?v=6a9355f4';
-import { taxRec } from './fiscal.js?v=6a9355f4';
-import { addCompanyAssetHook } from './economy.js?v=6a9355f4';
-import { maMax, whyNotMa, maLoan } from './bank.js?v=6a9355f4';
-import { holder, isSec } from './posts.js?v=6a9355f4';
-import { addContract } from './contracts.js?v=6a9355f4';
-import { MONTH_MS } from './gametime.js?v=6a9355f4';
-import { addMsg } from './inbox.js?v=6a9355f4';
-import { addAttrHook } from './boss.js?v=6a9355f4';
-import { setSwapHook } from './battle.js?v=6a9355f4';
-import { cap } from './capital.js?v=6a9355f4';
-import { listed, marketCap } from './listing.js?v=6a9355f4';
+import CFG from '../config/takeover.json?v=c1e580cd' with { type: 'json' };
+import SCFG from '../config/stocks.json?v=c1e580cd' with { type: 'json' };
+import * as SK from './stocks.js?v=c1e580cd';
+import { pay, receive, canPay } from './ledger.js?v=c1e580cd';
+import { taxRec } from './fiscal.js?v=c1e580cd';
+import { addCompanyAssetHook } from './economy.js?v=c1e580cd';
+import { maMax, whyNotMa, maLoan } from './bank.js?v=c1e580cd';
+import { holder, isSec } from './posts.js?v=c1e580cd';
+import { addContract } from './contracts.js?v=c1e580cd';
+import { MONTH_MS } from './gametime.js?v=c1e580cd';
+import { addMsg } from './inbox.js?v=c1e580cd';
+import { addAttrHook } from './boss.js?v=c1e580cd';
+import { setSwapHook } from './battle.js?v=c1e580cd';
+import { cap } from './capital.js?v=c1e580cd';
+import { listed, marketCap } from './listing.js?v=c1e580cd';
 
 export const TCFG = CFG;
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -146,22 +146,6 @@ export function tick(s, t) {
 export const controlled = (s) => Object.entries((s.takeover && s.takeover.ctrl) || {}).filter(([c]) => SK.BY[c]).map(([code, c]) => ({ code, name: SK.BY[code].name, pct: pctOf(s, code), mcap: SK.marketCap(s, code), profit: r2(SK.marketCap(s, code) / CFG.ctrlPE) }));
 addAttrHook((s) => ({ network: (s.takeover ? Object.keys(s.takeover.ctrl || {}).length : 0) * CFG.ctrlNetwork }));
 
-// ---------- 换股收购（battle.acquire 的挂钩） ----------
-export const swapMax = (s, r, plan) => (listed(s) && plan === 'full' ? Math.floor(r.value * CFG.swapMax) : 0);
-function swapWhy(s, r, plan, amount) {
-  if (!listed(s)) return '上市以后才能用新股换股';
-  if (plan !== 'full') return '分期收购不能换股';
-  if (amount > swapMax(s, r, plan) + 1e-6) return `换股最多付 ${CFG.swapMax * 100}%`;
-  return null;
-}
-/** 发新股给转让方：按现价，你的持股、投资人、激励池、期权一起稀释 */
-function swapIssue(s, r, amount, t) {
-  const X = s.listing.listed; const n = Math.round(amount / X.px); const k = X.shares / (X.shares + n);
-  const C = cap(s); C.stake *= k; for (const h of C.holders) { h.pct *= k; if (h.pool) { h.free *= k; h.dil = (h.dil || 1) * k; } }
-  for (const g of Object.values(C.options || {})) { g.pct *= k; g.done = (g.done || 0) * k; }
-  C.holders.push({ name: `${r.boss}（换股）`, round: 'swap', roundName: `收购${r.name}换股`, pct: n / (X.shares + n), invest: amount });
-  X.shares += n;
-  return { n, price: X.px, pct: n / X.shares };
-}
-setSwapHook({ why: swapWhy, issue: swapIssue, row: (s, r, amount) => [`其中：以新股支付（换股，按 ${s.listing.listed.px} 元 / 股）`, amount, `${Math.round(amount / s.listing.listed.px).toLocaleString()} 股`] });
+// 设计117：换股收购去掉（上市去掉了），收购只用现金付
+export const swapMax = () => 0;
 export { marketCap };

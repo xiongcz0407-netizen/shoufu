@@ -1,109 +1,112 @@
-import * as LV from './core/love.js?v=6a9355f4';   // 设计56
-import './ui/birthday.js?v=6a9355f4';   // 设计56 生日小条
-import { APP_V, versionText } from './version.js?v=6a9355f4';
-import { fitPhone, onVisibility } from './platform/screen.js?v=6a9355f4';
-import { preloadAll } from './platform/assets.js?v=6a9355f4';
-import { game, start, stop } from './game.js?v=6a9355f4';
-import { initDebug, addDebug } from './debug.js?v=6a9355f4';
-import { buildMain, setNetWorth } from './ui/main-screen.js?v=6a9355f4';
-import { buildNav, flashTab } from './ui/shell.js?v=6a9355f4';
-import { registerPages, setSegment } from './ui/pages.js?v=6a9355f4';
-import { renderIndustry, renderHR } from './ui/company.js?v=6a9355f4';
-import { renderPosts } from './ui/posts.js?v=6a9355f4';
-import { renderFinance } from './ui/wealth.js?v=6a9355f4';
-import { renderBank } from './ui/bank.js?v=6a9355f4';
-import { openNaming } from './ui/naming.js?v=6a9355f4';
-import * as INB from './core/inbox.js?v=6a9355f4';
-import { hookCompany } from './core/company.js?v=6a9355f4';
-import * as BO from './core/boss.js?v=6a9355f4';
-import { setBossAttrs } from './ui/boss.js?v=6a9355f4';
-import { accruePayables } from './core/accrual.js?v=6a9355f4';
-import { tickPosts } from './core/postwork.js?v=6a9355f4';
-import * as ST from './core/staff.js?v=6a9355f4';
-import { openIndustry } from './ui/industry.js?v=6a9355f4';
-import { openSecretaryList } from './ui/secretary.js?v=6a9355f4';
-import { playStory, bgOf, officeBg } from './ui/story.js?v=6a9355f4';
-import * as SC from './core/secretary.js?v=6a9355f4';
-import * as TR from './core/training.js?v=6a9355f4';
-import { COURSE_BY_ID } from './config/courses.js?v=6a9355f4';
-import { say, setTapLine, setSwitchHandler, setHomeAction, setTodoProvider, setFloatState, dressUp } from './ui/main-screen.js?v=6a9355f4';
-import * as DR from './core/dress.js?v=6a9355f4';   // 设计74 秘书自己换衣服
-import { openInbox } from './ui/inbox.js?v=6a9355f4';
-import * as BI from './ui/brandinv.js?v=6a9355f4';
-import * as COUP from './core/coupon.js?v=6a9355f4'; // 设计39 金券（开发2）
-import { mountCouponChip, openWallet } from './ui/coupon.js?v=6a9355f4';
-import { openRoutine, routineTodo } from './ui/routine.js?v=6a9355f4';
+import * as LV from './core/love.js?v=c1e580cd';   // 设计56
+import './ui/birthday.js?v=c1e580cd';   // 设计56 生日小条
+import { APP_V, versionText } from './version.js?v=c1e580cd';
+import { fitPhone, onVisibility } from './platform/screen.js?v=c1e580cd';
+import { preloadAll } from './platform/assets.js?v=c1e580cd';
+import { game, start, stop } from './game.js?v=c1e580cd';
+import { initDebug, addDebug } from './debug.js?v=c1e580cd';
+import { buildMain, setNetWorth } from './ui/main-screen.js?v=c1e580cd';
+import { buildNav, flashTab } from './ui/shell.js?v=c1e580cd';
+import { registerPages, setSegment } from './ui/pages.js?v=c1e580cd';
+import { renderIndustry, renderHR } from './ui/company.js?v=c1e580cd';
+import { renderPosts } from './ui/posts.js?v=c1e580cd';
+import { renderFinance } from './ui/wealth.js?v=c1e580cd';
+import { renderBank } from './ui/bank.js?v=c1e580cd';
+import { openNaming } from './ui/naming.js?v=c1e580cd';
+import * as INB from './core/inbox.js?v=c1e580cd';
+import { hookCompany } from './core/company.js?v=c1e580cd';
+import * as BO from './core/boss.js?v=c1e580cd';
+import { setBossAttrs } from './ui/boss.js?v=c1e580cd';
+import { accruePayables } from './core/accrual.js?v=c1e580cd';
+import { tickPosts } from './core/postwork.js?v=c1e580cd';
+import * as ST from './core/staff.js?v=c1e580cd';
+import { openIndustry } from './ui/industry.js?v=c1e580cd';
+import { openSecretaryList } from './ui/secretary.js?v=c1e580cd';
+import { playStory, bgOf, officeBg } from './ui/story.js?v=c1e580cd';
+import * as SC from './core/secretary.js?v=c1e580cd';
+import * as TR from './core/training.js?v=c1e580cd';
+import { COURSE_BY_ID } from './config/courses.js?v=c1e580cd';
+import { say, setTapLine, setSwitchHandler, setHomeAction, setTodoProvider, setFloatState, dressUp } from './ui/main-screen.js?v=c1e580cd';
+import * as DR from './core/dress.js?v=c1e580cd';   // 设计74 秘书自己换衣服
+import { openInbox } from './ui/inbox.js?v=c1e580cd';
+import * as BI from './ui/brandinv.js?v=c1e580cd';
+import * as COUP from './core/coupon.js?v=c1e580cd'; // 设计39 金券（开发2）
+import { mountCouponChip, openWallet } from './ui/coupon.js?v=c1e580cd';
+import { openRoutine, routineTodo } from './ui/routine.js?v=c1e580cd';
 let couponT = 0; // 设计35 第九、十节 品牌邀请不过期（开发2）
-import './ui/upgradebox.js?v=6a9355f4'; // 设计37 第三节：升级框 + 好感升阶 / 老板属性看守（开发2）
-import { openBoss } from './ui/boss.js?v=6a9355f4';
-import { openMall } from './ui/mall.js?v=6a9355f4';
-import { openDetail } from './ui/secretary.js?v=6a9355f4';
-import { openWardrobe } from './ui/outfit.js?v=6a9355f4';
-import { openTab } from './ui/shell.js?v=6a9355f4';
-import * as LG from './core/ledger.js?v=6a9355f4';
-import { MONTH_MS, monthIndex } from './core/gametime.js?v=6a9355f4';
-import * as A from './core/affection.js?v=6a9355f4';
-import { openGift } from './ui/gift.js?v=6a9355f4';
-import { openDate } from './ui/date.js?v=6a9355f4';
-import { loveStory } from './core/lovestory.js?v=6a9355f4';   // 设计88（通用版 LOVE_STAGE_STORIES 在里面兜底）
-import { setDateOutfit } from './ui/date.js?v=6a9355f4';
-import './ui/askvisit.js?v=6a9355f4'; // 设计96 主动要求（开发2）
-import { checkLineOpen } from './core/joinflags.js?v=6a9355f4'; // 人物02
-import { openShop, wearShow } from './ui/outfit.js?v=6a9355f4';
-import * as OF from './core/outfits.js?v=6a9355f4';
-import { PLACE_BY_ID } from './config/dates.js?v=6a9355f4';
-import { openBattle, finishWarNow } from './ui/battle.js?v=6a9355f4';
-import { ACQ_DISC } from './config/rivals.js?v=6a9355f4';   // 设计64
-import * as AS from './core/assets.js?v=6a9355f4';
-import { setDateCar } from './ui/date.js?v=6a9355f4';
-import * as RD from './core/ride.js?v=6a9355f4'; // 设计71 座驾
-import { openDaily, openSettings, hasDailyTodo } from './ui/daily.js?v=6a9355f4';
-import './ui/negotiate.js?v=6a9355f4'; // V2-06 谈判：注册房东涨租的「谈」
-import './ui/meeting.js?v=6a9355f4'; // V2-13 每周经营会：消息「开经营会」、每秒结周 / 约会
-import { openAgenda } from './ui/agenda.js?v=6a9355f4'; // V3-02 日程表
-import * as AGD from './core/agenda.js?v=6a9355f4';
-import { hint, withHint, HINTS } from './ui/guide.js?v=6a9355f4';
-import * as BT from './core/battle.js?v=6a9355f4';
-import { PROMOTE_STORIES } from './config/battle-lines.js?v=6a9355f4';
-import { toast } from './ui/dom.js?v=6a9355f4';
-import { now } from './core/clock.js?v=6a9355f4';
-import { JOIN_STORIES } from './config/stories.js?v=6a9355f4';
-import { openPanel, h } from './ui/dom.js?v=6a9355f4';
-import * as E from './core/economy.js?v=6a9355f4';
-import { fmtMoney, fmtDuration } from './core/format.js?v=6a9355f4';
-import { SECRETARIES, SEC_BY_ID, outfitCountOf } from './config/secretaries.js?v=6a9355f4';
-import { TITLES } from './config/titles.js?v=6a9355f4';
-import * as EV from './core/events.js?v=6a9355f4';
-import * as RE from './core/realestate.js?v=6a9355f4';
-import { startFunds, needsStart } from './core/start.js?v=6a9355f4';
-import * as CP from './core/capital.js?v=6a9355f4';
-import * as PL from './core/pledge.js?v=6a9355f4';
-import { settleAway } from './core/away.js?v=6a9355f4';
-import * as BKS from './core/books.js?v=6a9355f4';   // 设计79
-import ECO from './config/economy.json?v=6a9355f4' with { type: 'json' };
-import * as LGI from './core/logistics.js?v=6a9355f4';
-import * as TC from './core/tech.js?v=6a9355f4';
-import * as MD from './core/media.js?v=6a9355f4';
-import * as RV from './core/rivalry.js?v=6a9355f4';
-import * as BK from './core/bank.js?v=6a9355f4';
-import POSTS_CFG from './config/posts.json?v=6a9355f4' with { type: 'json' };
-import { IND_BY_ID } from './config/industries.js?v=6a9355f4'; // 设计39 自动上阵提醒
-import { setRoutineHooks } from './ui/routine.js?v=6a9355f4';
-import * as UPS from './ui/upshow.js?v=6a9355f4';
-import { mountWageLock } from './ui/wagelock.js?v=6a9355f4'; // V0.2.9 工资锁只提醒
+import './ui/upgradebox.js?v=c1e580cd'; // 设计37 第三节：升级框 + 好感升阶 / 老板属性看守（开发2）
+import { openBoss } from './ui/boss.js?v=c1e580cd';
+import { openMall } from './ui/mall.js?v=c1e580cd';
+import { openDetail } from './ui/secretary.js?v=c1e580cd';
+import { openWardrobe } from './ui/outfit.js?v=c1e580cd';
+import { openTab } from './ui/shell.js?v=c1e580cd';
+import * as LG from './core/ledger.js?v=c1e580cd';
+import { MONTH_MS, monthIndex } from './core/gametime.js?v=c1e580cd';
+import * as A from './core/affection.js?v=c1e580cd';
+import { openGift } from './ui/gift.js?v=c1e580cd';
+import { openDate } from './ui/date.js?v=c1e580cd';
+import { loveStory } from './core/lovestory.js?v=c1e580cd';   // 设计88（通用版 LOVE_STAGE_STORIES 在里面兜底）
+import { setDateOutfit } from './ui/date.js?v=c1e580cd';
+import './ui/askvisit.js?v=c1e580cd'; // 设计96 主动要求（开发2）
+import { checkLineOpen } from './core/joinflags.js?v=c1e580cd'; // 人物02
+import { openShop, wearShow } from './ui/outfit.js?v=c1e580cd';
+import * as OF from './core/outfits.js?v=c1e580cd';
+import { PLACE_BY_ID } from './config/dates.js?v=c1e580cd';
+import { openBattle, finishWarNow } from './ui/battle.js?v=c1e580cd';
+import { ACQ_DISC } from './config/rivals.js?v=c1e580cd';   // 设计64
+import * as AS from './core/assets.js?v=c1e580cd';
+import { setDateCar } from './ui/date.js?v=c1e580cd';
+import * as RD from './core/ride.js?v=c1e580cd'; // 设计71 座驾
+import { openDaily, openSettings, hasDailyTodo } from './ui/daily.js?v=c1e580cd';
+import './ui/negotiate.js?v=c1e580cd'; // V2-06 谈判：注册房东涨租的「谈」
+import './ui/meeting.js?v=c1e580cd'; // V2-13 每周经营会：消息「开经营会」、每秒结周 / 约会
+import { openAgenda } from './ui/agenda.js?v=c1e580cd'; // V3-02 日程表
+import * as AGD from './core/agenda.js?v=c1e580cd';
+import { hint, withHint, HINTS } from './ui/guide.js?v=c1e580cd';
+import * as BT from './core/battle.js?v=c1e580cd';
+import { PROMOTE_STORIES } from './config/battle-lines.js?v=c1e580cd';
+import { toast } from './ui/dom.js?v=c1e580cd';
+import { now } from './core/clock.js?v=c1e580cd';
+import { JOIN_STORIES } from './config/stories.js?v=c1e580cd';
+import { openPanel, h } from './ui/dom.js?v=c1e580cd';
+import * as E from './core/economy.js?v=c1e580cd';
+import { fmtMoney, fmtDuration } from './core/format.js?v=c1e580cd';
+import { SECRETARIES, SEC_BY_ID, outfitCountOf } from './config/secretaries.js?v=c1e580cd';
+import { TITLES } from './config/titles.js?v=c1e580cd';
+import * as EV from './core/events.js?v=c1e580cd';
+import * as RE from './core/realestate.js?v=c1e580cd';
+import { startFunds, needsStart } from './core/start.js?v=c1e580cd';
+import * as CP from './core/capital.js?v=c1e580cd';
+import * as PL from './core/pledge.js?v=c1e580cd';
+import { settleAway } from './core/away.js?v=c1e580cd';
+import * as BKS from './core/books.js?v=c1e580cd';   // 设计79
+import ECO from './config/economy.json?v=c1e580cd' with { type: 'json' };
+import * as LGI from './core/logistics.js?v=c1e580cd';
+import * as TC from './core/tech.js?v=c1e580cd';
+import * as AERO from './core/aerospace.js?v=c1e580cd'; // 设计120
+import * as END from './core/ending.js?v=c1e580cd'; // 设计122
+import { playScene } from './ui/scene.js?v=c1e580cd';
+import * as MD from './core/media.js?v=c1e580cd';
+import * as RV from './core/rivalry.js?v=c1e580cd';
+import * as BK from './core/bank.js?v=c1e580cd';
+import POSTS_CFG from './config/posts.json?v=c1e580cd' with { type: 'json' };
+import { IND_BY_ID } from './config/industries.js?v=c1e580cd'; // 设计39 自动上阵提醒
+import { setRoutineHooks } from './ui/routine.js?v=c1e580cd';
+import * as UPS from './ui/upshow.js?v=c1e580cd';
+import { mountWageLock } from './ui/wagelock.js?v=c1e580cd'; // V0.2.9 工资锁只提醒
 mountWageLock();
-import * as UPN from './core/upnote.js?v=6a9355f4';
-import { titleOpened } from './core/upbuild.js?v=6a9355f4';
-import { showAwayBill as showAwayPaper } from './ui/awaybill.js?v=6a9355f4';
-import * as OC from './core/offcap.js?v=6a9355f4';
-import * as RG from './core/rivalgrow.js?v=6a9355f4';
-import { mountGoals } from './ui/goals.js?v=6a9355f4'; // 第 P-06 项：新手目标链
-import './core/trade.js?v=6a9355f4'; // 第 P-06 项：条件单、打新、周报、闲钱生息（挂在股市每跳上）
-import * as MG from './core/manage.js?v=6a9355f4';
-import * as BE from './core/bizevents.js?v=6a9355f4';
-import * as CF from './core/cashflow.js?v=6a9355f4';
-import { mountFundBar } from './ui/fund.js?v=6a9355f4';
-import './core/flow.js?v=6a9355f4'; // 设计40 收益流水（开发2）：挂上 tickIncome / receive 的挂钩
+import * as UPN from './core/upnote.js?v=c1e580cd';
+import { titleOpened } from './core/upbuild.js?v=c1e580cd';
+import { showAwayBill as showAwayPaper } from './ui/awaybill.js?v=c1e580cd';
+import * as OC from './core/offcap.js?v=c1e580cd';
+import * as RG from './core/rivalgrow.js?v=c1e580cd';
+import { mountGoals } from './ui/goals.js?v=c1e580cd'; // 第 P-06 项：新手目标链
+import './core/trade.js?v=c1e580cd'; // 第 P-06 项：条件单、打新、周报、闲钱生息（挂在股市每跳上）
+import * as MG from './core/manage.js?v=c1e580cd';
+import * as BE from './core/bizevents.js?v=c1e580cd';
+import * as CF from './core/cashflow.js?v=c1e580cd';
+import { mountFundBar } from './ui/fund.js?v=c1e580cd';
+import './core/flow.js?v=c1e580cd'; // 设计40 收益流水（开发2）：挂上 tickIncome / receive 的挂钩
 
 const $ = (s) => document.querySelector(s);
 const phone = $('#phone');
@@ -117,7 +120,7 @@ game.addTicker((s) => UPS.pump(s, now()));
 setRoutineHooks({ actions: (s, t) => MG.actionsText(s, t) }); // 设计39 今日日常：亲自上阵状态
 MG.setAutoActWarn((s, id, until, t) => { INB.addMsg(s, { kind: 'system', type: 'auto_act', title: `${IND_BY_ID[id] ? IND_BY_ID[id].name : id}自动上阵明天到期`, body: `到期以后 4 个动作不再自动续，要续在金券里买（1 天 20、1 周 100）。` }, t); toast(`${IND_BY_ID[id] ? IND_BY_ID[id].name : ''}自动上阵明天到期`, 3000); }); // 设计39 第二节 // V0.2.5 升级框排队（设计37 第三节）
 game.addTicker((s) => { const m = CF.tickFund(s, now()); if (m) toast(m.title, 3000); const n = CF.autoFill(s, now()); if (n) toast(`人事自动补了 ${n} 个人`, 2000); }); // V0.2.3 资金链急报；V0.2.4 自动补员
-game.addTicker((s, dt) => { E.unlockIfReady(s); E.tickIncome(s, dt, SEC_BY_ID); accruePayables(s, now()); tickPosts(s, now()); AS.tickUpkeep(s, dt); assetNotices(s); for (const hh of ST.processHires(s, now())) toast(`${hh.n} 个${ST.PAY.roles[hh.role].name}到岗了`); checkJoins(s); checkEvents(s); reTick(s); for (const x of LGI.tickLogi(s, now())) toast(x, 2600); for (const x of RV.tickRivalry(s, now())) toast(x, 2600); for (const x of BK.tickBank(s, now())) toast(x, 2600); for (const x of CP.tickCapital(s, now())) toast(x, 2600); for (const x of PL.tickPledge(s, now())) toast(x, 2600); for (const x of MG.tickManage(s, now())) toast(x, 2600); for (const x of BE.tickEvents(s, now())) toast(x, 2600); /* P-05 经营、事件（事件只在线来） */ for (const x of MD.tickMedia(s, now())) { toast(x, 2600); INB.addMsg(s, { kind: 'system', type: 'media', title: x, body: '公司 → 产业 → 娱乐传媒' }, now()); } for (const x of TC.tickTech(s, now())) { toast(x, 2600); INB.addMsg(s, { kind: 'system', type: 'tech', title: x, body: '公司 → 产业 → 科技' }, now()); } newIndustries(s); finishCourses(s); A.dailyDecay(s, now()); promote(s); if (s.cash >= 1e5) s.flags.cash100k = true; });
+game.addTicker((s, dt) => { E.unlockIfReady(s); E.tickIncome(s, dt, SEC_BY_ID); accruePayables(s, now()); tickPosts(s, now()); AS.tickUpkeep(s, dt); assetNotices(s); for (const hh of ST.processHires(s, now())) toast(`${hh.n} 个${ST.PAY.roles[hh.role].name}到岗了`); checkJoins(s); checkEvents(s); reTick(s); for (const x of LGI.tickLogi(s, now())) toast(x, 2600); for (const x of RV.tickRivalry(s, now())) toast(x, 2600); for (const x of BK.tickBank(s, now())) toast(x, 2600); for (const x of CP.tickCapital(s, now())) toast(x, 2600); for (const x of PL.tickPledge(s, now())) toast(x, 2600); for (const x of MG.tickManage(s, now())) toast(x, 2600); for (const x of BE.tickEvents(s, now())) toast(x, 2600); /* P-05 经营、事件（事件只在线来） */ for (const x of MD.tickMedia(s, now(), E.industryRevenue(s, 'media'))) { toast(x, 2600); INB.addMsg(s, { kind: 'system', type: 'media', title: x, body: '公司 → 产业 → 娱乐传媒' }, now()); } AERO.tickAero(s, now()); /* 设计120：发射结果走消息（失败、里程碑才发） */ for (const x of TC.tickTech(s, now())) { toast(x, 2600); INB.addMsg(s, { kind: 'system', type: 'tech', title: x, body: '公司 → 产业 → 科技' }, now()); } newIndustries(s); finishCourses(s); A.dailyDecay(s, now()); promote(s); if (s.cash >= 1e5) s.flags.cash100k = true; });
 
 // 认筹到期、订单到货、品牌来电：进消息中心 + 首页左侧「限时」
 function assetNotices(s) {
@@ -127,10 +130,17 @@ function assetNotices(s) {
 }
 let bootDone = false; // 进游戏的问候说完以后，新开放的页签才马上说
 // 升称号：身价到线 + 收购了最终对手
+/** 设计122 首富结局：通用结局（#黑屏 前发射观礼台、后总裁办公室）→ 日程秘书（没有就爱慕最高的）她那段；其他秘书第一次点开时各播一次 */
+async function playRichEnding(s) {
+  if (END.endingDone(s)) return; END.markEnding(s, now()); game.save();
+  await playScene(END.endingSteps(), { bg: END.bgKey(END.ENDING.ending.bg), title: END.ENDING.ending.title });
+  const id = END.firstSec(s); const L = id && END.takeSecLines(s, id); if (L) { game.save(); await playScene(L, { sec: id, bg: END.bgKey(END.ENDING.ending.bg2), title: END.ENDING[id].title }); }
+}
 function promote(s) {
   const t = BT.promoteIfReady(s, E.canPromote, now());
   if (t == null) return;
-  playStory(PROMOTE_STORIES[t] || [{ who: 'narr', text: `你升为「${TITLES[t].name}」！` }], { sec: 's09_xia', title: `升为「${TITLES[t].name}」`, bg: officeBg(t) });   /* 设计78：升上去那个称号的办公室 */
+  if (t === END.RICH_TITLE) playRichEnding(s); /* 设计122：首富结局 + 日程秘书的首富台词 */
+  else playStory(PROMOTE_STORIES[t] || [{ who: 'narr', text: `你升为「${TITLES[t].name}」！` }], { sec: 's09_xia', title: `升为「${TITLES[t].name}」`, bg: officeBg(t) });   /* 设计78：升上去那个称号的办公室 */
   // 每升一档：秘书市场月薪按规模系数涨（她们会来谈加薪）、办公室和头像换档（设计20 第一节）
   const k = (POSTS_CFG.scaleByTitle[t] ?? 1) / (POSTS_CFG.scaleByTitle[t - 1] ?? 1);
   const opened = titleOpened(t);   // 设计101：课程不再随称号开放 UPN.noteUp(s, { title: '升称号', what: `升为「${TITLES[t].name}」`, fx: [], opened, next: t + 1 < TITLES.length ? `下一个称号：${TITLES[t + 1].name}` : '' }, now()); /* V0.2.5 升称号加「开放了」 */
@@ -145,13 +155,13 @@ function reTick(s) {
   }
 }
 // 新产业解锁：陪着的秘书说一句（设计20 第一节），第一次打开出提示
-const IND_LINES = { realestate: '老板，地产能做了！土地市场每个月挂地，拿地只能用自己的钱哦。', logistics: '物流也能做了，有了自己的车队，便利店和服装进货都便宜。', tech: '科技公司可以开了！先立项做产品，研发期只花钱……', media: '娱乐传媒开了～直播、拍电影，我想去片场看看！' };
+const IND_LINES = { aerospace: '老板，星穹航天成立了！造火箭、接发射订单，以后还能做太空运输和卫星网络。刚开始火箭会失败，越发越稳。', realestate: '老板，地产能做了！土地市场每个月挂地，拿地只能用自己的钱哦。', logistics: '物流也能做了，有了自己的车队，便利店和服装进货都便宜。', tech: '科技公司可以开了！先立项做产品，研发期只花钱……', media: '娱乐传媒开了～直播、拍电影，我想去片场看看！' };
 function newIndustries(s) {
   const said = (s.flags.indSaid = s.flags.indSaid || {});
   for (const id of Object.keys(s.inds)) {
     if (said[id] || !IND_LINES[id]) continue; said[id] = true;
     if (bootDone) setTimeout(() => say(s.current, IND_LINES[id], 4200), 800);
-    INB.addMsg(s, { kind: 'system', type: 'unlock', title: `新产业：${({ realestate: '地产', logistics: '物流', tech: '科技', media: '娱乐传媒' })[id]}`, body: '公司 → 产业' }, now());
+    INB.addMsg(s, { kind: 'system', type: 'unlock', title: `新产业：${({ realestate: '地产', logistics: '物流', tech: '科技', media: '娱乐传媒', aerospace: '星穹航天' })[id]}`, body: '公司 → 产业' }, now());
   }
 }
 // 事件（团建、财务危机、招聘会）：到了进消息中心，陪着的秘书说一句
@@ -182,7 +192,7 @@ game.addOffline((s, away, t) => {
   AS.tickUpkeep(s, away); // 离线期间车房飞机的持有成本照扣
   // 离线不封顶（设计21）：按游戏日一段段补算，地产、物流、科技、传媒、对手、银行到点的事照常走
   const capCtx = { news: [] }; const cap0 = OC.snap(s); const rv0 = RG.snapRivals(s); // P-00：对手这段时间长了多少 // 第 3-09 项：股市、投资账户利息、上市、要约、集团、地标也离线补
-  const ticks = [...OC.capitalTicks(t, capCtx), (x, tt) => CP.tickCapital(x, tt), (x, tt) => PL.tickPledge(x, tt), (x, tt) => MG.tickManage(x, tt), (x, tt) => RE.tickRE(x, tt), (x, tt) => LGI.tickLogi(x, tt), (x, tt) => TC.tickTech(x, tt), (x, tt) => MD.tickMedia(x, tt), (x, tt) => RV.tickRivalry(x, tt), (x, tt) => BK.tickBank(x, tt)];
+  const ticks = [...OC.capitalTicks(t, capCtx), (x, tt) => CP.tickCapital(x, tt), (x, tt) => PL.tickPledge(x, tt), (x, tt) => MG.tickManage(x, tt), (x, tt) => RE.tickRE(x, tt), (x, tt) => LGI.tickLogi(x, tt), (x, tt) => TC.tickTech(x, tt), (x, tt) => AERO.tickAero(x, tt), (x, tt) => MD.tickMedia(x, tt), (x, tt) => RV.tickRivalry(x, tt), (x, tt) => BK.tickBank(x, tt)];
   const bill = settleAway(s, t - away * 1000, t, { secById: SEC_BY_ID, ticks });
   bill.agenda = AGD.takeOffNew(s);   // 设计69：离线时新来了几个邀请
   BE.resetTimer(s, t); OC.finishNews(s, capCtx, t); bill.capital = OC.diff(cap0, OC.snap(s)); bill.rivals = RG.diffRivals(s, rv0);

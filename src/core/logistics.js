@@ -1,33 +1,36 @@
 // 物流（设计20 第二节 2）：规模制产业 + 车队（公司资产、购置税、4 年折旧）+ 双十一 + 联动（便利店、服装进货 −2%）
 // 不 import economy（economy 用这里的收入、车队价值）
-import L from '../config/logistics.json?v=6a9355f4' with { type: 'json' };
-import { ECO, SOCIAL } from './calib.js?v=6a9355f4';
-import PAY from '../config/payroll.json?v=6a9355f4' with { type: 'json' };
-import { IND_BY_ID } from '../config/industries.js?v=6a9355f4';
-import { pay } from './ledger.js?v=6a9355f4';
-import { payTaxItem } from './companytax.js?v=6a9355f4';
-import { estTotal, onDuty, onDutyRole, wage, lookOf } from './staff.js?v=6a9355f4';
-import { MONTH_MS, YEAR_MS, monthIndex, gameDate } from './gametime.js?v=6a9355f4';
-import { addMsg } from './inbox.js?v=6a9355f4';
-import { holder, isSec, postMeta } from './posts.js?v=6a9355f4';
+import L from '../config/logistics.json?v=c1e580cd' with { type: 'json' };
+import { ECO, SOCIAL } from './calib.js?v=c1e580cd';
+import PAY from '../config/payroll.json?v=c1e580cd' with { type: 'json' };
+import { IND_BY_ID } from '../config/industries.js?v=c1e580cd';
+import { pay } from './ledger.js?v=c1e580cd';
+import { payTaxItem } from './companytax.js?v=c1e580cd';
+import { estTotal, onDuty, onDutyRole, wage, lookOf } from './staff.js?v=c1e580cd';
+import { MONTH_MS, YEAR_MS, monthIndex, gameDate } from './gametime.js?v=c1e580cd';
+import { addMsg } from './inbox.js?v=c1e580cd';
+import * as LD from './ladder.js?v=c1e580cd'; // 设计119 / 115
 export { L as LOGI_CFG };
 
 const r2 = (x) => Math.round(x * 100) / 100;
 const MONTH_SEC = MONTH_MS / 1000;
 export const logi = (s) => (s.logi = s.logi || { lots: [], depMonth: null, d11: null, d11Told: null });
 
-/** 游戏里人均月营收（真实经济，设计21）：(profitMul × 真实人均营收 × 真实净利率 + 人均工资社保 + 场地 + 车辆折旧) ÷ (1 − 进货 − 增值税) */
-export function revPerHeadGame(look) {
-  const tpl = PAY.staffing.logistics[look]; let n = 0, w = 0; for (const [r, k] of Object.entries(tpl)) { n += k; w += k * PAY.roles[r].wage; }
-  const K = L.fleet.kinds[L.fleet.byLook[look]]; const dep = K.price / L.fleet.vatDiv * (1 + L.fleet.purchaseTax) / (L.fleet.headsPerUnit * K.units) / (L.fleet.years * 12);
-  return (ECO.profitMul * L.revPerHead * L.realMargin + w / n * (1 + SOCIAL) + L.rentPerHead + dep) / (1 - IND_BY_ID.logistics.cogs - L.calibVat);
+/** 设计119：物流基础月净利 = 一个网点这一级的基础净利 × 网点数 × 双十一 / 投诉；extra = 车队折旧（工资房租以外要摊进营业额的） */
+export function logiBase(s) {
+  const x = s.inds.logistics; if (!x || !x.branches) return { net: 0, full: 0, extra: 0 };
+  const full = LD.unitNet('logistics', x.level) * x.branches; return { net: full * d11Mult(s), full, extra: depMonth(s) };
 }
-/** 满编时每秒营业收入（不含缺编、缺车、双十一） */
-export const baseRevPerSec = (s) => (s.inds.logistics ? estTotal(s, 'logistics') * revPerHeadGame(lookOf(s, 'logistics')) / MONTH_SEC : 0);
+/** 车队每月折旧（4 年直线，没折完的） */
+export const depMonth = (s) => (s.logi ? s.logi.lots.reduce((a, x) => a + (x.cost - x.dep > 0.01 ? x.cost / (L.fleet.years * 12) : 0), 0) : 0);
 /** 车：有多少、要多少（按「运力单位」：厢式货车 1、重卡 3） */
 export const fleetUnits = (s) => logi(s).lots.reduce((a, x) => a + x.n * L.fleet.kinds[x.kind].units, 0);
-export const fleetNeed = (s) => (s.inds.logistics ? Math.ceil(estTotal(s, 'logistics') / L.fleet.headsPerUnit) : 0);
-export const fleetFactor = (s) => { const n = fleetNeed(s); return n ? Math.min(1, fleetUnits(s) / n) : 1; };
+export const fleetNeed = (s) => (s.inds.logistics ? LD.fleetUnitsAt(s.inds.logistics.level) * s.inds.logistics.branches : 0);
+/** 设计115：车并进升级 / 开网点的价钱，自动配齐，不会缺车 */
+export const fleetFactor = () => 1;
+/** 设计115：升一级 / 开一个网点要另配的车钱（含购置税） */
+export function fleetUpCost(s) { const x = s.inds.logistics; if (!x) return 0; const lv = x.level + 1; const look = IND_BY_ID.logistics.looks.filter((v) => lv >= v).length - 1; return LD.fleetCostFor(look, Math.max(0, LD.fleetUnitsAt(lv) * x.branches - fleetUnits(s))); }
+export function fleetBrCost(s) { const x = s.inds.logistics; if (!x) return 0; return LD.fleetCostFor(lookOf(s, 'logistics'), Math.max(0, LD.fleetUnitsAt(x.level) * (x.branches + 1) - fleetUnits(s))); }
 /** 现在这个样子该买哪种车、补齐要几辆、多少钱（含购置税） */
 export function fleetGap(s) {
   const kind = L.fleet.byLook[lookOf(s, 'logistics')] || 'truck'; const K = L.fleet.kinds[kind];
@@ -36,10 +39,10 @@ export function fleetGap(s) {
   return { kind, name: K.name, n, price: K.price, cost: r2(n * (K.price + tax)), tax: r2(n * tax) };
 }
 /** 买车：车价（含 13% 增值税，进项抵扣）+ 购置税 10%；公司资产，按 4 年折旧 */
-export function buyFleet(s, n, t, by = '') {
+export function buyFleet(s, n, t, by = '', force = false) {
   const g = fleetGap(s); n = n ?? g.n; if (!(n > 0)) return { ok: false, why: '车够了' };
   const K = L.fleet.kinds[g.kind]; const price = n * K.price; const ex = price / L.fleet.vatDiv; const tax = r2(ex * L.fleet.purchaseTax);
-  if (!pay(s, { wallet: 'company', cat: 'fleet', amount: price, party: '汽车经销商', by, note: `物流 买${K.name} ${n} 辆（含增值税 13%）` }, t)) return { ok: false, why: '公司账户不够' };
+  if (!pay(s, { wallet: 'company', cat: 'fleet', amount: price, party: '汽车经销商', by, force, note: `物流 配${K.name} ${n} 辆（含增值税 13%，跟着升级 / 开网点自动配）` }, t)) return { ok: false, why: '公司账户不够' };
   payTaxItem(s, { kind: '车辆购置税', label: K.name, base: ex, rate: L.fleet.purchaseTax, amount: tax, note: `${K.name} ${n} 辆 车辆购置税 10%` }, t, by);
   s.period = s.period || {}; s.period.inputExtra = (s.period.inputExtra || 0) + ex * L.fleet.inputVat; // 进项抵扣
   logi(s).lots.push({ kind: g.kind, n, cost: r2(ex + tax), t, dep: 0 }); // 入账价值 = 不含税价 + 购置税
@@ -59,8 +62,7 @@ export function d11Mult(s) {
 /** 双十一爆仓以后的投诉：之后 complainMonths 个游戏月件量 −complainCut（时间用 tickLogi 记下的 lastT） */
 export const complaining = (s) => { const X = logi(s); return !!(X.complain && (X.lastT || 0) < X.complain.until); };
 export const complainMult = (s) => (complaining(s) ? 1 - L.d11.complainCut : 1);
-/** 物流每秒营业收入：满编收入 × 在岗 / 编制（staffFactor 在 economy 里乘）× 车 × 双十一 */
-export const logiRevPerSec = (s) => baseRevPerSec(s) * fleetFactor(s) * d11Mult(s);
+
 /** 联动：有物流以后便利店、服装进货 −2% */
 export const linkCogsMult = (s, id) => (s.inds && s.inds.logistics && L.linkCogs.inds.includes(id) ? 1 - L.linkCogs.cut : 1);
 
@@ -91,12 +93,6 @@ export function tickLogi(s, t) {
     if (cap < 1) X.complain = { from: t, until: t + L.d11.complainMonths * MONTH_MS, year: y };
     addMsg(s, { kind: 'system', type: 'd11', title: cap < 1 ? '双十一爆仓了' : '双十一顺利结束', body: cap < 1 ? `人手只够接 ${Math.round(cap * 100)}% 的件，积压、投诉，少收了不少钱。客户投诉、商家转单，之后 ${L.d11.complainMonths} 个月件量 −${Math.round(L.d11.complainCut * 100)}%。明年提前用劳务派遣补人。` : `件量 ×${L.d11.mult} 都接住了，快递员多发计件工资 ${Math.round(extra)} 元。` }, t);
     ev.push(cap < 1 ? '双十一爆仓了' : '双十一顺利结束');
-  }
-  // 物流经理：缺车自动补（不超过授权额度和可用的钱交给界面判断，这里只看授权）
-  const mgr = holder(s, 'manager_logistics');
-  if (mgr && fleetFactor(s) < 1 && (!X.lastAuto || t - X.lastAuto > 60e3)) {
-    X.lastAuto = t; const g = fleetGap(s);
-    if (g.cost <= postMeta(s, 'manager_logistics').auth && s.company - g.cost > 0) { const r = buyFleet(s, g.n, t, isSec(mgr) ? mgr : ''); if (r.ok) ev.push(`经理补了 ${g.n} 辆${g.name}`); }
   }
   return ev;
 }

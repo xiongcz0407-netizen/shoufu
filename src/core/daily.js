@@ -1,7 +1,7 @@
 // 每日：签到（7 天一轮）、每日任务。奖励小额（设计21：打工人几百到几千），跟着称号涨（economy.json rewards）
-import { daily, dayKey } from './affection.js?v=6a9355f4';
-import { receive, addPostHook } from './ledger.js?v=6a9355f4';
-import ECO from '../config/economy.json?v=6a9355f4' with { type: 'json' };
+import { daily, dayKey } from './affection.js?v=c1e580cd';
+import { receive, addPostHook } from './ledger.js?v=c1e580cd';
+import ECO from '../config/economy.json?v=c1e580cd' with { type: 'json' };
 
 const R = ECO.rewards;
 export const rewardK = (title) => R.byTitle[Math.max(0, Math.min(R.byTitle.length - 1, title | 0))];
@@ -19,7 +19,7 @@ export const MORE_TASKS = [
   { id: 'open', name: '开摊或升级 1 次', need: 1, minutes: 10, rows: (r) => r.cat === 'expand' && !r.by && r.ref !== '开局' }, // 开局那家店（start.js）不算
   { id: 'branch', name: '开 1 家分店', need: 1, minutes: 20, rows: (r) => r.cat === 'expand' && !r.by && /开第 \d+ 家/.test(r.note || '') },
   { id: 'land', name: '拿 1 块地', need: 1, minutes: 30, rows: (r) => r.cat === 'land' },
-  { id: 'film', name: '投拍 1 部电影或剧', need: 1, minutes: 30, rows: (r) => r.cat === 'film_cost' && /制作/.test(r.note || '') },
+  { id: 'film', name: '签约 1 位网红', need: 1, minutes: 30, rows: (r) => r.cat === 'expand' && /娱乐传媒 签约/.test(r.note || '') }, // 设计125：投拍改签网红（id 不改）
   { id: 'tech', name: '科技立项 1 个', need: 1, minutes: 30, rows: (r) => r.cat === 'rnd' && /立项/.test(r.note || '') },
   { id: 'invest', name: '买 1 次股票', need: 1, minutes: 10, rows: (r) => r.cat === 'stock_buy' },   // 设计72
   // 第 3-09 项：资本类
@@ -32,12 +32,13 @@ export const CAP_TASKS = [
 ];
 const ALL = Object.fromEntries([...TASKS, ...MORE_TASKS, ...CAP_TASKS].map((x) => [x.id, x]));
 export const ROW_TASKS = Object.values(ALL).filter((x) => x.rows);   // 设计79：要看流水的那几个（测试对数用）
-/** 每个称号的每日任务：打工人开摊招人、小老板开分店上课、老板拿地商战、企业家投拍立项 */
+/** 每个称号的每日任务：打工人开摊招人、小老板开分店上课、老板拿地商战、企业家签网红、科技立项、买股票。
+ *  设计128（V1.0.0）：跟投资人聊 / 看股东名册（设计117 去掉融资上市）、公司买卖股票（设计124）不再排进今日日常；定义留着（老存档当天已领的照算）。film 已经是「签约 1 位网红」（设计125，开发1） */
 export const BY_TITLE = [
   ['talk', 'gift', 'open', 'hire', 'report', 'date'],
   ['talk', 'gift', 'branch', 'course', 'battle', 'report'],
-  ['talk', 'date', 'land', 'battle', 'course', 'report', 'investor'],
-  ['talk', 'date', 'film', 'tech', 'invest', 'report', 'investor', 'capview', 'costock'],
+  ['talk', 'date', 'land', 'battle', 'course', 'report'],
+  ['talk', 'date', 'film', 'tech', 'invest', 'report'],
 ];
 /** 第一个游戏月的月报出来之前，「看一次月报」用「招一次人」顶替 */
 export const tasksFor = (s) => {

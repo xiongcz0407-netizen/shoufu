@@ -2,16 +2,16 @@
 // 每一项：attrs 看哪几项（多项取平均）、name 名字、post 在什么职位才生效（null = 任何时候都算）、need 没生效时写的「当上 X 后」、
 // val(A, ctx) → 显示的值（A = 假设的属性，ctx = { eff 职位效率 }）。升级框拿「前 → 后」，培养页「?」列整张表。
 // 改了游戏里的公式，这里要跟着改（test/secfx.test.mjs 拿真函数对过几项）。
-import { attrs as secAttrs, postOfSec, kindOf, efficiency, postAttrs, bestFor } from './posts.js?v=6a9355f4';
-import { MANAGE_CFG } from './manage.js?v=6a9355f4';
-import { WAR } from './war.js?v=6a9355f4';
-import { AGENDA_CFG, scheduler } from './agenda.js?v=6a9355f4';
-import { TECH_CFG } from './tech.js?v=6a9355f4';
-import P from '../config/posts.json?v=6a9355f4' with { type: 'json' };
-import LX from '../config/luxury.json?v=6a9355f4' with { type: 'json' };
-import AU from '../config/auction.json?v=6a9355f4' with { type: 'json' };
-import NG from '../config/negotiate.json?v=6a9355f4' with { type: 'json' };
-import { SCFG as STK_CFG, seeCount as seeN } from './stocks.js?v=6a9355f4';   // 设计54 看得到几只
+import { attrs as secAttrs, postOfSec, kindOf, efficiency, postAttrs, bestFor } from './posts.js?v=c1e580cd';
+import { MANAGE_CFG } from './manage.js?v=c1e580cd';
+import { WAR } from './war.js?v=c1e580cd';
+import { AGENDA_CFG, scheduler } from './agenda.js?v=c1e580cd';
+import { TECH_CFG } from './tech.js?v=c1e580cd';
+import P from '../config/posts.json?v=c1e580cd' with { type: 'json' };
+import LX from '../config/luxury.json?v=c1e580cd' with { type: 'json' };
+import AU from '../config/auction.json?v=c1e580cd' with { type: 'json' };
+import NG from '../config/negotiate.json?v=c1e580cd' with { type: 'json' };
+import { SCFG as STK_CFG, seeCount as seeN } from './stocks.js?v=c1e580cd';   // 设计54 看得到几只
 
 export const ATTR_NAME = { charm: '魅力', wit: '智慧', social: '交际', manage: '管理' };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -26,8 +26,7 @@ export const EFFECTS = [
   // —— 工资（四项都算，属性越高要得越多）——
   { attrs: ['charm', 'wit', 'social', 'manage'], post: null, name: '要的月薪（市场价）', val: (A, c) => salaryAt(c.s, c.id, A) },
   // —— 店长（这条线）——
-  { attrs: ['manage'], post: 'manager', need: '当上店长后', name: '这条线营业额', val: (A, c) => `+${pct(avg(A, postAttrs(c.key || 'manager')) / 100 * c.eff * P.manager.revK)}` },
-  { attrs: ['manage'], post: 'manager', need: '当上店长后', name: '这条线进货成本', val: (A, c) => `−${pct(A.manage / 100 * c.eff * P.manager.costK)}` },
+  { attrs: ['manage'], post: 'manager', need: '当上店长后', name: '这条线利润（经营加成）', val: (A, c) => `+${pct(avg(A, postAttrs(c.key || 'manager')) / 100 * c.eff * (P.manager.bonusK ?? 1))}` }, // 设计114
   { attrs: ['manage'], post: 'manager', need: '当上店长后', name: '每天自动砍价、拉熟客的效果', val: (A) => { const M = MANAGE_CFG.auto; return pct((M.base + A.manage / M.per) * (1 + A.manage / M.secPer)); } },
   { attrs: ['manage'], post: 'manager', need: '当上店长后', name: '月底出事故', val: (A) => (A.manage < P.manager.accidentBelow ? `管理到 ${P.manager.accidentBelow} 就不会（还差 ${P.manager.accidentBelow - A.manage}）` : '已经不会') },
   { attrs: ['manage'], post: 'manager', need: '当上店长后', name: '后期大项目主持更顺（所有店长的管理平均）', val: () => '' },
@@ -45,7 +44,6 @@ export const EFFECTS = [
   { attrs: ['wit'], post: 'invest', need: '当上投资经理后', name: '投资经理吃到涨幅', val: (A, c) => pct(STK_CFG.watch.look.cBase + STK_CFG.watch.look.cK * Math.min(100, A.wit * c.eff) / 100, 0) },
   { attrs: ['wit'], post: 'collector', need: '当上收藏顾问后', name: '古玩市场掌眼（智慧）', val: (A) => `${Math.round(A.wit)}` },
   { attrs: ['social'], post: 'collector', need: '当上收藏顾问后', name: '替你代拍时对手少抬价', val: (A) => pct(A.social / 100 * AU.proxySocialK) },
-  { attrs: ['social', 'wit'], post: 'ipo', need: '当上投融资总监后', name: '上市问询少问的本事', val: (A, c) => pct(avg(A, ['social', 'wit']) / 100 * c.eff, 0) },
   // —— 日程秘书（没职位、陪着你的那位）——
   { attrs: ['social'], post: 'scheduler', need: '当日程秘书（没职位陪着你）后', name: '邀请箱最多放几个', val: (A) => `${Math.min(AGENDA_CFG.invites.max, AGENDA_CFG.invites.base + Math.floor(A.social / AGENDA_CFG.invites.perSocial))} 个${A.social >= AGENDA_CFG.invites.tierSocial ? '，档次高一档' : ''}` },
   // —— 不用职位，带她去就算 ——
@@ -59,7 +57,7 @@ export const EFFECTS = [
   { attrs: ['wit'], post: null, name: '看盘：看得到 / 吃到涨幅 / 最多赚', val: (A) => { const L = STK_CFG.watch.look; const w = Math.min(100, A.wit); if (w >= 100) return '100% 准，买在最低、卖在最高'; return `${seeN(w)} 只 / ${pct(L.cBase + L.cK * w / 100, 0)} / ${(100 * (L.gBase + w * L.gK)).toFixed(1)}%`; } }, // 设计41 第四节
   { attrs: ['social'], post: null, name: '出差「签约」（选最好的那个）效果', val: (A) => mul(1 + Math.min(100, A.social) / 200) },
   { attrs: ['wit'], post: null, name: '出差「看地」效果', val: (A) => mul(1 + Math.min(100, A.wit) / 200) },
-  { attrs: ['charm'], post: null, name: '出差「见投资人」效果', val: (A) => mul(1 + Math.min(100, A.charm) / 200) },
+  { attrs: ['charm'], post: null, name: '出差「见合作方」效果', val: (A) => mul(1 + Math.min(100, A.charm) / 200) },
   { attrs: ['manage'], post: null, name: '出差「考察市场」效果', val: (A) => mul(1 + Math.min(100, A.manage) / 200) },
   { attrs: ['wit', 'social', 'manage'], post: null, name: '经营事件：这项最高的秘书给你出主意（越高越准）', val: () => '' },
 ];

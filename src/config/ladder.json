@@ -1,0 +1,11 @@
+{
+ "_说明": "设计119 产业利润阶梯：物流 / 科技 / 传媒 / 航天满级（60 级）满产时、不算加成的基础年净利。每级多赚的基础净利在 1～60 级里线性涨；升级价 = 多出来的月基础净利 × upPaybackMonths（× 网点数 / 产品数）；换样子那级 = 两个样子投资差价 × lookUpRate；投资 = investMonths 个月样子中间那级的基础净利",
+ "upPaybackMonths": 12,
+ "lookUpRate": 0.8,
+ "investMonths": 6,
+ "maxLevel": 60,
+ "logistics": { "fullYear": 5e9, "units": 120, "_units": "120 个网点，每个网点一份" },
+ "tech": { "fullYear": 1e10, "units": 6, "qFull": 0.5, "_units": "6 个产品做满；产品质量到 qFull 算做满（低于按比例），用户爬坡按 S 曲线" },
+ "media": { "fullYear": 2e10, "units": 60, "upPaybackMonths": 6, "investSlots": 10, "_units": "设计125：60 个名额全签顶流 = 200 亿；升一级多一个名额，升级价 = 这个样子最高档每月净利 × 6；样子投资 = 最高档每月净利 × 6 × 10 个名额" },
+ "aerospace": { "fullYear": 3e10, "units": 1 }
+}

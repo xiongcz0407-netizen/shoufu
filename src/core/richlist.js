@@ -2,17 +2,17 @@
 // 前 10（和华夏第 12 郑浩然）挂股票的人身价 = 持股 × 游戏里这只股票的实时市值（+ 私人部分）；其余按字库生成、存档里固定一份
 // 对手老板 = 公司估值 × 70%，没上榜的放「你身边的人」；被你收购的退出。每个游戏年开始发榜（消息 + 新闻 + 秘书点评），首次进前 100 / 前 10 / 第 1 给人脉和剧情（只给一次）
 // 存档 s.rich = { v 版本, ppl: [{ id, n 名字, c 国家, cn 中国富豪, biz 生意 / 行业, v 身价, stock, pct, priv, top 前 10 不出负面事件 }], seq, year 发过榜的年份, last: { cn: {id: 名次}, gl: {...} }, first: {}, net 人脉, story: [], acq: [] }
-import C from '../config/richlist.json?v=6a9355f4' with { type: 'json' };
-import { RIVALS, RIVAL_BY_ID } from '../config/rivals.js?v=6a9355f4';
-import { TITLES } from '../config/titles.js?v=6a9355f4';
-import { SEC_BY_ID } from '../config/secretaries.js?v=6a9355f4';
-import * as SK from './stocks.js?v=6a9355f4';
-import { live as rivalLive } from './rivalgrow.js?v=6a9355f4';
-import { rivalState } from './battle.js?v=6a9355f4';
-import { netWorth } from './economy.js?v=6a9355f4';
-import { addAttrHook } from './boss.js?v=6a9355f4';
-import { addMsg } from './inbox.js?v=6a9355f4';
-import { YEAR_MS } from './gametime.js?v=6a9355f4';
+import C from '../config/richlist.json?v=c1e580cd' with { type: 'json' };
+import { RIVALS, RIVAL_BY_ID } from '../config/rivals.js?v=c1e580cd';
+import { TITLES } from '../config/titles.js?v=c1e580cd';
+import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
+import * as SK from './stocks.js?v=c1e580cd';
+import { live as rivalLive } from './rivalgrow.js?v=c1e580cd';
+import { rivalState } from './battle.js?v=c1e580cd';
+import { netWorth } from './economy.js?v=c1e580cd';
+import { addAttrHook } from './boss.js?v=c1e580cd';
+import { addMsg } from './inbox.js?v=c1e580cd';
+import { YEAR_MS } from './gametime.js?v=c1e580cd';
 export { C as RICH_CFG };
 
 const ME = 'me';
@@ -162,3 +162,7 @@ export function checkFirst(s, t) {
   return got;
 }
 addAttrHook((s) => ({ network: (s.rich && s.rich.net) || 0 }));
+
+// 设计122：首富 = 全球财富榜第一
+import { setGlobalTopFn } from './economy.js?v=c1e580cd';
+setGlobalTopFn((s) => board(s, 'gl').me.rank === 1);

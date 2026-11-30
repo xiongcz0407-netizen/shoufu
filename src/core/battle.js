@@ -1,37 +1,37 @@
 // 商战和收购：胜率、开战、赢满 3 次收购、收购效果、升称号
-import { capAdd } from './cap.js?v=6a9355f4';   // 设计79：有上限的列表（config/caps.js）
-import { whyCushion } from './cashflow.js?v=6a9355f4'; // V0.2.3 留够两个月工资
-import { credit } from './credit.js?v=6a9355f4'; // V3-01 亲自拍板攒投入度
-import { MONTH_MS, gameDate, dateText } from './gametime.js?v=6a9355f4';
-import { downRate, downOf, schedule, openDeal } from './equity.js?v=6a9355f4';
-import { gm } from './calib.js?v=6a9355f4';
-import { whyNotMa, maLoan } from './bank.js?v=6a9355f4';
-import { needsBoard } from './capital.js?v=6a9355f4';   // 设计64：董事会一律通过，只在协议上留一行
-import { live, onBattle } from './rivalgrow.js?v=6a9355f4'; // P-00 对手也在长大
-import { bigBonus, useBig, whyEnergy, doEnergy, energy, E_COST } from './manage.js?v=6a9355f4'; // P-05 老板亲自带队 / 亲自谈判
-import { ACQ_NEGO, RIVAL_BY_ID, RIVALS, PROJECTS, WINS_TO_ACQUIRE, TEAM_MAX, ACQ_DISC, INTEL_PER_LOSS, INTEL_MAX } from '../config/rivals.js?v=6a9355f4';
-import { TITLES } from '../config/titles.js?v=6a9355f4';
-import { fmtMoney } from './format.js?v=6a9355f4';
-import { addMsg } from './inbox.js?v=6a9355f4';   // 设计64 待签协议
-import { netWorth, unlockIfReady, earningsValue } from './economy.js?v=6a9355f4';
-import { ensureSec } from './secretary.js?v=6a9355f4';
-import { addFavor, daily } from './affection.js?v=6a9355f4';
-import { isTraining } from './training.js?v=6a9355f4';
-import { isScouting } from './busy.js?v=6a9355f4'; // V2-08 踩点占用（开发2）
-import { auraBattle, networkAcquire, visionBattle } from './boss.js?v=6a9355f4';
-import { bump } from './daily.js?v=6a9355f4';
-import { pay, receive, accrue, canPay } from './ledger.js?v=6a9355f4';
-import { TAX } from './companytax.js?v=6a9355f4';
-import { addContract } from './contracts.js?v=6a9355f4';
-import { IND_BY_ID } from '../config/industries.js?v=6a9355f4';
-import { establishment, staffUp } from './staff.js?v=6a9355f4';
-import { bizBattle, bizAcquire, grantBridge } from './rivalry.js?v=6a9355f4';
-import { logi, LOGI_CFG } from './logistics.js?v=6a9355f4';
-import { addAcquiredProject } from './realestate.js?v=6a9355f4';
-import { tech, TECH_CFG, addAcqTeam } from './tech.js?v=6a9355f4';
-import { lookOf } from './staff.js?v=6a9355f4';
-import { reValue } from './realestate.js?v=6a9355f4';
-import { fleetValue } from './logistics.js?v=6a9355f4';
+import { capAdd } from './cap.js?v=c1e580cd';   // 设计79：有上限的列表（config/caps.js）
+import { whyCushion } from './cashflow.js?v=c1e580cd'; // V0.2.3 留够两个月工资
+import { credit } from './credit.js?v=c1e580cd'; // V3-01 亲自拍板攒投入度
+import { MONTH_MS, gameDate, dateText } from './gametime.js?v=c1e580cd';
+import { downRate, downOf, schedule, openDeal } from './equity.js?v=c1e580cd';
+import { gm } from './calib.js?v=c1e580cd';
+import { whyNotMa, maLoan } from './bank.js?v=c1e580cd';
+import { needsBoard } from './capital.js?v=c1e580cd';   // 设计64：董事会一律通过，只在协议上留一行
+import { live, onBattle } from './rivalgrow.js?v=c1e580cd'; // P-00 对手也在长大
+import { bigBonus, useBig, whyEnergy, doEnergy, energy, E_COST } from './manage.js?v=c1e580cd'; // P-05 老板亲自带队 / 亲自谈判
+import { ACQ_NEGO, RIVAL_BY_ID, RIVALS, PROJECTS, WINS_TO_ACQUIRE, TEAM_MAX, ACQ_DISC, INTEL_PER_LOSS, INTEL_MAX } from '../config/rivals.js?v=c1e580cd';
+import { TITLES } from '../config/titles.js?v=c1e580cd';
+import { fmtMoney } from './format.js?v=c1e580cd';
+import { addMsg } from './inbox.js?v=c1e580cd';   // 设计64 待签协议
+import { netWorth, unlockIfReady, earningsValue, addAcqValue } from './economy.js?v=c1e580cd';
+import { ensureSec } from './secretary.js?v=c1e580cd';
+import { addFavor, daily } from './affection.js?v=c1e580cd';
+import { isTraining } from './training.js?v=c1e580cd';
+import { isScouting } from './busy.js?v=c1e580cd'; // V2-08 踩点占用（开发2）
+import { auraBattle, networkAcquire, visionBattle } from './boss.js?v=c1e580cd';
+import { bump } from './daily.js?v=c1e580cd';
+import { pay, receive, accrue, canPay } from './ledger.js?v=c1e580cd';
+import { TAX } from './companytax.js?v=c1e580cd';
+import { addContract } from './contracts.js?v=c1e580cd';
+import { IND_BY_ID } from '../config/industries.js?v=c1e580cd';
+import { establishment, staffUp } from './staff.js?v=c1e580cd';
+import { bizBattle, bizAcquire, grantBridge } from './rivalry.js?v=c1e580cd';
+import { logi, LOGI_CFG } from './logistics.js?v=c1e580cd';
+import { addAcquiredProject } from './realestate.js?v=c1e580cd';
+import { tech, TECH_CFG, addAcqTeam } from './tech.js?v=c1e580cd';
+import { lookOf } from './staff.js?v=c1e580cd';
+import { reValue } from './realestate.js?v=c1e580cd';
+import { fleetValue } from './logistics.js?v=c1e580cd';
 
 const PROJ = Object.fromEntries(PROJECTS.map((p) => [p.id, p]));
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -192,7 +192,7 @@ export function acquire(s, rivalId, team, t, rnd = Math.random, plan = 'full', l
   // 对方的门店和员工并进来
   const merged = mergeStores(s, r, t);
   // 收购来的公司算资产：估值进身价（并进来的门店、项目、车队已经按各自的价值算了，估值里扣掉，免得算两遍）
-  const av = Math.max(0, rTrue.value - (reValue(s) + fleetValue(s) - v0) - (earningsValue(s) - iv0)); s.acquiredValue = (s.acquiredValue || 0) + av;
+  const av = Math.max(0, rTrue.value - (reValue(s) + fleetValue(s) - v0)); addAcqValue(s, av); void iv0; /* 设计113：估值按过去 12 个月实际利润，收购当时不涨；收来的公司按估值算资产、12 个月里随利润滚进来慢慢减掉 */
   for (const id of team) addFavor(s, id, 10);
   // 股权转让协议：买方印花税 0.05%（产权转移书据），合同进档案柜
   const stamp = Math.round(r.value * TAX.stamp.equity * 100) / 100;

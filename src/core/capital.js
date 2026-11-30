@@ -1,18 +1,18 @@
 // 阶段三 3-02：投资人融资 + 对赌 + 股东名册 + 董事会 + 施压（设计23 第一、二节）
 // 估值、持股在 core/economy.js（earningsValue / companyEquity / stakeOf），身价 = 公司估值 × 你的持股
-import { credit } from './credit.js?v=6a9355f4'; // V3-01 亲自拍板攒投入度
-import CAP from '../config/capital.json?v=6a9355f4' with { type: 'json' };
-import { companyEquity, stakeOf, profit12, earningsValue, lineNetMonth } from './economy.js?v=6a9355f4';
-import { ensureSec } from './secretary.js?v=6a9355f4';
-import { isTraining } from './training.js?v=6a9355f4';
-import { receive, pay, canPay } from './ledger.js?v=6a9355f4';
-import { bank } from './bank.js?v=6a9355f4';
-import { addContract } from './contracts.js?v=6a9355f4';
-import { addMsg } from './inbox.js?v=6a9355f4';
-import { gm, profitMul } from './calib.js?v=6a9355f4';
-import { MONTH_MS, YEAR_MS, monthIndex } from './gametime.js?v=6a9355f4';
-import { holder, isSec, power, POSTS_CFG as P } from './posts.js?v=6a9355f4';
-import { addFavor } from './affection.js?v=6a9355f4';
+import { credit } from './credit.js?v=c1e580cd'; // V3-01 亲自拍板攒投入度
+import CAP from '../config/capital.json?v=c1e580cd' with { type: 'json' };
+import { companyEquity, stakeOf, profit12, earningsValue, lineNetMonth } from './economy.js?v=c1e580cd';
+import { ensureSec } from './secretary.js?v=c1e580cd';
+import { isTraining } from './training.js?v=c1e580cd';
+import { receive, pay, canPay } from './ledger.js?v=c1e580cd';
+import { bank } from './bank.js?v=c1e580cd';
+import { addContract } from './contracts.js?v=c1e580cd';
+import { addMsg } from './inbox.js?v=c1e580cd';
+import { gm, profitMul } from './calib.js?v=c1e580cd';
+import { MONTH_MS, YEAR_MS, monthIndex } from './gametime.js?v=c1e580cd';
+import { holder, isSec, power, POSTS_CFG as P } from './posts.js?v=c1e580cd';
+import { addFavor } from './affection.js?v=c1e580cd';
 export { CAP };
 
 const r2 = (x) => Math.round(x * 100) / 100;
@@ -40,21 +40,12 @@ export function whyNotRound(s, r, t = Date.now()) {
 export const shareholders = (s) => [{ name: '你', pct: stakeOf(s), me: true }, ...cap(s).holders.filter((h) => h.pct > 1e-9)];
 
 /** 投资人主动约（每秒 / 离线检查）：估值到了、没在约，就发一条「XX 约您喝咖啡」，30 分钟内回 */
-export function tickCapital(s, t) {
-  const C = cap(s); const r = nextRound(s); const ev = [];
-  if (C.invite && C.invite.until && t > C.invite.until) { C.invite = null; } /* V0.2.3（设计35 第十节）：新约的不过期，老存档里有时限的照旧 */
-  if (!C.invite && r && !whyNotRound(s, r, t) && (!C.lastInviteRound || C.lastInviteRound !== r.id || t - (C.lastInviteAt || 0) > 4 * 3600e3)) {
-    const who = r.investors[(C.seq++) % r.investors.length];
-    C.invite = { round: r.id, investor: who }; C.lastInviteRound = r.id; C.lastInviteAt = t;
-    addMsg(s, { kind: 'invite', type: 'invest_invite', title: `${who}约您喝咖啡（${r.name}）`, body: `对方看好公司，想谈${r.name}。什么时候去谈都行，对方一直等（财富 → 资本 → 融资）。`, data: { round: r.id } }, t);
-    ev.push(`${who}约您谈${r.name}`);
-  }
-  if (C.closing && t >= C.closing.at) ev.push(closeRound(s, C.closing.at));
-  for (const v of C.vams) if (v.status === 'open' && t >= v.end) settleVam(s, v, t, ev);
-  pressure(s, t);
-  return ev;
+/** 设计117：融资轮次去掉（投资人约谈、对赌、董事会施压都没了）；激励池保留。老存档的投资人股份并回老板 */
+export function tickCapital(s) {
+  const C = cap(s); if (C.holders.some((h) => !h.pool && h.pct > 0)) { for (const h of C.holders) if (!h.pool) { C.stake += h.pct; h.pct = 0; } C.holders = C.holders.filter((h) => h.pool); }
+  C.invite = null; C.closing = null; C.vams = []; return [];
 }
-
+export const roundsGone = true;
 // ---------- 谈判 ----------
 const teamPower = (s, team) => team.reduce((a, id) => { const x = isSec(id) ? ensureSec(s, id).attrs : { social: 30, wit: 30 }; return a + x.social + x.wit; }, 0) / Math.max(1, team.length);
 /** 条款 terms：{ adj 投前估值 −0.2～+0.2, sell 出让比例, vam 对赌增长（0 = 不对赌）, pref 优先清算倍数, board 董事席位, anti 反稀释 } */
@@ -153,7 +144,7 @@ function settleVam(s, v, t, ev) {
 }
 // ---------- 董事会、施压 ----------
 /** 有投资人董事席位：单笔超过公司估值 20% 的收购要过董事会 */
-export function needsBoard(s, amount) { return cap(s).holders.some((h) => h.board && h.pct > 0) && amount > companyEquity(s) * CAP.board.bigDealOfVal; }
+export function needsBoard(s, amount) { return false && amount > companyEquity(s) * CAP.board.bigDealOfVal; }
 export function boardApprove(s, rnd = Math.random) {
   const m = (s.monthly || []).slice(-3); const up = m.length >= 2 && m[m.length - 1].profit > m[0].profit;
   return rnd() < CAP.board.approveBase + (up ? CAP.board.approveGood : 0);
@@ -169,7 +160,7 @@ function pressure(s, t) {
 
 // ---------- 投融资总监（3-03）----------
 /** 投融资总监的本事（0～1.x）：交际 + 智慧 / 100 × 效率；外包 FA 按 0.3；没人 0。开发2 的上市（问询少、减持提醒）也用它 */
-export const ipoPower = (s) => power(s, 'ipo');
+export const ipoPower = () => 0; // 设计117：投融资总监去掉
 
 // ---------- 秘书股权激励（3-03）----------
 const PL = CAP.pool;
@@ -222,7 +213,7 @@ export function secWorth(s, id, t = s._now || Date.now()) {
 /** 拿了期权的秘书：职位效率 × 1.1（posts.efficiency 挂这个） */
 export const optionEff = (s, id) => (s.cap && s.cap.options && s.cap.options[id] ? PL.eff : 1);
 const LINES = { 元气: '诶？这是……公司的股份？我会更拼命的！', 清冷: '……谢谢。我会好好保管。', 天然呆: '股份？……我查一下这是什么意思。……哦。谢谢。很多钱。', 妩媚: '送我股份？……老板，这是聘礼吗？我收下了。', 高冷: '……谢谢。我不会让它贬值。', 知性: '这是对我的信任。我会让公司值得这个价。', 绿茶: '老板只给我一个人的对吧？我就知道你最懂我～', 傲娇: '哼，给这么点……算了，看在你诚意的份上。' };
-import { SEC_BY_ID } from '../config/secretaries.js?v=6a9355f4';
-import { bigBonus, useBig } from './manage.js?v=6a9355f4';
+import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
+import { bigBonus, useBig } from './manage.js?v=c1e580cd';
 const fmtGm = (ms) => `${Math.max(0.1, ms / MONTH_MS).toFixed(1)} 个游戏月`;
 export const optionLine = (s, id) => LINES[(SEC_BY_ID[id] || {}).type] || '谢谢老板。';

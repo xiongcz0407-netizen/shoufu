@@ -1,26 +1,27 @@
-import { avatarKey } from './main-screen.js?v=6a9355f4';
-import * as MG from '../core/manage.js?v=6a9355f4'; // P-05 精力
-import { asset, hasAsset } from '../platform/assets.js?v=6a9355f4';
+import { collRowHtml } from './jade.js?v=c1e580cd';   // 设计126 翡翠收藏
+import { avatarKey } from './main-screen.js?v=c1e580cd';
+import * as MG from '../core/manage.js?v=c1e580cd'; // P-05 精力
+import { asset, hasAsset } from '../platform/assets.js?v=c1e580cd';
 // 老板页：名字和公司、老板属性、称号进度、穿戴、统计、设置（存档、重新开始在「设置」里，设计22）
-import { TITLES } from '../config/titles.js?v=6a9355f4';
-import { RIVALS } from '../config/rivals.js?v=6a9355f4';
-import * as E from '../core/economy.js?v=6a9355f4';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=6a9355f4';
-import { versionText } from '../version.js?v=6a9355f4';
-import { now } from '../core/clock.js?v=6a9355f4';
-import { game } from '../game.js?v=6a9355f4';
-import { h, toast, openPanel } from './dom.js?v=6a9355f4';
-import { openFull } from './shell.js?v=6a9355f4';
-import { lxPic, openLuxShop } from './luxury.js?v=6a9355f4';
-import { openShop } from './assets.js?v=6a9355f4';
-import * as LX from '../core/luxury.js?v=6a9355f4';
-import * as AS from '../core/assets.js?v=6a9355f4';
-import * as HM from '../core/home.js?v=6a9355f4';
-import { isRented } from '../core/postwork.js?v=6a9355f4';
-import { appendCloudSettings } from './cloudset.js?v=6a9355f4';
-import { inputBox } from './confirm.js?v=6a9355f4'; // 设计37 第一节：游戏样式输入框
-import * as RD from '../core/ride.js?v=6a9355f4';
-import * as RL from '../core/richlist.js?v=6a9355f4'; // 设计98 // 设计71 座驾
+import { TITLES } from '../config/titles.js?v=c1e580cd';
+import { RIVALS } from '../config/rivals.js?v=c1e580cd';
+import * as E from '../core/economy.js?v=c1e580cd';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=c1e580cd';
+import { versionText } from '../version.js?v=c1e580cd';
+import { now } from '../core/clock.js?v=c1e580cd';
+import { game } from '../game.js?v=c1e580cd';
+import { h, toast, openPanel } from './dom.js?v=c1e580cd';
+import { openFull } from './shell.js?v=c1e580cd';
+import { lxPic, openLuxShop } from './luxury.js?v=c1e580cd';
+import { openShop } from './assets.js?v=c1e580cd';
+import * as LX from '../core/luxury.js?v=c1e580cd';
+import * as AS from '../core/assets.js?v=c1e580cd';
+import * as HM from '../core/home.js?v=c1e580cd';
+import { isRented } from '../core/postwork.js?v=c1e580cd';
+import { appendCloudSettings } from './cloudset.js?v=c1e580cd';
+import { inputBox } from './confirm.js?v=c1e580cd'; // 设计37 第一节：游戏样式输入框
+import * as RD from '../core/ride.js?v=c1e580cd';
+import * as RL from '../core/richlist.js?v=c1e580cd'; // 设计98 // 设计71 座驾
 
 // 老板属性（设计09 第一节）由第 12 项提供：返回 [{ name, value, from }]
 let bossAttrs = () => [];
@@ -37,7 +38,7 @@ export function openBoss() {
       <div class="boss-card"><div class="tb-avatar big">${hasAsset(`assets/me/${avatarKey(s.title)}.webp`) ? `<img src="${asset(`assets/me/${avatarKey(s.title)}.webp`)}" alt="">` : (s.bossName || '我').slice(0, 1)}</div>
         <div><div class="ind-name">${s.bossName || '老板'} <small>${RL.titleText(s)}</small></div><div class="tr-gain">${s.companyName || ''}</div></div>
         <button class="btn rename">改名</button></div>
-      ${mineHtml(s)}
+      ${mineHtml(s)}${collRowHtml(s)}
       <div class="sd-rec-title">精力</div>
       <div class="tr-course"><div style="flex:1"><b>${Math.floor(MG.energy(s, t))} / ${MG.energyMax(s)}</b><div class="bar" style="margin-top:6px"><i style="width:${MG.energy(s, t) / MG.energyMax(s) * 100}%"></i></div><div class="tr-gain">每天 0 点回满（打工人 150、小老板 200、老板起 250），中间不回复；门店动作、大事、事件选项、商战各 5，约会 ${MG.E_COST.date}（私密约会要有 ${MG.E_COST.privMin} 才能开始，约完清空）。${MG.tip(s)}。门店详情里「亲自上阵」花精力；${(s.title || 0) >= 2 ? '老板以后亲自经营效果减半，精力多花在大事上：' : `精力够哪条线都能去。`}</div>
         ${(s.title || 0) >= 2 ? `<div class="ind-btns">${['battle', 'deal'].map((k) => `<button class="btn big-act" data-k="${k}" ${MG.whyNotBig(s, k, t) ? 'disabled' : ''}>${MG.MANAGE_CFG.big[k].name}（${MG.MANAGE_CFG.big[k].energy}）${MG.bigBonus(s, k) ? '<br><small>已准备好</small>' : ''}</button>`).join('')}</div>` : ''}</div></div>

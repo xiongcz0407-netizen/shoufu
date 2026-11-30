@@ -1,20 +1,20 @@
 // 「资产 → 房产」里的「地标」一组（第 3-07 项）：公司持有的地标 + 「地标（公司买）」→ 委托经纪、尽调、报价 / 竞标、审批、签约
-import * as LMK from '../core/landmark.js?v=6a9355f4';
-import BCFG from '../config/bank.json?v=6a9355f4' with { type: 'json' };
-import { whyNotMa } from '../core/bank.js?v=6a9355f4';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=6a9355f4';
-import { asset, hasAsset } from '../platform/assets.js?v=6a9355f4';
-import { game } from '../game.js?v=6a9355f4';
-import { now } from '../core/clock.js?v=6a9355f4';
-import { h, toast, liveRender } from './dom.js?v=6a9355f4';
-import { openFull } from './shell.js?v=6a9355f4';
-import { openContract } from './contract.js?v=6a9355f4';
-import { nextContractNo } from '../core/contracts.js?v=6a9355f4';
-import { hintLater } from './guide2.js?v=6a9355f4';
-import { HINTS } from './guide.js?v=6a9355f4';
-import { okToSpend } from './company.js?v=6a9355f4';   // 设计112：定金也走工资提醒
+import * as LMK from '../core/landmark.js?v=c1e580cd';
+import BCFG from '../config/bank.json?v=c1e580cd' with { type: 'json' };
+import { whyNotMa } from '../core/bank.js?v=c1e580cd';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=c1e580cd';
+import { asset, hasAsset } from '../platform/assets.js?v=c1e580cd';
+import { game } from '../game.js?v=c1e580cd';
+import { now } from '../core/clock.js?v=c1e580cd';
+import { h, toast, liveRender } from './dom.js?v=c1e580cd';
+import { openFull } from './shell.js?v=c1e580cd';
+import { openContract } from './contract.js?v=c1e580cd';
+import { nextContractNo } from '../core/contracts.js?v=c1e580cd';
+import { hintLater } from './guide2.js?v=c1e580cd';
+import { HINTS } from './guide.js?v=c1e580cd';
+import { okToSpend } from './company.js?v=c1e580cd';   // 设计112：定金也走工资提醒
 
-HINTS.landmark = '地标是公司买的（公司账户 + 并购贷款）：经纪牵线 → 尽调立刻出结果 → 报价或竞标 → 付 10% 定金 → 海外的要过境外投资核准和当地审查（可能被否，被否定金退回）→ 签合同。买下以后每月收租，人脉、眼光大涨。';
+HINTS.landmark = '地标是公司买的（公司账户 + 并购贷款）：经纪牵线 → 尽调立刻出结果 → 报价或竞标 → 付 10% 定金 → 海外的要过境外投资核准和当地审查（可能被否，被否定金退回）→ 签合同。买下以后每月收租（按真实回报，约 3%～5% 一年），人脉、眼光大涨；地标按买价算公司资产，租金不进估值用的利润。';
 const KIND = { office: '写字楼', hotel: '酒店' };
 let kindTab = 'office';
 const imgPath = (x) => `assets/landmark/${x.id}.webp`;
@@ -30,11 +30,11 @@ export function renderLandmarkGroup(wrap, redraw) {
     const grid = h('div', 'as-grid');
     for (const id of own) {
       const x = LMK.LM[id]; const o = LMK.lm(s).own[id]; const v = LMK.valOf(o); const y = LMK.yearly(x, v); const q = LMK.sellQuote(s, id);
-      const c = h('div', 'as-card fr-unique', `${pic(x)}<b>${x.name}</b><small>${x.city} · ${KIND[x.kind]} · 估值 ${fmtMoney(v)}（买入 ${fmtMoney(o.price)}）<br>每月净收 ${fmtMoney(y.net / 12)} · 累计租金 ${fmtMoney(o.rentTotal)}</small>`);
+      const c = h('div', 'as-card fr-unique', `${pic(x)}<b>${x.name}</b><small>${x.city} · ${KIND[x.kind]} · 按买价算 ${fmtMoney(v)}<br>每月净收 ${fmtMoney(y.net / 12)} · 累计租金 ${fmtMoney(o.rentTotal)}</small>`);
       const b = h('button', 'btn sm', o.selling ? `挂牌中，${fmtDuration(Math.max(0, (o.selling - now()) / 1000))}后成交（取消）` : `卖出 ${fmtMoney(q.amount)}`);
       b.onclick = () => {
         if (o.selling) { LMK.cancelSell(s, id); game.changed(); game.save(); redraw(); return; }
-        if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = `确定？估值 95%，增值 ${fmtMoney(q.gain)} 交企业所得税`; return; }
+        if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = `确定？按买价 95% 卖`; return; }
         const r = LMK.startSell(s, id, now()); if (!r.ok) { toast(r.why); return; } toast(`${LMK.LCFG.broker.name}挂牌了，${LMK.LCFG.sellMin} 分钟后成交`, 2600); game.changed(); game.save(); redraw();
       };
       c.appendChild(b); grid.appendChild(c);

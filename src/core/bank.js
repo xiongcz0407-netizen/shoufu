@@ -1,14 +1,14 @@
 // 银行（设计14 第三节、设计20 第六节，阶段二部分）：存款（活期 / 定期 / 大额存单）、经营贷（专款专用）、开发贷（四证、自有 30%、≤ 总投资 50%、预售先还）、审批、借款合同、月供、逾期罚息、征信
 // 不 import economy（economy 用这里的 deposits / debt）；身价由 setNW 注入
-import B from '../config/bank.json?v=6a9355f4' with { type: 'json' };
-import { profitMul } from './calib.js?v=6a9355f4';
-import { pay, receive, canPay, canPayMust } from './ledger.js?v=6a9355f4';
-import { TAX } from './companytax.js?v=6a9355f4';
-import { addContract } from './contracts.js?v=6a9355f4';
-import { addMsg, onAction } from './inbox.js?v=6a9355f4';
-import { holder, isSec } from './posts.js?v=6a9355f4';
-import { MONTH_MS, YEAR_MS, monthIndex } from './gametime.js?v=6a9355f4';
-import { re, totalInvest, setLoanHook } from './realestate.js?v=6a9355f4';
+import B from '../config/bank.json?v=c1e580cd' with { type: 'json' };
+import { profitMul } from './calib.js?v=c1e580cd';
+import { pay, receive, canPay, canPayMust } from './ledger.js?v=c1e580cd';
+import { TAX } from './companytax.js?v=c1e580cd';
+import { addContract } from './contracts.js?v=c1e580cd';
+import { addMsg, onAction } from './inbox.js?v=c1e580cd';
+import { holder, isSec } from './posts.js?v=c1e580cd';
+import { MONTH_MS, YEAR_MS, monthIndex } from './gametime.js?v=c1e580cd';
+import { re, totalInvest, setLoanHook } from './realestate.js?v=c1e580cd';
 export { B as BANK_CFG };
 
 const MIN = 60e3; const r2 = (x) => Math.round(x * 100) / 100;
@@ -33,7 +33,7 @@ export function deposit(s, bk, kind, wallet, amount, t) {
 }
 /** 利息：按游戏时间；没到期取出按活期 */
 /** 存款年利率（按游戏年）= 真实 × profitMul（设计21 第九节） */
-export const depRate = (bk, kind, s = null) => Math.max(0.0005, B.deposits[kind].rate + (B.deposits[kind].months ? B.banks[bk].depAdj : 0) + (s && isPrivateAt(s, bk) ? B.private.depUp : 0)) * profitMul(); // 私行客户存款高一档
+export const depRate = (bk, kind, s = null) => Math.max(0.0005, B.deposits[kind].rate + (B.deposits[kind].months ? B.banks[bk].depAdj : 0) ) * profitMul();
 export function interestOf(d, t) { const early = d.end && t < d.end; const rate = early ? B.deposits.demand.rate * profitMul() : d.rate; return r2(d.amount * rate * Math.max(0, Math.min(t, d.end || t) - d.start) / YEAR_MS); }
 export function withdraw(s, id, t) {
   const X = bank(s); const i = X.deposits.findIndex((x) => x.id === id); if (i < 0) return { ok: false, why: '没有这笔存款' };
@@ -42,7 +42,61 @@ export function withdraw(s, id, t) {
   if (it > 0) { receive(s, { wallet: d.wallet, cat: 'interest_in', amount: it, party: B.banks[d.bank].name, note: '存款利息（储蓄存款利息免个税）' }, t); if (d.wallet === 'company' && s.period) s.period.other = (s.period.other || 0) - it; }
   return { ok: true, interest: it, early: !!(d.end && t < d.end) };
 }
-export const depositTotal = (s, wallet) => (s.bank ? s.bank.deposits.filter((d) => !wallet || d.wallet === wallet).reduce((a, d) => a + d.amount, 0) : 0);
+export const depositTotal = (s, wallet) => (s.bank ? s.bank.deposits.filter((d) => !wallet || d.wallet === wallet).reduce((a, d) => a + d.amount, 0) + wealthTotal(s, wallet) : 0); // 设计116：理财本金按面值算（公司的进公司估值，个人的进个人资产）
+
+// ---------- 设计116 理财：稳赚不赔、每款封顶跟称号、到期本息回原账户、提前取只退本金 ----------
+const W = B.wealth; export const WEALTH = W.products; export const WEALTH_BY = Object.fromEntries(W.products.map((x) => [x.key, x]));
+const wl = (s) => { const X = bank(s); X.wealth = X.wealth || []; return X.wealth; };
+export const wealthTotal = (s, wallet) => (s.bank && s.bank.wealth ? s.bank.wealth.filter((d) => !wallet || d.wallet === wallet).reduce((a, d) => a + d.amount, 0) : 0);
+/** 游戏年化 = 真实 × profitMul */
+export const wealthRate = (key) => WEALTH_BY[key].rate * profitMul();
+export const wealthCap = (s) => W.capByTitle[Math.min(W.capByTitle.length - 1, s.title || 0)] || 0;
+export const wealthHeld = (s, key) => wl(s).filter((d) => d.key === key).reduce((a, d) => a + d.amount, 0);
+/** 这一款还能买多少 */
+export const wealthRoom = (s, key) => Math.max(0, wealthCap(s) - wealthHeld(s, key));
+/** 到期拿回多少（本 + 息） */
+export const wealthBack = (key, amount) => r2(amount * (1 + wealthRate(key) * WEALTH_BY[key].months / 12));
+export function whyNotWealth(s, key, wallet, amount) {
+  if (!WEALTH_BY[key]) return '没有这款'; if (!wealthCap(s)) return '小老板起才能买理财';
+  if (!(amount > 0)) return '金额不对'; if (amount > wealthRoom(s, key) + 1e-6) return `这款还能买 ${Math.floor(wealthRoom(s, key) / 1e4)} 万（每款最多 ${Math.round(wealthCap(s) / 1e4)} 万，升称号能多买）`;
+  if (!canPay(s, wallet, amount)) return `${wallet === 'company' ? '公司账户' : '个人现金'}不够`;
+  return null;
+}
+export function buyWealth(s, key, wallet, amount, t, auto = false) {
+  const why = whyNotWealth(s, key, wallet, amount); if (why) return { ok: false, why };
+  const P = WEALTH_BY[key]; const X = bank(s); X.seq += 1; const bk = B.banks[W.bank].name;
+  if (!pay(s, { wallet, cat: 'deposit_in', amount, party: bk, note: `买${P.name}（${P.months >= 12 ? `${P.months / 12} 个游戏年` : `${P.months} 个游戏月`}，年化 ${(wealthRate(key) * 100).toFixed(1)}%）` }, t)) return { ok: false, why: '钱不够' };
+  const d = { id: X.seq, key, wallet, amount, rate: wealthRate(key), start: t, end: t + P.months * MONTH_MS, auto: !!auto }; wl(s).push(d); return { ok: true, d };
+}
+/** 提前取：只退本金，利息不给 */
+export function redeemWealth(s, id, t) {
+  const L = wl(s); const i = L.findIndex((x) => x.id === id); if (i < 0) return { ok: false, why: '没有这笔' }; const d = L[i]; L.splice(i, 1);
+  receive(s, { wallet: d.wallet, cat: 'deposit_out', amount: d.amount, party: B.banks[W.bank].name, note: `${WEALTH_BY[d.key].name} 提前取出（只退本金）` }, t); return { ok: true, amount: d.amount };
+}
+export const setWealthAuto = (s, id, on) => { const d = wl(s).find((x) => x.id === id); if (d) d.auto = !!on; };
+/** 到期：本 + 息回原账户；勾了续期的按同样金额再买一期（买不了就算了） */
+function tickWealth(s, t, ev) {
+  for (const d of [...wl(s)]) if (t >= d.end) {
+    const it = r2(d.amount * d.rate * (d.end - d.start) / YEAR_MS); bank(s).wealth = wl(s).filter((x) => x !== d);
+    receive(s, { wallet: d.wallet, cat: 'deposit_out', amount: d.amount, party: B.banks[W.bank].name, note: `${WEALTH_BY[d.key].name} 到期，本金回来` }, d.end);
+    if (it > 0) { receive(s, { wallet: d.wallet, cat: 'interest_in', amount: it, party: B.banks[W.bank].name, note: `${WEALTH_BY[d.key].name} 到期收益` }, d.end); if (d.wallet === 'company' && s.period) s.period.other = (s.period.other || 0) - it; }
+    let again = null; if (d.auto) { const r = buyWealth(s, d.key, d.wallet, d.amount, d.end, true); again = r.ok; }
+    ev.push(`${WEALTH_BY[d.key].name}到期，连本带息 ${Math.round((d.amount + it) / 1e4)} 万回到${d.wallet === 'company' ? '公司账户' : '个人现金'}${again ? '，已自动续一期' : ''}`);
+  }
+}
+
+// ---------- 设计116：缺钱时「找银行借」：按最便宜的那家办经营贷，马上放款 ----------
+/** 借 amount（向上取整到万）这一笔：最便宜能批的那家、最长期限（月供最低）；借不了返回 null */
+export function quickQuote(s, amount) {
+  const amt = Math.ceil(amount / 1e4) * 1e4; let best = null;
+  for (const bk of Object.keys(B.banks)) for (const y of B.biz.years) { const o = { bank: bk, type: 'biz', years: y, amount: amt }; if (whyNotLoan(s, o)) continue; const rate = rateFor(s, bk, 'biz', y); const m = monthlyPay(amt, rate, y * 12); if (!best || m < best.monthly) best = { ...o, rate, monthly: m }; }
+  return best;
+}
+export function quickLoan(s, amount, t) {
+  const q = quickQuote(s, amount); if (!q) return { ok: false, why: '银行现在借不了（没有月报、额度不够或负债率太高）' };
+  const r = applyLoan(s, { bank: q.bank, type: 'biz', years: q.years, amount: q.amount }, t, () => 0); if (!r.ok) return r;
+  r.app.status = 'approved'; const sg = signLoan(s, r.app.id, t); return sg.ok ? { ok: true, loan: sg.loan, quote: q } : sg;
+}
 
 // ---------- 贷款 ----------
 /** 银行看的年营收：最近 12 个月报（不满 12 个月按月均 × 12） */
@@ -53,7 +107,7 @@ export const monthlyDue = (s) => (s.bank ? s.bank.loans.reduce((a, l) => a + (l.
 export function rateFor(s, bk, type, years = 1) {
   const base = type === 'dev' ? B.dev.rate : type === 'ma' ? B.ma.rate : B.biz.rate[0] + (B.biz.rate[1] - B.biz.rate[0]) * (years - 1) / 2;
   const base2 = type === 'stock' ? B.stockPledge.rate : type === 'art' ? B.artPledge.rate : base;
-  return Math.round((base2 + rateAdjFn(s) + B.banks[bk].loanAdj + B.creditAdj[bank(s).credit] - (holder(s, 'biz') ? B.bizPostCut : 0) - (isPrivateAt(s, bk) ? B.private.loanCut : 0)) * profitMul() * 10000) / 10000; // 商务总监能谈低一档；真实年利率 × profitMul（按游戏年，设计21 第九节）
+  return Math.round((base2 + rateAdjFn(s) + B.banks[bk].loanAdj + B.creditAdj[bank(s).credit] - (holder(s, 'biz') ? B.bizPostCut : 0) - (nwFn(s) >= B.richLoan.netWorth ? B.richLoan.cut : 0)) * profitMul() * 10000) / 10000; // 商务总监能谈低一档；真实年利率 × profitMul（按游戏年，设计21 第九节）
 }
 export const bizLimit = (s) => Math.max(0, annualRevenue(s) * B.biz.limitOfRevenue - bank(s).loans.filter((l) => l.type === 'biz').reduce((a, l) => a + l.principal, 0) - bank(s).apps.filter((a) => a.type === 'biz' && a.status !== 'done').reduce((x, a) => x + a.amount, 0));
 /** 开发贷：项目四证齐了；最多总投资 50%；自有资金（地 + 已付建安）≥ 30% */
@@ -128,6 +182,7 @@ export function tickBank(s, t) {
     addMsg(s, { kind: 'request', type: 'loan_sign', from: cfoBy(s), title: `${B.banks[a.bank].name}批了：${a.type === 'dev' ? '开发贷' : '经营贷'} ${Math.round(a.amount / 1e4)} 万`, body: `年利率 ${(a.rate * 100).toFixed(2)}%${a.type === 'biz' ? `，${a.years} 年，月供 ${Math.round(monthlyPay(a.amount, a.rate, a.years * 12))}` : '，按月付息，预售回款先还本'}。签借款合同就放款。`, data: { id: a.id }, actions: [{ key: 'approve', label: '签合同' }, { key: 'reject', label: '不要了' }] }, t);
     ev.push(`${B.banks[a.bank].name}批了贷款`);
   }
+  tickWealth(s, t, ev); // 设计116
   for (const d of [...X.deposits]) if (d.end && t >= d.end) { const r = withdraw(s, d.id, d.end); ev.push(`定期到期，连本带息 ${Math.round((d.amount + r.interest) / 1e4)} 万回到${d.wallet === 'company' ? '公司账户' : '个人现金'}`); }
   for (const l of [...X.loans]) if (l.project) { const p = re(s).projects.find((x) => x.id === l.project); if (p && p.stage === 'done') { pay(s, { wallet: 'company', cat: 'loan_out', amount: l.principal, force: true, party: B.banks[l.bank].name, note: `${p.name} 交房，开发贷还清` }, t); X.loans = X.loans.filter((x) => x !== l); } }
   const m = monthIndex(s, t); if (X.month == null) X.month = m;
@@ -169,8 +224,9 @@ let seizeHook = null, releaseHook = null; export const setPledgeHooks = (seize, 
 /** 金融资产 = 存款 + 股票 + 投资账户现金（股票和投资账户现金由 pledge.js 注入，设计72） */
 export const finAssets = (s) => depositTotal(s) + finAssetsFn(s);
 /** 是不是这家的私行客户（招尚 ≥ 1000 万、瑞鑫 ≥ 1 亿金融资产） */
-export const isPrivateAt = (s, bk) => !!(B.private[bk] && B.private[bk].min && finAssets(s) >= B.private[bk].min);
-export const privateTier = (s) => (isPrivateAt(s, 'ruixin') ? 'ruixin' : isPrivateAt(s, 'zhaoshang') ? 'zhaoshang' : null);
+/** 设计116：私人银行去掉（老接口留着，恒为否） */
+export const isPrivateAt = () => false;
+export const privateTier = () => null;
 export const BANK_CFG_PRIVATE = B.private;
 /** 这笔收购最多能贷多少：交易价 60%、自有 ≥ 40%，而且不超过现在要付的（一次付清 = 全价；分期 = 首付） */
 export const maMax = (s, value, payNow) => Math.max(0, Math.floor(Math.min(value * B.ma.maxOfDeal, value * (1 - B.ma.ownMin), payNow)));

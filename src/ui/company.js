@@ -1,45 +1,46 @@
 // 「公司」页签：产业（摘要卡 + 产业线卡 → 产业线详情）、人事（员工、招聘、裁员）；分红到个人
-import * as BK from '../core/books.js?v=6a9355f4';   // 设计79 第三版
-import { INDUSTRIES, IND_BY_ID } from '../config/industries.js?v=6a9355f4';
-import { TITLES } from '../config/titles.js?v=6a9355f4';
-import * as PQ from '../core/prereq.js?v=6a9355f4'; // V2-12 前置条件
-import { SEC_BY_ID } from '../config/secretaries.js?v=6a9355f4';
-import * as E from '../core/economy.js?v=6a9355f4';
-import * as CB from '../core/calib.js?v=6a9355f4';
-import * as ST from '../core/staff.js?v=6a9355f4';
-import * as CT from '../core/companytax.js?v=6a9355f4';
-import { MONTH_MS, monthIndex } from '../core/gametime.js?v=6a9355f4';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=6a9355f4';
-import { asset, hasAsset } from '../platform/assets.js?v=6a9355f4';
-import { now } from '../core/clock.js?v=6a9355f4';
-import { game } from '../game.js?v=6a9355f4';
-import { h, openPanel, toast, liveRender } from './dom.js?v=6a9355f4';
-import { unitAmount } from './unitamt.js?v=6a9355f4'; // 设计103
-import * as AC from '../core/accrual.js?v=6a9355f4';
-import * as PO from '../core/posts.js?v=6a9355f4';
-import { dividendAdvice } from '../core/postwork.js?v=6a9355f4';
-import { openPost } from './posts.js?v=6a9355f4';
-import { openRealEstate } from './realestate.js?v=6a9355f4';
-import * as RE from '../core/realestate.js?v=6a9355f4';
-import * as LGI from '../core/logistics.js?v=6a9355f4';
-import * as TC from '../core/tech.js?v=6a9355f4';
-import * as MD from '../core/media.js?v=6a9355f4';
-import * as CY from '../core/cities.js?v=6a9355f4';
-import * as RVY from '../core/rivalry.js?v=6a9355f4';
-import { hintLater } from './guide2.js?v=6a9355f4';
-import * as MG from '../core/manage.js?v=6a9355f4'; // P-05 亲自经营
-import * as PK from '../core/pick.js?v=6a9355f4'; // V2-03 进货挑品
-import * as LT from '../core/late.js?v=6a9355f4'; // V3-01 后期不挂机
-import { isTraining } from '../core/training.js?v=6a9355f4';
-import { bank } from '../core/bank.js?v=6a9355f4'; // V0.2.1 资金页签：贷款限用途
-import { openTab } from './shell.js?v=6a9355f4';
-import { doFill } from './fill.js?v=6a9355f4';
-import * as CF from '../core/cashflow.js?v=6a9355f4';
-import { lockState } from '../core/ledger.js?v=6a9355f4'; // V0.2.9 照样花 // V0.2.3 资金链（设计35）
-import * as ADS from '../core/ads.js?v=6a9355f4'; // V0.2.5 广告升级 // V0.2.2 开店补满人
-import { openSitePick } from './sites.js?v=6a9355f4'; // V2-08 选址（开发2）；设计82 分店那块去掉了
-import { confirmBox } from './confirm.js?v=6a9355f4'; // 设计37 第一节：游戏样式确认框
-import { autoHtml, bindAuto, potionHtml, bindPotion } from './coupon.js?v=6a9355f4'; // 设计39 自动上阵、精力药水（开发2）
+import * as BK from '../core/books.js?v=c1e580cd';   // 设计79 第三版
+import { INDUSTRIES, IND_BY_ID } from '../config/industries.js?v=c1e580cd';
+import { TITLES } from '../config/titles.js?v=c1e580cd';
+import * as PQ from '../core/prereq.js?v=c1e580cd'; // V2-12 前置条件
+import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
+import * as E from '../core/economy.js?v=c1e580cd';
+import * as CB from '../core/calib.js?v=c1e580cd';
+import * as ST from '../core/staff.js?v=c1e580cd';
+import * as CT from '../core/companytax.js?v=c1e580cd';
+import { MONTH_MS, monthIndex } from '../core/gametime.js?v=c1e580cd';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=c1e580cd';
+import { asset, hasAsset } from '../platform/assets.js?v=c1e580cd';
+import { now } from '../core/clock.js?v=c1e580cd';
+import { game } from '../game.js?v=c1e580cd';
+import { h, openPanel, toast, liveRender } from './dom.js?v=c1e580cd';
+import { unitAmount } from './unitamt.js?v=c1e580cd'; // 设计103
+import * as AC from '../core/accrual.js?v=c1e580cd';
+import * as PO from '../core/posts.js?v=c1e580cd';
+import { dividendAdvice } from '../core/postwork.js?v=c1e580cd';
+import { openPost } from './posts.js?v=c1e580cd';
+import { openRealEstate } from './realestate.js?v=c1e580cd';
+import * as RE from '../core/realestate.js?v=c1e580cd';
+import * as LGI from '../core/logistics.js?v=c1e580cd';
+import * as TC from '../core/tech.js?v=c1e580cd';
+import * as MD from '../core/media.js?v=c1e580cd';
+import * as AERO from '../core/aerospace.js?v=c1e580cd'; // 设计120
+import * as CY from '../core/cities.js?v=c1e580cd';
+import * as RVY from '../core/rivalry.js?v=c1e580cd';
+import { hintLater } from './guide2.js?v=c1e580cd';
+import * as MG from '../core/manage.js?v=c1e580cd'; // P-05 亲自经营
+import * as PK from '../core/pick.js?v=c1e580cd'; // V2-03 进货挑品
+import * as LT from '../core/late.js?v=c1e580cd'; // V3-01 后期不挂机
+import { isTraining } from '../core/training.js?v=c1e580cd';
+import { bank, quickQuote, quickLoan } from '../core/bank.js?v=c1e580cd'; // V0.2.1 资金页签：贷款限用途；设计116 找银行借
+import { openTab } from './shell.js?v=c1e580cd';
+import { doFill } from './fill.js?v=c1e580cd';
+import * as CF from '../core/cashflow.js?v=c1e580cd';
+import { lockState } from '../core/ledger.js?v=c1e580cd'; // V0.2.9 照样花 // V0.2.3 资金链（设计35）
+import * as ADS from '../core/ads.js?v=c1e580cd'; // V0.2.5 广告升级 // V0.2.2 开店补满人
+import { openSitePick } from './sites.js?v=c1e580cd'; // V2-08 选址（开发2）；设计82 分店那块去掉了
+import { confirmBox } from './confirm.js?v=c1e580cd'; // 设计37 第一节：游戏样式确认框
+import { autoHtml, bindAuto, potionHtml, bindPotion } from './coupon.js?v=c1e580cd'; // 设计39 自动上阵、精力药水（开发2）
 
 const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
 /** 本月到现在：营收、进货、预估人工和房租、利润（月底才真正扣人工、房租、税） */
@@ -55,6 +56,13 @@ export function availShort(s, av = AC.available(s)) { return av >= 0 ? '' : `<sm
 /** V0.2.1 灰按钮写原因：公司账户还差多少 */
 export const shortText = (s, cost) => (cost > (s.company || 0) ? `<br><span class="neg">公司账户还差 ${fmtMoney(cost - (s.company || 0))}</span>` : CF.cushionShort(s, cost) > 0 ? `<br><span class="neg">要动工资的钱</span>` : ''); /* V0.2.9 只提醒，点了问 */
 /** V0.2.3 钱够不够：公司账户不够，或者花完留不够两个月工资（设计35）→ 还差多少（0 = 够） */
+/** 设计116：钱不够时按钮旁边「找银行借 ¥X（每月还 ¥Y）」，点了按最便宜那家办好；借不了就不出 */
+export function loanBtn(s, gap, done) {
+  const q = gap > 0 ? quickQuote(s, gap) : null; if (!q) return null;
+  const b = h('button', 'btn go-loan', `找银行借 ${fmtMoney(q.amount)}（每月还 ${fmtMoney(q.monthly)}）`); b.style.width = '100%'; b.style.marginTop = '6px';
+  b.onclick = () => { const r = quickLoan(game.state, gap, now()); toast(r.ok ? `借好了：${fmtMoney(r.loan.amount)} 进公司账户，每月还 ${fmtMoney(r.loan.payment)}` : r.why, 3200); game.changed(); game.save(); done && done(); };
+  return b;
+}
 export const moneyGap = (s, cost) => Math.max(cost - (s.company || 0), 0); /* V0.2.9 工资锁只提醒，不灰掉 */
 /** V0.2.5 产业线详情里的「广告」（设计37 第二节 3）：人流、口碑两行，每行一个升级按钮；不写回本、比例算式 */
 function drawAds(box, s, id, done) {
@@ -85,7 +93,7 @@ export function renderFunds(body) {
     const dmaxOf = () => Math.max(0, Math.min(CF.divMax(s), Math.floor((s.company || 0) - rs))); /* V0.2.9 留够工资 */ const dmax = dmaxOf();
     const rows = (s.ledger || []).filter((r) => r.cat === 'capital_out' || (r.wallet === 'company' && r.cat === 'dividend_out')).slice(-10).reverse(); /* 设计62：从投资账户注资（wallet invest）也算 */
     wrap.innerHTML = `<div class="sum-card"><div><small>个人现金</small><b>${fmtMoney(s.cash)}</b>${free < Math.floor(s.cash) ? `<small>能动的 ${fmtMoney(free)}（有冻结）</small>` : ''}</div>
-        <div><small>公司账户</small><b>${fmtMoney(s.company)}</b><small>可用余额 ${CF.roomText(s)}（${CF.keepText(s)}）</small><small>本月应付 ${fmtMoney(P.total)}</small>${rs > 0 ? `<small class="neg">其中贷款 / 融资款限用途 ${fmtMoney(rs)}（不能分红）</small>` : ''}${availShort(s)}</div></div>
+        <div><small>公司账户</small><b>${fmtMoney(s.company)}</b><small>可用余额 ${CF.roomText(s)}（${CF.keepText(s)}）</small><small>本月应付 ${fmtMoney(P.total)}</small>${rs > 0 ? `<small class="neg">其中贷款限用途 ${fmtMoney(rs)}（不能分红）</small>` : ''}${availShort(s)}</div></div>
       <div class="sd-rec-title">注资到公司 <small>个人 → 公司，不交税；钱进了公司只能分红拿回来；最多 ${fmtMoney(free)}</small></div>
       <div class="ua-inj"></div>
       <button class="btn gold big go-inj" disabled>注资</button>
@@ -136,7 +144,7 @@ function summary(s, t) {
     <div><small>本月利润（权责）</small><b class="${m.profit < 0 ? 'neg' : 'pos'}">${fmtMoney(m.profit)}</b></div>
     <div><small>员工</small><b>${ST.totalStaff(s)} 人</b></div>
     <div><small>应付</small><b class="neg">${fmtMoney(m.P.total)}</b></div>`);
-  const lk = LT.active(s) ? h('div', 'tr-gain', `经营状态：托管水平 ${Math.round(LT.hostK(s) * 100)}%，你的投入 ${LT.lt(s).E.toFixed(1)} → 利润 ×${LT.mult(s, true).toFixed(2)}${LT.mult(s) < LT.mult(s, true) - 0.005 ? `（对手进攻影响中 ×${LT.mult(s).toFixed(2)}）` : ''}。亲自拍板（经营会、商战、事件、谈判、项目节点、应对进攻）能往上走，不管就慢慢掉回托管水平。`) : null; /* V3-01 */
+  const lk = LT.active(s) ? h('div', 'tr-gain', `投入度 +${Math.round(LT.bonus(s) * 100)}%（这个称号最多 +${Math.round(LT.bonusCap(s) * 100)}%，加在每条线的利润上）${LT.temp(s) < 0.995 ? `；对手进攻影响中，利润 ×${LT.temp(s).toFixed(2)}` : ''}。亲自拍板（经营会、商战、事件、谈判、项目节点、应对进攻）能往上走，不管就慢慢掉。`) : null;
   const tip = h('div', 'tr-gain', `应付 = 已计提的工资社保 ${fmtMoney(m.P.labor)} + 房租 ${fmtMoney(m.P.rent)} + 税 ${fmtMoney(m.P.vat + m.P.surcharge + m.P.cit)}${m.P.owed ? ` + 拖欠工资 ${fmtMoney(m.P.owed)}` : ''}；月底（还有 ${fmtDuration((1 - m.frac) * MONTH_MS / 1000)}）实际付。整月工资 ${fmtMoney(m.laborMonth)}、房租 ${fmtMoney(m.rentMonth)}${s.payroll && s.payroll.arrears ? '　<span class="neg">⚠️ 拖欠工资 ' + s.payroll.arrears + ' 个月</span>' : ''}`);
   return lk ? [box, lk, tip] : [box, tip];
 }
@@ -206,66 +214,63 @@ function techBlock(s) {
   const list = X.products.filter((p) => p.stage !== 'closed').map((p) => {
     const D = C.directions[p.dir];
     if (p.stage === 'dev') return `<div class="tr-course"><div><b>${p.name}</b><div class="tr-gain">研发中，还剩 ${fmtDuration(Math.max(0, (p.at - t) / 1000))}（研发费 ${fmtMoney(p.cost)}）</div></div></div>`;
-    const cf = TC.capFactor(s, t); const u = TC.usersNow(s, p, t), cap = TC.userCap(p); const rev = TC.productRev(s, p, t) * cf * MONTH_MS / 1000;
-    return `<div class="tr-course"><div><b>${p.name}</b><div class="tr-gain">用户 ${u.toLocaleString()}${cf < 1 ? `<span class="neg">（人手不够，用户涨不动了，去招人 / 升级）</span>` : u < cap * 0.97 ? `（还在涨，看势头能到 ${cap.toLocaleString()}）` : '（到顶了）'} · 月收入 ${fmtMoney(rev)}（${D.arpu} 元/人/月）<br>${p.acqTeam ? `并购团队 ${p.acqTeam} 人（收购时一起过来）· ` : ''}研发费 ${fmtMoney(p.cost)}，累计收入 ${fmtMoney(p.revTotal)}</div></div><button class="btn tc-close" data-i="${p.id}">止损</button></div>`;
+    const u = TC.usersNow(s, p, t), cap = TC.userCap(p); const rev = TC.productRev(s, p, t) * MONTH_MS / 1000; const fl = TC.fillOf(p, t);
+    return `<div class="tr-course"><div><b>${p.name}</b><div class="tr-gain">用户 ${u.toLocaleString()}${u < cap * 0.97 ? `（还在涨，看势头能到 ${cap.toLocaleString()}）` : '（到顶了）'} · 做到 ${Math.round(fl * 100)}% · 月基础利润 ${fmtMoney(rev)}<br>${p.acqTeam ? `并购团队 ${p.acqTeam} 人（收购时一起过来）· ` : ''}研发费 ${fmtMoney(p.cost)}，累计收入 ${fmtMoney(p.revTotal)}</div></div><button class="btn tc-close" data-i="${p.id}">止损</button></div>`;
   }).join('');
   const dirs = Object.entries(C.directions).map(([k, D]) => { const why = TC.whyNotStart(s, k); return `<button class="tr-course tc-new" data-d="${k}" ${why ? 'disabled' : ''}><div><b>立项：${D.name}</b><div class="tr-gain">${why || `研发费 ${fmtMoney(TC.devCost(s, k))}，研发 ${+CB.gm(D.devMonths).toFixed(1)} 个游戏月、上线后 ${+CB.gm(D.rampMonths).toFixed(1)} 个月爬到顶`}　${D.note}</div></div></button>`; }).join('');
-  return `<div class="sd-rec-title">产品（${TC.liveProducts(s).length}/${TC.maxProducts(s)}）</div><div class="tr-gain">人效上限：全部产品月收入 ≤ 在岗 ${ST.onDuty(s, 'tech')} 人 × ${fmtMoney(CB.headCap('tech', ST.lookOf(s, 'tech'), TC.TECH_CFG.real))} = ${fmtMoney(TC.revCapPerSec(s) * MONTH_MS / 1000)}</div>${list || '<div class="tr-gain">还没有产品，先立项。研发期只花钱，上线后用户按 S 曲线涨，毛利 70%；成不成看产品经理（科技经理）的智慧和你的眼光。</div>'}
+  return `<div class="sd-rec-title">产品（${TC.liveProducts(s).length}/${TC.maxProducts(s)}）</div><div class="tr-gain">每个产品做满（用户爬到顶、质量够好）每月基础利润 ${fmtMoney(TC.techBase(s).full / Math.max(1, TC.maxProducts(s)))}，升一级每个都多赚；产品越多、越满越赚钱。</div>${list || '<div class="tr-gain">还没有产品，先立项。研发期只花钱，上线后用户按 S 曲线涨；做得多满看产品经理（科技经理）的智慧和你的眼光。</div>'}
     ${dirs}<div class="tr-gain">人工占成本大头（程序员 2.5 万、产品经理 2.8 万）；增值税 6%；研发费用（立项费 + 研发人员工资 60%）加计扣除 100%，有财务总监自动申报；电商工具是软件产品，实际税负超 3% 即征即退。有科技以后所有产业管理效率 +3%。</div>`;
 }
 
-// 娱乐传媒详情：直播分成、片子
-function mediaBlock(s) {
-  const C = MD.MEDIA_CFG; const t = now(); const L = C.live; const X = MD.media(s);
-  const an = ST.onDutyRole(s, 'media', 'anchor'); const flow = an * L.flowPerAnchor; const live = MD.liveRevPerSec(s) * MONTH_MS / 1000;
-  const films = X.films.slice().reverse().slice(0, 8).map((f) => {
-    const K = C.kinds[f.kind]; const R = f.result;
-    const head = `<b>《${f.title}》</b> ${K.name} · ${f.genre}${f.hot ? '（当月热门）' : ''} · ${C.directors[f.dir].name} · ${C.casts[f.cast].name} · 宣发${C.publicity[f.pub].name}　总成本 ${fmtMoney(f.cost.total)}`;
-    if (!R) { const G = MD.filmProgress(f, t); /* 设计111：照地产项目的进度条 */
-      return `<div class="tr-course"><div style="flex:1">${head}<div class="ind-line"><b>${G.stageName}</b>　这一步还剩 ${(G.left / MONTH_MS).toFixed(1)} 个游戏月（${fmtDuration(G.left / 1000)}）</div>
-        <div class="bar" style="margin-top:4px"><i style="width:${Math.round(G.p * 100)}%"></i></div>
-        <div class="md-segs">${G.segs.map(([k, n]) => `<span class="${k === G.cur ? 'on' : ''}">${n}</span>`).join('<em>→</em>')}<small>${Math.round(G.p * 100)}%</small></div></div></div>`; }
-    const body = f.kind === 'film' ? `票房 ${fmtMoney(R.gross)}：专项资金 5% ${fmtMoney(R.fund)}、税金附加 3.3% ${fmtMoney(R.sur)}、院线影院 57% ${fmtMoney(R.cinema)}、发行 4% ${fmtMoney(R.dist)} → 片方 ${fmtMoney(R.producer)} + 网络版权 ${fmtMoney(R.rights)}` : `平台采购 ${fmtMoney(R.fixed)} + 分账 ${fmtMoney(R.share)}`;
-    return `<div class="tr-course"><div>${head}<div class="tr-gain">${body}<br><b class="${R.profit >= 0 ? 'pos' : 'neg'}">${R.profit >= 0 ? '赚' : '亏'} ${fmtMoney(Math.abs(R.profit))}</b></div></div></div>`;
-  }).join('');
-  return `<div class="sd-rec-title">直播</div><div class="tr-gain">在岗主播 ${an} 人 × 月流水 ${fmtMoney(L.flowPerAnchor)} = ${fmtMoney(flow)}；平台抽 50%，进公司 ${fmtMoney(live)}/月，主播再分一半（记在进货成本）。人效上限：在岗 × ${fmtMoney(CB.headCap('media', ST.lookOf(s, 'media'), MD.MEDIA_CFG.real))} / 月。直播里 30% 算广告，交 3% 文化事业建设费。</div>
-    <div class="sd-rec-title">投拍（${MD.shooting(s).length}/${MD.slots(s)} 部，这个月观众爱看「${MD.hotGenre(s, t)}」）</div>${films || '<div class="tr-gain">升到 15 级「影视公司」有制片人以后能投拍：每 4 个制片管 1 部。</div>'}
-    <button class="btn gold md-shoot" style="width:100%" ${MD.slots(s) <= MD.shooting(s).length ? 'disabled' : ''}>投拍一部</button>
-    <div class="tr-gain">增值税 6%。有娱乐传媒以后服装、餐饮收入 +5%（广告），地产开盘去化 +10%（宣发）。</div>`;
+// 航天详情（设计120 星穹航天）：发射能力、成功率、节奏三选一、回收、大研发项目进度条、最近发射
+function aeroBlock(s) {
+  const C = AERO.AERO_CFG; const X = AERO.aero(s); const t = now(); const ind = s.inds.aerospace; const k = AERO.rndNeed(s, ind.level) || (ind.level < 15 ? 1 : ind.level < 40 ? 2 : 0);
+  const R = k && X.rnd[k]; const g = AERO.grounded(s, t);
+  const rnd = k ? `<div class="sd-rec-title">大研发项目：${C.rnd[k].name}</div>${R ? `<div class="ind-line">${R.done ? '<b class="pos">完成了</b>，可以升下一个样子' : `研发中，还剩 ${(Math.max(0, R.end - t) / MONTH_MS).toFixed(1)} 个游戏月（${fmtDuration(Math.max(0, R.end - t) / 1000)}）`}</div><div class="bar" style="margin-top:4px"><i style="width:${Math.round(AERO.rndProgress(s, k, t) * 100)}%"></i></div>`
+    : `<div class="tr-gain">升到 ${IND_BY_ID.aerospace.looks[k]} 级「${IND_BY_ID.aerospace.lookNames[k]}」前要先做完。研发 ${C.rnd[k].months} 个游戏月（${C.rnd[k].months * 12} 小时），到时间一定成；期间照常赚钱。</div><button class="btn gold ae-rnd" data-k="${k}" style="width:100%" ${AERO.whyNotRnd(s, k) ? 'disabled' : ''}>立项（${fmtMoney(AERO.rndCost(s, k))}）${AERO.whyNotRnd(s, k) ? `<br><small>${AERO.whyNotRnd(s, k)}</small>` : ''}</button>`}` : '';
+  const log = X.log.slice(-6).reverse().map((x) => `<div class="ind-line">${x.ok ? `第 ${x.n} 次发射，${x.what}入轨，收入约 ${fmtMoney(x.gross)}` : `<span class="neg">第 ${x.n} 次发射失利（${x.what}），亏 ${fmtMoney(x.loss)}</span>`}</div>`).join('');
+  return `<div class="sd-rec-title">${IND_BY_ID.aerospace.company} · 发射</div>
+    <div class="tr-gain">每个游戏月自动发射约 ${AERO.perMonth(s).toFixed(1)} 次；现在成功率 <b>${Math.round(AERO.successRate(s) * 100)}%</b>（一共发了 ${X.n} 次，成功 ${X.ok} 次）${g ? `<br><b class="neg">停飞调查中，还剩 ${fmtDuration((X.ground - t) / 1000)}</b>` : ''}<br>${X.recovered ? '火箭能回收了：发射成本 −30%' : `还没回收过火箭（成功 ${C.recoverAfter} 次后第一次回收，之后发射成本 −30%）`}</div>
+    <div class="sd-rec-title">发射节奏</div><div class="tabs">${Object.entries(C.pace).map(([kk, P]) => `<button class="tab ae-pace ${X.pace === kk ? 'on' : ''}" data-p="${kk}">${P.name}<br><small>${P.text}</small></button>`).join('')}</div>
+    ${rnd}${log ? `<div class="sd-rec-title">最近发射</div>${log}` : ''}
+    <div class="tr-gain">新火箭首飞成功率约 60%，每发一次攒经验，最高 99%；换样子 = 换新一代火箭，掉回约 70% 重新爬。店长看智慧 + 管理，越高爬得越快。失败：这一发的钱亏掉、客户的钱退回、停飞 2 小时。</div>`;
 }
-/** 投拍：选种类、题材、导演、演员、宣发 */
-function openShoot() {
-  const C = MD.MEDIA_CFG; const o = { kind: 'film', genre: MD.hotGenre(game.state, now()), dir: 1, cast: 1, pub: 1, title: ['长夜', '归途', '风起时', '星河渡口', '无名之辈', '烈火', '海上明月', '逆光'][Math.floor(Math.random() * 8)] };
-  const p = openPanel('投拍');
-  const row = (label, key, opts) => `<div class="sd-rec-title">${label}</div><div class="tabs">${opts.map(([v, n]) => `<button class="tab ${o[key] === v ? 'on' : ''}" data-k="${key}" data-v="${v}">${n}</button>`).join('')}</div>`;
-  const render = () => {
-    const s = game.state; const c = MD.costOf(o); const why0 = (() => { const k = lockState.click; lockState.click = false; try { return MD.whyNotShoot(s, o); } finally { lockState.click = k; } })(); /* 画框时不算「点击」（不然点「投拍一部」那一下画出来就是「公司账户不够」） */ const why = why0 === CF.LOCK_WHY ? null : why0; /* 设计112：要动工资的钱不灰掉，点开机时问 */
-    p.body.innerHTML = `<div class="sd-rec-title">片名</div><input class="md-title" maxlength="12" value="${o.title}" style="width:100%;padding:10px;border-radius:8px;border:1px solid #34425c;background:#18223a;color:var(--paper);font-size:16px">` + row('种类', 'kind', Object.entries(C.kinds).map(([k, K]) => [k, K.name])) + row('题材', 'genre', C.genres.map((g) => [g, g === MD.hotGenre(s, now()) ? g + '🔥' : g]))
-      + row('导演', 'dir', C.directors.map((d, i) => [i, `${d.name} ${fmtMoney(d.cost)}`])) + row('演员', 'cast', C.casts.map((d, i) => [i, `${d.name} ${fmtMoney(d.cost)}`])) + row('宣发', 'pub', C.publicity.map((d, i) => [i, `${d.name} ${fmtMoney(d.cost)}`]))
-      + `<div class="rate">总成本 ${fmtMoney(c.total)}（制作 ${fmtMoney(c.make)} + 宣发 ${fmtMoney(c.pub)}；演员占 ${Math.round(c.cast / c.total * 100)}%）${why ? `<br><span class="sc-cond">${why}</span>` : why0 ? `<br><span class="sc-cond">花了以后不够留 2 个月工资房租（点开机会先问你）</span>` : ''}</div>
-      <div class="tr-gain">${o.kind === 'film' ? '电影看票房：大部分不赚，少数爆款。片方拿票房的约 36%（专项资金、税金附加、院线、发行先分走）。' : '电视剧卖给视频平台：固定价约总成本 1.05 倍，拍得好再分账，稳。'}</div>
-      <button class="btn gold big go" ${why ? 'disabled' : ''}>开机（${(() => { const m = MD.filmMonths(o.kind); return o.kind === 'film' ? `拍 ${+m.shoot.toFixed(1)} + 后期 ${+m.post.toFixed(1)} + 上映 ${+m.release.toFixed(1)}` : `拍 ${+m.shoot.toFixed(1)} + 交平台 ${+m.release.toFixed(1)}`; })()} 个游戏月）</button>`;
-    const ti = p.body.querySelector('.md-title'); ti.oninput = () => { o.title = ti.value; };
-    p.body.querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => { const k = b.dataset.k; o[k] = ['dir', 'cast', 'pub'].includes(k) ? +b.dataset.v : b.dataset.v; render(); }));
-    p.body.querySelector('.go').onclick = async () => { if (!(await okToSpend(game.state, MD.costOf(o).total, `投拍《${String(o.title || '').trim() || '无名之作'}》`))) return; /* 设计112：跟开分店一样先问工资提醒 */ const r = MD.shoot(game.state, { ...o }, now()); if (!r.ok) { toast(r.why); return; } toast(`《${r.film.title}》开机了，合同进档案柜`); game.changed(); game.save(); p.close(); };
-  };
-  render();
+function bindAero(body, render) {
+  body.querySelectorAll('.ae-pace').forEach((b) => (b.onclick = () => { AERO.setPace(game.state, b.dataset.p); game.changed(); game.save(); render(); }));
+  const rb = body.querySelector('.ae-rnd'); if (rb) rb.onclick = async () => { const s = game.state; const k = +rb.dataset.k; if (!(await okToSpend(s, AERO.rndCost(s, k), `立项「${AERO.AERO_CFG.rnd[k].name}」`))) return; const r = AERO.startRnd(s, k, now()); toast(r.ok ? `立项「${AERO.AERO_CFG.rnd[k].name}」` : r.why); game.changed(); game.save(); render(); };
+}
+
+// 娱乐传媒详情（设计125）：签约网红——名额、已签的、今天市场上的 6 位
+const kolIcon = (kind) => { const k = `assets/ui/${MD.MEDIA_CFG.kol.kinds[kind].icon}.webp`; return hasAsset(k) ? `<img class="kol-ic" src="${asset(k)}" alt="" style="width:36px;height:36px;border-radius:8px;margin-right:8px;flex:none">` : ''; };
+function mediaBlock(s) {
+  const C = MD.MEDIA_CFG.kol; const t = now(); const list = MD.signed(s); const kinds = C.kinds;
+  const row = (k, btn) => { const T = MD.TIER_BY_KEY[k.tier]; return `<div class="tr-course">${kolIcon(k.kind)}<div style="flex:1"><b>${k.name}</b> <small>${T.name} · ${kinds[k.kind].name}</small><div class="tr-gain">${k.bio}<br>每月带来基础利润 ${fmtMoney(T.net)}${btn ? `　签约费 ${fmtMoney(T.sign)}` : ''}</div></div>${btn}</div>`; };
+  const mine = list.map((k) => row(k, `<button class="btn tiny kol-off" data-i="${k.id}">解约</button>`)).join('');
+  const mk = MD.market(s, t).map((c) => { const why = c.taken ? '已签' : MD.whyNotSign(s, c); return row(c, `<button class="btn ${why ? '' : 'gold'} kol-sign" data-i="${c.i}" ${why ? 'disabled' : ''}>${c.taken ? '已签' : '签约'}</button>`) + (why && !c.taken ? `<div class="tr-gain neg" style="margin:-4px 0 6px">${why}</div>` : ''); }).join('');
+  const top = MD.tiersFor(s).slice(-1)[0];
+  return `<div class="sd-rec-title">签约网红（${list.length}/${MD.slots(s)} 个名额）</div>
+    <div class="tr-gain">每升一级多一个名额；现在能签到「${top ? top.name : '—'}」${ST.lookOf(s, 'media') < 2 ? `（${ST.lookOf(s, 'media') === 0 ? '15 级起能签腰部、头部' : '40 级起能签顶流'}）` : ''}。签约永久有效，每月自动给钱；名额满了想换，先解约一位（签约费不退）。</div>
+    ${mine || '<div class="tr-gain">还没签网红。去下面的市场签第一位。</div>'}
+    <div class="sd-rec-title">今天的签约市场（每天 0 点换一批）</div>${mk}
+    <div class="tr-gain">增值税 6%。有娱乐传媒以后服装、餐饮利润 +5%（带货），地产开盘去化 +10%（宣发）。</div>`;
+}
+function bindMedia(body, render) {
+  body.querySelectorAll('.kol-sign').forEach((b) => (b.onclick = async () => { const s = game.state; const c = MD.market(s, now())[+b.dataset.i]; const T = MD.TIER_BY_KEY[c.tier]; if (!(await okToSpend(s, T.sign, `签约${T.name}「${c.name}」`))) return; const r = MD.sign(s, +b.dataset.i, now()); if (!r.ok) toast(r.why); else toast(r.line ? `${SEC_BY_ID[r.line.who].name}：「${r.line.text}」` : `签下${T.name}「${c.name}」，每月带来 ${fmtMoney(T.net)}`, 3600); game.changed(); game.save(); render(); }));
+  body.querySelectorAll('.kol-off').forEach((b) => (b.onclick = async () => { const s = game.state; const k = MD.signed(s).find((x) => x.id === +b.dataset.i); if (!k || !(await confirmBox({ title: '解约', body: `跟「${k.name}」解约？签约费不退，名额空出来。`, ok: '解约', danger: true }))) return; MD.release(s, k.id); game.changed(); game.save(); render(); }));
 }
 
 // 物流详情里的车队、件量、双十一
 function logiBlock(s) {
-  const C = LGI.LOGI_CFG; const g = LGI.fleetGap(s); const X = LGI.logi(s); const ff = LGI.fleetFactor(s);
-  const perDay = Math.round(LGI.baseRevPerSec(s) * ff * LGI.complainMult(s) * (MONTH_MS / 1000) / 30 / C.ticketPrice);
-  return `<div class="sd-rec-title">车队（公司资产）</div>
-    <div class="tr-gain">运力 ${LGI.fleetUnits(s)} / 需要 ${LGI.fleetNeed(s)}（厢式货车 1、重卡 3；每 ${C.fleet.headsPerUnit} 个人要 1 份运力）${ff < 1 ? `　<span class="neg">缺车，收入 ×${Math.round(ff * 100)}%</span>` : ''}<br>账面价值 ${fmtMoney(LGI.fleetValue(s))}，按 4 年折旧进利润表；买车付购置税 10%，13% 进项抵扣</div>
-    ${g.n ? `<button class="btn gold fleet" style="width:100%">补 ${g.n} 辆${g.name}（${fmtMoney(g.price)}/辆，含购置税共 ${fmtMoney(g.cost)}）</button>` : ''}
-    <div class="tr-gain">日均件量约 ${perDay.toLocaleString()} 件 × 单票 ${C.ticketPrice} 元；场地按人头 ${fmtMoney(C.rentPerHead)}/人/月；油费路桥、中转包材占营收 34%；增值税运输 9% + 收派 6%。有物流以后便利店、服装进货 −2%。${LGI.complaining(s) ? `<br><b class="neg">双十一爆仓的投诉还没消：件量 −${Math.round(C.d11.complainCut * 100)}%，${fmtDuration(Math.max(0, (X.complain.until - now()) / 1000))}后恢复</b>` : ''}${X.d11 && X.d11.on ? '<br><b class="pos">双十一进行中：件量 ×3</b>' : '<br>双十一（每年 11 月 11 日）件量 ×3，要平时 2 倍的人，提前用劳务派遣补'}</div>`;
+  const C = LGI.LOGI_CFG; const X = LGI.logi(s); const n = X.lots.reduce((a, x) => a + x.n, 0);
+  const perDay = Math.round(E.industryRevenue(s, 'logistics') * LGI.complainMult(s) * (MONTH_MS / 1000) / 30 / C.ticketPrice);
+  return `<div class="tr-gain">车队 ${n} 辆，账面 ${fmtMoney(LGI.fleetValue(s))}（升级、开网点时自动配齐，价钱已含在按钮里；按 4 年折旧进利润表）</div>
+    <div class="tr-gain">日均件量约 ${perDay.toLocaleString()} 件 × 单票 ${C.ticketPrice} 元；场地按人头 ${fmtMoney(C.rentPerHead)}/人/月；油费路桥、中转包材占营收 34%；增值税运输 9% + 收派 6%。有物流以后便利店、服装利润 +2%。${LGI.complaining(s) ? `<br><b class="neg">双十一爆仓的投诉还没消：件量 −${Math.round(C.d11.complainCut * 100)}%，${fmtDuration(Math.max(0, (X.complain.until - now()) / 1000))}后恢复</b>` : ''}${X.d11 && X.d11.on ? '<br><b class="pos">双十一进行中：件量 ×3</b>' : '<br>双十一（每年 11 月 11 日）件量 ×3，要平时 2 倍的人，提前用劳务派遣补'}</div>`;
 }
 
 /** 城市（分公司）一行一个：状态、系数、注册按钮；onPick(c) 给开店用 */
 export function cityRows(s, onPick, label = (c) => '') {
   const t = now();
-  const id = onPick && cityRows.ind && IND_BY_ID[cityRows.ind] && IND_BY_ID[cityRows.ind].retail ? cityRows.ind : null; /* 设计92：门店线选城市写家数 / 上限，开满的灰掉排最后 */
+  const id = onPick && cityRows.ind && E.cityLine(cityRows.ind) ? cityRows.ind : null; /* 设计92：门店线选城市写家数 / 上限，开满的灰掉排最后 */
   return CY.cityOrder(s, id).map((c) => { const st = CY.cityStatus(s, c, t); const x = (s.cities || {})[c] || {};
     const full = id && !CY.canOpenIn(s, id, c); const cnt = id ? ` <small class="city-cnt${full ? ' neg' : ''}">已开 ${CY.cityCount(s, id, c)} / ${CY.cityCap(c)}</small>` : '';
     const act = full ? `<button class="btn" disabled>${CY.cityName(c)}已开满<br><small>${CY.cityCap(c)} 家</small></button>`
@@ -290,9 +295,18 @@ function openCityPick(id, done) {
 }
 
 /** 产业线详情（底部抽屉）：门店、升级、开分店、编制和招聘 */
+/** 设计114：经营加成 +X%（点开看每项各占多少）；加在利润上；点开过的刷新后还开着 */
+const BONUS_OPEN = new Set();
+export function bonusHtml(s, id) {
+  if (!s.inds[id] || E.notOpened(s, id) || IND_BY_ID[id].kind === 'project') return '';
+  const parts = E.bonusParts(s, id); const sum = E.bonusSum(s, id); const pc = (v) => `${v >= 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)}%`;
+  return `<details class="bonus-box" data-bid="${id}" ${BONUS_OPEN.has(id) ? 'open' : ''}><summary class="sd-rec-title">经营加成 <b class="${sum >= 0 ? 'pos' : 'neg'}">${pc(sum)}</b><small>（加在利润上，点开看明细）</small></summary>
+    <div class="staff-tbl">${parts.length ? parts.map((x) => `<div><span>${x.name}</span><b class="${x.v >= 0 ? 'pos' : 'neg'}">${pc(x.v)}</b></div>`).join('') : '<div><span>还没有加成</span></div>'}</div>
+    <div class="tr-gain">这条线每月利润 = 基础利润 ×（1 + 经营加成）× 城市系数；缺编、对手进攻会再打折。</div></details>`;
+}
 export function openLine(id, ctx) {
   const p = openPanel(IND_BY_ID[id].name);
-  if (['logistics', 'tech', 'media'].includes(id)) setTimeout(() => import('./guide.js?v=6a9355f4').then((G) => G.hint(id)), 400);
+  if (['logistics', 'tech', 'media'].includes(id)) setTimeout(() => import('./guide.js?v=c1e580cd').then((G) => G.hint(id)), 400);
   const render = () => {
     const s = game.state; const cfg = IND_BY_ID[id]; const ind = s.inds[id];
     const upC = E.upCostOf(s, id); const brWhy = E.whyNotBranch(s, id); const upWhy = E.whyNotUpgrade(s, id); const brC = brWhy ? null : E.brCostOf(s, id);
@@ -300,27 +314,30 @@ export function openLine(id, ctx) {
     const est = ST.establishment(s, id); const short = ST.shortage(s, id);
     p.body.innerHTML = `<div class="tr-gain">公司账户 ${fmtMoney(s.company)}（可用余额 ${CF.roomText(s)}）${availShort(s)}　本月营收 ${fmtMoney(lineMonth(s, id).rev)}　门店 ${ind.branches} 家 × ${cfg.lookNames[look]}（${ind.level} 级）${next ? `　${next} 级升${cfg.lookNames[look + 1]}（编制会变大）` : ''}</div>
       ${cfg.kind ? '' : `<div class="tr-gain">城市：${Object.entries(CY.lineCities(s, id)).filter(([, n]) => n).map(([c, n]) => `${CY.cityName(c)} ${n} 家`).join(' · ')}（收入、工资、房租按城市系数）</div>`}
+      ${bonusHtml(s, id)}
       ${cfg.retail ? (ind.branches ? personalHtml(s, id) : '<div class="tr-gain">先开第一家：开了以后每天自动有今天主推，也能亲自上阵。</div>') : ''}
       <div class="ads-box"></div>
       <div class="sd-rec-title">编制和在岗（${id === 'logistics' ? '全部网点' : cfg.kind ? '全公司' : '全部门店'}）</div>
       <div class="staff-tbl">${Object.entries(est).map(([r, n]) => `<div><span>${ST.PAY.roles[r].name}</span><b class="${ST.onDutyRole(s, id, r) < n ? 'neg' : ''}">${ST.onDutyRole(s, id, r)}</b>/${n}<small>${fmtMoney(ST.wage(r))}/月</small></div>`).join('')}</div>
-      ${id === 'media' ? mediaBlock(s) : id === 'tech' ? techBlock(s) : id === 'logistics' ? logiBlock(s) : `<div class="tr-gain">房租 ${fmtMoney(cfg.rent[look] * ind.branches)}/月　进货占营收 ${Math.round(E.baseCogs(s, id) * 100)}%${cfg.retail ? `　水电杂费 ${fmtMoney(CB.storeOther(cfg, ind.level) * ind.branches)}/月` : ''}</div>`}
+      ${id === 'aerospace' ? aeroBlock(s) : id === 'media' ? mediaBlock(s) : id === 'tech' ? techBlock(s) : id === 'logistics' ? logiBlock(s) : `<div class="tr-gain">房租 ${fmtMoney(cfg.rent[look] * ind.branches)}/月　进货占营收 ${Math.round(E.baseCogs(s, id) * 100)}%${cfg.retail ? `　水电杂费 ${fmtMoney(CB.storeOther(cfg, ind.level) * ind.branches)}/月` : ''}</div>`}
       <button class="btn mgr" style="width:100%;margin-top:8px"${E.notOpened(s, id) ? ' disabled' : ''}>店长：${E.notOpened(s, id) ? '还没开店' : PO.holder(s, 'manager_' + id) ? (PO.isSec(PO.holder(s, 'manager_' + id)) ? SEC_BY_ID[PO.holder(s, 'manager_' + id)].name : '职业经理人') : '空缺'} ›（任命、托管、授权）</button>
       <div class="ind-btns" style="margin-top:10px">
         <button class="btn up">升级<br><small>${upWhy ? upWhy : `${fmtMoney(upC)}${shortText(s, upC)}`}</small></button>
         <button class="btn br">${brC == null ? `开分店<br><small>${brWhy}</small>` : `开分店（${ind.branches}/${E.maxBranches(s, id)}）<br><small>${fmtMoney(brC)}${shortText(s, brC)}</small>`}</button>
         <button class="btn hire ${ST.hireRoles(s, id).length ? 'gold' : ''}">${ST.hireRoles(s, id).length ? `招聘${sum(short) ? `<br><small>缺 ${sum(short)} 人</small>` : ''}` : '不缺人'}</button></div>`;
-    { const need = [!upWhy && upC, brC].filter((c) => c && moneyGap(s, c) > 0); if (need.length) { const g = Math.min(...need.map((c) => moneyGap(s, c))); const gb = h('button', 'btn gold go-fund', `去注资（还差 ${fmtMoney(g)}）`); gb.style.width = '100%'; gb.style.marginTop = '6px'; gb.onclick = () => { p.close(); openTab('company', 'funds'); }; p.body.querySelector('.ind-btns:last-of-type').after(gb); } } /* V0.2.1 灰按钮写原因 + 去注资 */
+    { const need = [!upWhy && upC, brC].filter((c) => c && moneyGap(s, c) > 0); if (need.length) { const g = Math.min(...need.map((c) => moneyGap(s, c))); const gb = h('button', 'btn gold go-fund', `去注资（还差 ${fmtMoney(g)}）`); gb.style.width = '100%'; gb.style.marginTop = '6px'; gb.onclick = () => { p.close(); openTab('company', 'funds'); }; p.body.querySelector('.ind-btns:last-of-type').after(gb); const lb = loanBtn(s, g, render); if (lb) gb.after(lb); } } /* V0.2.1 灰按钮写原因 + 去注资；设计116 找银行借 */
     const up = p.body.querySelector('.up'); up.disabled = !!upWhy || moneyGap(s, upC) > 0;
     up.onclick = () => doUpgrade(id, render); void look; /* V0.2.3 跨样子先算账 */
     const br = p.body.querySelector('.br'); br.disabled = brC == null || moneyGap(s, brC) > 0;
     br.onclick = () => openCityPick(id, render); // 选城市开店（新城市先注册分公司）
     p.body.querySelector('.hire').onclick = () => openHire(id, render);
     { const ab = p.body.querySelector('.ads-box'); if (ab && ADS.isAdLine(s, id)) drawAds(ab, s, id, render); } /* V0.2.5 广告升级 */
-    const sh = p.body.querySelector('.md-shoot'); if (sh) sh.onclick = () => openShoot();
+    if (id === 'media') bindMedia(p.body, render); /* 设计125 */
+    if (id === 'aerospace') bindAero(p.body, render); /* 设计120 */
+    { const bx = p.body.querySelector('.bonus-box'); if (bx) bx.ontoggle = () => { if (bx.open) BONUS_OPEN.add(id); else BONUS_OPEN.delete(id); }; }
     p.body.querySelectorAll('.tc-new').forEach((b) => (b.onclick = () => { const r = TC.startProduct(s, b.dataset.d, now()); if (!r.ok) toast(r.why); else { toast(`立项「${r.product.name}」，研发 ${+CB.gm(TC.TECH_CFG.directions[b.dataset.d].devMonths).toFixed(1)} 个游戏月`); game.changed(); game.save(); } }));
     p.body.querySelectorAll('.tc-close').forEach((b) => (b.onclick = async () => { if (!(await confirmBox({ body: '止损关掉这个产品？研发费收不回来。', title: '止损', ok: '关掉', danger: true }))) return; TC.closeProduct(s, +b.dataset.i, now()); game.changed(); game.save(); }));
-    const fb = p.body.querySelector('.fleet'); if (fb) fb.onclick = async () => { if (!(await okToSpend(s, LGI.fleetGap(s).cost, '买车'))) return; /* 设计112 */ const r = LGI.buyFleet(s, undefined, now()); if (!r.ok) toast(r.why); else { toast(`买了 ${r.n} 辆车，含购置税 ${fmtMoney(r.cost)}`); game.changed(); game.save(); } };
+    /* 设计115：没有买车按钮了 */
     p.body.querySelector('.mgr').onclick = () => openPost('manager_' + id);
     bindAuto(p.body, id, () => { game.changed(); game.save(); }); // 设计39 自动上阵在这里买（开发2，ui/coupon.js）
     bindPotion(p.body, () => { game.changed(); game.save(); render(); }); // 设计39：精力不够时喝药水 / 去卡包买（设计接手开发1）
@@ -378,7 +395,7 @@ export function openHire(id, done, pre) {
     p.body.querySelector('.m').onclick = () => { n = Math.max(1, n - 1); render(); };
     p.body.querySelector('.p').onclick = () => { n += 1; render(); };
     const go = p.body.querySelector('.go'); go.disabled = !!why;
-    go.onclick = () => { const r = ST.hire(s, id, role, n, ch, now()); if (!r.ok) { toast(r.why); return; } import('../core/daily.js?v=6a9355f4').then((D) => D.bump(s, now(), 'hire')); toast(ch === 'agency' ? '派遣员工已到岗' : `${Math.ceil((r.at - now()) / 60000)} 分钟后到岗`); game.changed(); game.save(); p.close(); done && done(); };
+    go.onclick = () => { const r = ST.hire(s, id, role, n, ch, now()); if (!r.ok) { toast(r.why); return; } import('../core/daily.js?v=c1e580cd').then((D) => D.bump(s, now(), 'hire')); toast(ch === 'agency' ? '派遣员工已到岗' : `${Math.ceil((r.at - now()) / 60000)} 分钟后到岗`); game.changed(); game.save(); p.close(); done && done(); };
   };
   render();
 }
@@ -444,7 +461,7 @@ export function openInject(ctx, preset) { void preset;
 
 export function openDividend(ctx) {
   const s = game.state; let pct = 30;
-  setTimeout(() => import('./guide.js?v=6a9355f4').then((g) => g.hint('wallets')), 400);
+  setTimeout(() => import('./guide.js?v=c1e580cd').then((g) => g.hint('wallets')), 400);
   const p = openPanel('分红到个人');
   const render = () => {
     const av = CF.divMax(s); /* V0.2.9 留够工资 */

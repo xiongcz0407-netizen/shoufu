@@ -3,14 +3,14 @@
 // 买卖点从真实走势里挑，所以一定成交、一定赚；到了买那一跳记「买进」、卖那一跳记「卖出」，都卖完结算：赚的 10% 是她的提成（照 payerOfPost 谁付；外包也收「投顾服务费」）。
 // 她的账在 s.mkt.mgr：不进玩家持仓、不用条件单、不动玩家现金、不改股价。第二版：她最多管 SK.mgrCap（下一个称号门槛 × 10%），每轮卖完超出的转回投资账户。
 // 每一步只看「这一跳」和固定种子（种子带存档的 gid，每局不一样）：离线补算一跳一跳走过来，跟在线一模一样。
-import * as SK from './stocks.js?v=6a9355f4';
-import { bestRun, priceRow } from './look.js?v=6a9355f4';
-import { addMsg } from './inbox.js?v=6a9355f4';
-import { pay, receive } from './ledger.js?v=6a9355f4';
-import { addUpHook } from './upnote.js?v=6a9355f4';
-import { payerOfPost } from './fiscal.js?v=6a9355f4';
-import { isSec } from './posts.js?v=6a9355f4';
-import { SEC_BY_ID } from '../config/secretaries.js?v=6a9355f4';
+import * as SK from './stocks.js?v=c1e580cd';
+import { bestRun, priceRow } from './look.js?v=c1e580cd';
+import { addMsg } from './inbox.js?v=c1e580cd';
+import { pay, receive } from './ledger.js?v=c1e580cd';
+import { addUpHook } from './upnote.js?v=c1e580cd';
+import { payerOfPost } from './fiscal.js?v=c1e580cd';
+import { isSec } from './posts.js?v=c1e580cd';
+import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
 
 const C = SK.SCFG; const G = C.mgr; const K = C.watch.look; const LU = C.watch.lu; const F = C.fees;
 const TICK = C.tickSec * 1000;
@@ -53,18 +53,18 @@ export function picks(m, wit, seed) {
 }
 
 /** 设计85 分钱（纯计算）：一股起买；按顺序每只分「还剩的钱 ÷ 还剩几只」，买完的零头留给后面的；1 股都买不起就跳过、那份让给后面的；最后剩的零头再按顺序给前面的补股，不够任何一只 1 股的留在她手上。返回 [{ p, n 股, cost 含买入费用 }] */
-export function split(ps, money) {
+export function split(ps, money, room = () => Infinity) {   // 设计124：room(code) = 这只还能买几股（3% 上限）
   let left = r2(money); const out = [];
   ps.forEach((p, i) => {
     const per = left / (ps.length - i);
-    let n = Math.floor(per / (p.bp * (1 + F.commission + F.transfer)));
+    let n = Math.min(Math.floor(room(p.code)), Math.floor(per / (p.bp * (1 + F.commission + F.transfer))));
     while (n >= 1 && r2(p.bp * n) + buyFee(r2(p.bp * n)) > per + 1e-9) n -= 1;
     if (n < 1) return;
     const gross = r2(p.bp * n); const cost = r2(gross + buyFee(gross)); left = r2(left - cost); out.push({ p, n, cost });
   });
   // 最后一只是贵股票时剩的零头可能有上万（不够它 1 股）：按顺序给前面买得起的再补几股，剩下的才是「不够任何一只 1 股」的零头
   const costOf = (bp, n) => { const gr = r2(bp * n); return r2(gr + buyFee(gr)); };
-  for (const x of out) { let k = x.n; while (costOf(x.p.bp, k + 1) - x.cost <= left + 1e-9) k++; if (k > x.n) { const c2 = costOf(x.p.bp, k); left = r2(left - (c2 - x.cost)); x.n = k; x.cost = c2; } }
+  for (const x of out) { let k = x.n; while (k + 1 <= room(x.p.code) && costOf(x.p.bp, k + 1) - x.cost <= left + 1e-9) k++; if (k > x.n) { const c2 = costOf(x.p.bp, k); left = r2(left - (c2 - x.cost)); x.n = k; x.cost = c2; } }
   return out;
 }
 
@@ -75,7 +75,7 @@ function openRound(s, g, tk, t) {
   if (!g.day) g.day = { start: g.value, n: 0, pnl: 0, lu: 0, back: 0 };
   const inv0 = r2(g.value);   // 第二版：手上的钱全投
   const ps = wit > 0 ? picks(m, wit, `MGR${s.gid || ''}:${tk}`) : [];
-  const legs = split(ps, inv0).map(({ p, n, cost }) => ({ code: p.code, X: p.X, Y: p.Y, lu: p.lu, n, bt: tk + 1 + p.bi, st: tk + 1 + p.si, bp: p.bp, sp: p.sp, cost, bought: false, sold: false }));
+  const legs = split(ps, inv0, (code) => SK.roomN(s, code)).map(({ p, n, cost }) => ({ code: p.code, X: p.X, Y: p.Y, lu: p.lu, n, bt: tk + 1 + p.bi, st: tk + 1 + p.si, bp: p.bp, sp: p.sp, cost, bought: false, sold: false }));
   const inv = r2(legs.reduce((a, x) => a + x.cost, 0));
   g.cur = { key, at: t, tick: tk, end: tk + K.ticks, wit: Math.round(wit), inv, legs, who: SK.mgrWho(s) };
   if (!legs.length) settle(s, g, tk, t);   // 一只都没有：这轮不动
@@ -113,12 +113,14 @@ export function mgrTick(s, tk) {
   const g = s.mkt && s.mkt.mgr; if (!g || g.value <= 0) return;
   const t = tk * TICK; const c = g.cur;
   if (c) {
-    for (const x of c.legs) { if (!x.bought && tk >= x.bt) x.bought = true; if (x.bought && !x.sold && tk >= x.st) x.sold = true; }
+    for (const x of c.legs) { if (!x.bought && tk >= x.bt) { x.bought = true; SK.checkBig(s, x.code, t); } if (x.bought && !x.sold && tk >= x.st) x.sold = true; }
     if (c.legs.every((x) => x.sold) || tk >= c.end) settle(s, g, tk, t);
   }
   if (!g.cur && roundOf(t) !== roundOf(t - TICK) && SK.mgrWho(s)) openRound(s, g, tk, t);
 }
 SK.setMgrStep(mgrTick);
+/** 设计124：投资经理这一轮手上的（要买的、买了没卖的）算进 3% 上限 */
+SK.setMgrHeld((s, code) => { const c = s.mkt && s.mkt.mgr && s.mkt.mgr.cur; if (!c) return 0; let n = 0; for (const x of c.legs) if (x.code === code && !x.sold) n += x.n; return n; });
 
 /** 弹框：抓到涨停那一轮结算后 popMin 分钟内才弹（离线补的不弹）；拿一次就清 */
 export function takePop(s, t = Date.now()) { const g = s.mkt && s.mkt.mgr; if (!g || !g.pop) return null; const p = g.pop; g.pop = null; return t - p.at <= G.popMin * 60e3 ? p : null; }

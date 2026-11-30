@@ -2,23 +2,23 @@
 // 会上：看各线上周营收 / 利润 / 增长；负责的秘书汇报一句（按她的属性给建议）；把预算（上周利润 10%）分到广告 / 扩张 / 研发 / 人才，到这个游戏周结束都有加成
 // （原来不开会到点按平均分、七折——设计69 作废）。商界名流起改「董事会」，多一项分红 / 回购 / 并购三选一
 // 存档 s.meet = { wk 上次结算到第几周, acc 累计营收进货, base 本周开始时的累计, prev 上周各线营收, cur 这一周的会, fx 这一周的加成, hist 最近几次 }
-import { capAdd } from './cap.js?v=6a9355f4';   // 设计79：有上限的列表（config/caps.js）
-import { setMeetAdHook } from './ads.js?v=6a9355f4'; // V0.2.3
-import { credit } from './credit.js?v=6a9355f4'; // V3-01 亲自拍板攒投入度
-import C from '../config/meeting.json?v=6a9355f4' with { type: 'json' };
-import { IND_BY_ID } from '../config/industries.js?v=6a9355f4';
-import { SEC_BY_ID } from '../config/secretaries.js?v=6a9355f4';
-import { setMeetingHooks, lineNetMonth, industryRevenue } from './economy.js?v=6a9355f4';
-import { staffFactor, setTurnoverHook } from './staff.js?v=6a9355f4';
-import { setAcquireHook } from './battle.js?v=6a9355f4';
-import { setTrackHook, dividend } from './companytax.js?v=6a9355f4';
-import { pay } from './ledger.js?v=6a9355f4';
-import { available } from './accrual.js?v=6a9355f4';
-import { addMsg } from './inbox.js?v=6a9355f4';
-import { holder, isSec, attrs } from './posts.js?v=6a9355f4';
-import { DAY_MS } from './manage.js?v=6a9355f4';
-import { MONTH_MS } from './gametime.js?v=6a9355f4';
-import { pushEvent, closeEvent } from './agenda.js?v=6a9355f4'; // V3-02 经营会也进日程
+import { capAdd } from './cap.js?v=c1e580cd';   // 设计79：有上限的列表（config/caps.js）
+import { setMeetAdHook } from './ads.js?v=c1e580cd'; // V0.2.3
+import { credit } from './credit.js?v=c1e580cd'; // V3-01 亲自拍板攒投入度
+import C from '../config/meeting.json?v=c1e580cd' with { type: 'json' };
+import { IND_BY_ID } from '../config/industries.js?v=c1e580cd';
+import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
+import { setMeetingHooks, lineNetMonth, industryRevenue } from './economy.js?v=c1e580cd';
+import { staffFactor, setTurnoverHook } from './staff.js?v=c1e580cd';
+import { setAcquireHook } from './battle.js?v=c1e580cd';
+import { setTrackHook, dividend } from './companytax.js?v=c1e580cd';
+import { pay } from './ledger.js?v=c1e580cd';
+import { available } from './accrual.js?v=c1e580cd';
+import { addMsg } from './inbox.js?v=c1e580cd';
+import { holder, isSec, attrs } from './posts.js?v=c1e580cd';
+import { DAY_MS } from './manage.js?v=c1e580cd';
+import { MONTH_MS } from './gametime.js?v=c1e580cd';
+import { pushEvent, closeEvent } from './agenda.js?v=c1e580cd'; // V3-02 经营会也进日程
 export { C as MEET_CFG };
 
 const DIRS = Object.keys(C.dirs);
@@ -106,8 +106,8 @@ export function decide(s, alloc, t, opts = {}) {
   const fx = { wk: c.wk, from: t, until: t + WEEK_MS, auto };   // 设计69：从开会那一刻起算 7 个游戏天
   for (const d of DIRS) fx[d] = r2(C.dirs[d].max * (al[d] / 100) * k * scale * 1e4) / 1e4;
   let boardRes = null;
-  if (c.board && !auto && opts.board) boardRes = boardAct(s, opts.board, c, t, fx);
-  m.fx = fx; m.now = Math.max(m.now || 0, t); c.done = true; closeEvent(s, 'meeting', c.wk, auto ? 'expired' : 'done'); c.auto = auto; c.alloc = al; c.spend = spend; c.boardChoice = boardRes && boardRes.ok ? opts.board : null;
+  if (c.board && !auto) boardRes = boardAct(s, 'ma', c, t, fx); /* 设计117：董事会只剩并购 */
+  m.fx = fx; m.now = Math.max(m.now || 0, t); c.done = true; closeEvent(s, 'meeting', c.wk, auto ? 'expired' : 'done'); c.auto = auto; c.alloc = al; c.spend = spend; c.boardChoice = boardRes && boardRes.ok ? 'ma' : null;
   const msg = (s.inbox || []).find((x) => x.id === c.msgId); if (msg && msg.status === 'open') { msg.status = 'done'; msg.choice = auto ? '没开，按平均分（七折）' : '开过了'; }
   capAdd(s, 'meet.hist', m.hist, { wk: c.wk, auto, alloc: al, spend, fx: { ...fx }, board: c.boardChoice, profit: c.stats.profit });
   return { ok: true, fx, spend, board: boardRes };
@@ -127,7 +127,7 @@ function boardAct(s, key, c, t, fx) {
   if (key === 'ma') { fx.acq = B.acq; return { ok: true }; }
   return { ok: false };
 }
-export const whyBoard = (s, key) => (key === 'buyback' && !(s.listing && s.listing.listed) ? '还没上市' : null);
+export const whyBoard = (s, key) => (C.board[key] ? null : '没有这项');
 
 // —— 加成挂钩 ——
 const live = (s, t) => { const f = s.meet && s.meet.fx; return f && (t == null || t < f.until) ? f : null; };
@@ -151,4 +151,4 @@ export function smartAlloc(s) {
   if (s.inds.tech && s.inds.tech.branches !== undefined && (industryRevenue(s, 'tech') > 0)) { a.ad = 40; a.res = 40; a.exp = 10; a.tal = 10; }
   return a;
 }
-export function smartBoard(s) { return s.listing && s.listing.listed ? 'buyback' : 'ma'; }
+export function smartBoard() { return 'ma'; }
