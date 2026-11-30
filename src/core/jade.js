@@ -3,18 +3,18 @@
 // 估价 = 已露出格子的值 + 没露出的按（已露出均值、先验）加权，全露出时 = V。刮皮露一格、切一刀露一整行（每块最多 2 刀）；随时按估价九成卖给场边商人；
 // 全开后工匠自动套型（手镯 / 挂件 / 手串 / 摆件），卖掉或留着当收藏（按估价进个人资产，不折旧）；帝王绿可以送拍卖（30 分钟）。不交税。
 // 收藏顾问看石（智慧 + 老板眼光越高越准）、强光手电 / 切割机 / 雕刻工坊三样工具各 3 级。存结果不存过程：s.jade
-import CFG from '../config/jade.json?v=c1e580cd' with { type: 'json' };
-import { pay, receive } from './ledger.js?v=c1e580cd';
-import { addAssetHook } from './assets.js?v=c1e580cd';
-import { holder, isSec, attrs as secAttrs } from './posts.js?v=c1e580cd';
-import { bossAttrs } from './boss.js?v=c1e580cd';
-import { localDay } from './afterlines.js?v=c1e580cd';
-import { capAdd } from './cap.js?v=c1e580cd';
-import { addMsg } from './inbox.js?v=c1e580cd';
-import * as CP from './coupon.js?v=c1e580cd';
-import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
-import { TITLES } from '../config/titles.js?v=c1e580cd';
-import { v1Line, v1Seq } from './v1lines.js?v=c1e580cd';   // 人物03：按人写的赌石台词
+import CFG from '../config/jade.json?v=d3bb9ff8' with { type: 'json' };
+import { pay, receive } from './ledger.js?v=d3bb9ff8';
+import { addAssetHook } from './assets.js?v=d3bb9ff8';
+import { holder, isSec, attrs as secAttrs, bestFor, POSTS_CFG } from './posts.js?v=d3bb9ff8';
+import { bossAttrs } from './boss.js?v=d3bb9ff8';
+import { localDay } from './afterlines.js?v=d3bb9ff8';
+import { capAdd } from './cap.js?v=d3bb9ff8';
+import { addMsg } from './inbox.js?v=d3bb9ff8';
+import * as CP from './coupon.js?v=d3bb9ff8';
+import { SEC_BY_ID } from '../config/secretaries.js?v=d3bb9ff8';
+import { TITLES } from '../config/titles.js?v=d3bb9ff8';
+import { v1Line, v1Seq } from './v1lines.js?v=d3bb9ff8';   // 人物03：按人写的赌石台词
 
 export const JCFG = CFG;
 export const N = CFG.cols * CFG.rows;
@@ -86,29 +86,34 @@ export function useTicket(s, t = Date.now(), rnd = Math.random) {
 }
 // ---------- 秘书看石 ----------
 export const advisor = (s) => { const w = holder(s, 'collector'); return isSec(w) && s.secs[w] ? w : null; };
-/** 看得准不准：0～1 */
-export function skill(s) {
-  const L = CFG.look; const tl = jd(s).tools.torch || 0; const w = advisor(s);
-  if (!w) return Math.min(1, tl * L.torchAlone);
-  return Math.max(0, Math.min(1, (secAttrs(s, w).wit + (bossAttrs(s).vision || 0)) / 200 + tl * L.torchK));
+/** 设计129 看石能力（0～100）：坐收藏顾问那位的智慧，对口 ×1.1（设计99），按 100 封顶；没有收藏顾问 = 0（不给估价） */
+export function ability(s) { const w = advisor(s); if (!w) return 0; return Math.min(100, (secAttrs(s, w).wit || 0) * (bestFor(w, 'collector') ? (POSTS_CFG.bestBoost || 1) : 1)); }
+/** 旧接口：0～1 */
+export const skill = (s) => ability(s) / 100;
+/** 设计129 区间半宽占真值的比例：(1 − 能力/100) × 基础宽度 × (1 − 强光手电) × (1 − 老板眼光)；能力 ≥ 100 = 0（一个准数） */
+export function halfK(s) {
+  const L = CFG.look; const A = ability(s); if (A >= 100) return 0; const tl = jd(s).tools.torch || 0;
+  const torch = tl ? CFG.tools.torch.fx[tl - 1] : 0; const vis = Math.min(L.visionMax, (bossAttrs(s).vision || 0) * L.visionK);
+  return (1 - A / 100) * L.width * (1 - torch) * (1 - vis);
 }
 /** 这块石头自己的随机数（同一块、同样的技能每次看到的一样） */
 const seeded = (st, salt) => { let a = (Math.floor(st.ev * 4294967296) ^ Math.imul(st.id, 2654435761) ^ salt) | 0; return () => { a = (a + 0x6d2b79f5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; };
-/** 买之前看石（准不准看技能）：种水、颜色、裂照实说（技能低说得含糊）；估价 = 真值和行情价的加权（a = aMax × 技能）再带一点误差，区间随技能变窄。
- *  返回 { lo, hi, mid, text, who, k }（没有收藏顾问也没手电：null，只有表面线索）。同一块、同样的技能每次看到的一样 */
+/** 设计129 买之前看石：区间宽度 = 真值 × 2 × halfK，真值一定在区间里（位置按这块石头的种子定，所以光看中点猜不出真值，越强越窄越准）；下限不小于 0；
+ *  能力 ≥ 100 直接给一个数 = 真实价钱（exact）。种水、颜色、裂的文字照实说（能力低说得含糊）。没有收藏顾问：null（只有表面线索）。
+ *  返回 { lo, hi, mid, exact, text, judge, who, ability, k } */
 export function look(s, st) {
-  const k = skill(s); if (k <= 0) return null; const L = CFG.look; const r = seeded(st, 0x51ed);
-  const z = Math.sqrt(-2 * Math.log(Math.max(1e-9, r()))) * Math.cos(2 * Math.PI * r());
-  const a = L.aMax * k; const mid = Math.exp(a * Math.log(Math.max(1, st.V)) + (1 - a) * Math.log(prior(st)) + L.sigma * (1 - 0.5 * k) * z);
-  const w = Math.max(0.1, L.width - L.widthK * k);
+  const who = advisor(s); if (!who) return null; const A = ability(s); const k = A / 100; const fmtM = (v) => fmt(v);
+  const h = halfK(s); let lo, hi;
+  if (h <= 0) { lo = hi = r2(st.V); }
+  else { const W = 2 * h * st.V; const u = CFG.look.center === 'true' ? 0.5 : seeded(st, 0x51ed)(); lo = st.V - W * u; hi = lo + W; if (lo < 0) { hi -= lo; lo = 0; } lo = r2(lo); hi = r2(hi); }
   const G = CFG.grades; const lo2 = k > 0.7 ? 0 : 1, hi2 = k > 0.45 ? 0 : 1; const g1 = G[Math.max(0, st.grade - lo2)], g2 = G[Math.min(G.length - 1, st.grade + hi2)];
   const tone = (c) => (c === 'none' ? null : c === 'violet' ? '紫' : c === 'yellow' ? '黄' : '绿');
   const bits = [g1 === g2 ? `我看是${g1}` : `我看种水在${g1}到${g2}之间`];
   if (k > 0.3) bits.push(tone(st.color) ? `有${tone(st.color)}的迹象` : '看不出颜色');
   if (st.kinds.includes('x') && k > 0.2) bits.push(st.kinds.split('x').length > 4 ? '裂不少，怕吃进去' : '有裂，可能吃进去');
-  const who = advisor(s); const judge = bits.join('，').replace(/^我看/, '');
-  const text = who ? v1Line('赌石', '看石', who, { 判断: judge }, bits.join('，') + '。', seeded(st, 0x1e7)) : bits.join('，') + '。';   // 人物03：她的话套在判断外面（同一块每次一样）
-  return { lo: r2(mid / (1 + w)), hi: r2(mid * (1 + w)), mid: r2(mid), text, judge, who, k };
+  const judge = bits.join('，').replace(/^我看/, ''); const exact = h <= 0;
+  const text = exact ? `这块值 ${fmtM(st.V)}，我看准了。` : v1Line('赌石', '看石', who, { 判断: judge }, bits.join('，') + '。', seeded(st, 0x1e7));   // 人物03：她的话套在判断外面（同一块每次一样）
+  return { lo, hi, mid: r2((lo + hi) / 2), exact, text, judge, who, ability: A, k };
 }
 /** 表面线索（谁都看得到）：[文字] */
 export function clues(st) {
@@ -228,7 +233,7 @@ export function nextTool(s, k) {
 /** 这一级带来什么（按钮写结果） */
 export function toolWhat(k, lv) {
   const T = CFG.tools[k]; if (k === 'carve') return `套型价值 +${Math.round(T.fx[lv - 1] * 100)}%`;
-  if (k === 'saw') return T.what[lv - 1]; return `买之前看得更准（看石准度 +${Math.round(T.fx[lv - 1] * 100)}%）`;
+  if (k === 'saw') return T.what[lv - 1]; return `买之前收藏顾问的估价区间窄 ${Math.round(T.fx[lv - 1] * 100)}%`;
 }
 export function upTool(s, k, t = Date.now()) {
   const nx = nextTool(s, k); if (!nx) return { ok: false, why: '已经满级' }; if (nx.why) return { ok: false, why: nx.why };

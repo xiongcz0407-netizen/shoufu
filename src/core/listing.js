@@ -1,5 +1,5 @@
 // 设计117：上市整块去掉（上市流程、自己公司那只股票、减持、市值进身价）。只留几个空接口给老代码 / 老存档用，读档时把上市进度清掉
-import { addLoadFix } from './loadfix.js?v=c1e580cd';
+import { addLoadFix } from './loadfix.js?v=d3bb9ff8';
 export const STAGE = {};
 export const BOARDS = {};
 export const listed = () => false;

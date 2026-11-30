@@ -1,16 +1,16 @@
 // 设计126 赌石界面（开发2）：财富 → 投资 →「赌石」页签（股票旁边）。公盘 | 我的原石 | 收藏 | 工具；点一块原石进「开石」：手指刮皮、切一刀、随时卖、全开套型
-import * as JD from '../core/jade.js?v=c1e580cd';
-import * as CP from '../core/coupon.js?v=c1e580cd';
-import * as AS from '../core/assets.js?v=c1e580cd';
-import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
-import { fmtMoney } from '../core/format.js?v=c1e580cd';
-import { asset, hasAsset } from '../platform/assets.js?v=c1e580cd';
-import { game } from '../game.js?v=c1e580cd';
-import { now } from '../core/clock.js?v=c1e580cd';
-import { h, openPanel, toast } from './dom.js?v=c1e580cd';
-import { upgradeBox } from './upgradebox.js?v=c1e580cd';
-import { playScene } from './scene.js?v=c1e580cd';
-import { TITLES } from '../config/titles.js?v=c1e580cd';
+import * as JD from '../core/jade.js?v=d3bb9ff8';
+import * as CP from '../core/coupon.js?v=d3bb9ff8';
+import * as AS from '../core/assets.js?v=d3bb9ff8';
+import { SEC_BY_ID } from '../config/secretaries.js?v=d3bb9ff8';
+import { fmtMoney } from '../core/format.js?v=d3bb9ff8';
+import { asset, hasAsset } from '../platform/assets.js?v=d3bb9ff8';
+import { game } from '../game.js?v=d3bb9ff8';
+import { now } from '../core/clock.js?v=d3bb9ff8';
+import { h, openPanel, toast } from './dom.js?v=d3bb9ff8';
+import { upgradeBox } from './upgradebox.js?v=d3bb9ff8';
+import { playScene } from './scene.js?v=d3bb9ff8';
+import { TITLES } from '../config/titles.js?v=d3bb9ff8';
 
 const C = JD.JCFG;
 let sub = 'mkt';
@@ -33,7 +33,7 @@ export function renderJade(s, wrap, draw) {
   const tk = CP.have(s, 'jade');
   const top = h('div', 'fn-card jd-top', `<div><small>个人现金（赌石用这里的钱，不交税）</small><b>${fmtMoney(s.cash || 0)}</b></div><button class="btn sm ${tk ? 'gold' : ''} jd-ticket">${img('assets/ui/icon_ticket_jade.webp', 'jd-mini')}换一批<small>${tk ? `赌石券 ${tk} 张` : '去卡包买赌石券'}</small></button>`);
   top.querySelector('.jd-ticket').onclick = () => {
-    if (!tk) { import('./coupon.js?v=c1e580cd').then((u) => u.openWallet({ focus: 'jade' })); return; }
+    if (!tk) { import('./coupon.js?v=d3bb9ff8').then((u) => u.openWallet({ focus: 'jade' })); return; }
     const r = JD.useTicket(s, now()); if (!r.ok) { toast(r.why); return; } toast('公盘换了一批新的 8 块'); save(); draw();
   };
   wrap.appendChild(top);
@@ -45,12 +45,12 @@ export function renderJade(s, wrap, draw) {
 
 function mktList(s, wrap, draw) {
   const mk = JD.market(s, now()); const adv = JD.advisor(s);
-  wrap.appendChild(h('div', 'tr-gain', `每天 0 点换 8 块（不算日常，想玩就玩）。${adv ? `收藏顾问${SEC_BY_ID[adv].name}帮你看石：她的智慧 + 你的眼光越高越准。` : '没有收藏顾问，只能看石头表面（「秘书 → 职位」派一位收藏顾问）。'}`));
+  wrap.appendChild(h('div', 'tr-gain', `每天 0 点换 8 块（不算日常，想玩就玩）。${adv ? `收藏顾问${SEC_BY_ID[adv].name}帮你看石：她的智慧越高估得越准（看石能力 ${Math.round(JD.ability(s))}，到 100 直接看出真实价钱）；你的眼光、强光手电让区间更窄。` : '没有收藏顾问，只能看石头表面（「秘书 → 职位」派一位收藏顾问）。'}`));
   if (!mk.length) { wrap.appendChild(h('div', 'empty', '今天的都买完了。明天 0 点再来，或者用赌石券换一批。')); return; }
   for (const st of mk) {
     const L = JD.look(s, st);
     const el = h('div', 'fn-card jd-stone', `<div class="jd-st-l">${img(rough(st), 'jd-rough')}</div><div class="jd-st-r"><div class="jd-tags">${JD.clues(st).map((x) => `<i>${x}</i>`).join('')}</div>
-      ${L ? `<div class="jd-look">${secHead(L.who)}<span>${L.who ? `${SEC_BY_ID[L.who].name}：` : '强光手电照了一下：'}「${L.text}」<br>估 <b>${fmtMoney(L.lo)}～${fmtMoney(L.hi)}</b></span></div>` : '<div class="tr-gain">只有表面线索</div>'}
+      ${L ? `<div class="jd-look">${secHead(L.who)}<span>${SEC_BY_ID[L.who].name}：「${L.text}」<br>${L.exact ? `真实价钱 <b>${fmtMoney(L.lo)}</b>` : `估 <b>${fmtMoney(L.lo)}～${fmtMoney(L.hi)}</b>`}</span></div>` : '<div class="tr-gain">只有表面线索</div>'}
       <button class="btn gold jd-buy">买下 ${fmtMoney(st.price)}</button></div>`);
     const b = el.querySelector('.jd-buy'); if ((s.cash || 0) < st.price) { b.disabled = true; b.innerHTML = `买下 ${fmtMoney(st.price)}<small>个人现金不够</small>`; }
     b.onclick = () => { const r = JD.buy(game.state, st.id, now()); if (!r.ok) { toast(r.why); return; } save(); draw(); openStone(st.id, draw); };

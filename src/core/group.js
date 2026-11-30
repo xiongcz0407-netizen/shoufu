@@ -1,18 +1,18 @@
 // 集团架构和节税（第 3-06 项，设计23 第六节）：控股公司 + 子公司、个人持股平台、高新技术企业、境外红筹架构、集团合并报表
 // 企业所得税按子公司各算（companytax.quarterTax 的挂钩 setCitHook；年度汇算 fiscal.setAnnualHook）
-import * as BK from './books.js?v=c1e580cd';   // 设计79 第三版
-import CFG from '../config/group.json?v=c1e580cd' with { type: 'json' };
-import { pay, receive, canPay } from './ledger.js?v=c1e580cd';
-import { addContract } from './contracts.js?v=c1e580cd';
-import { MONTH_MS, YEAR_MS, monthIndex } from './gametime.js?v=c1e580cd';
-import { TAX, setCitHook } from './companytax.js?v=c1e580cd';
-import * as CT from './companytax.js?v=c1e580cd';   // 设计93 挂钩（开发1）
-import { taxRec, setAnnualHook } from './fiscal.js?v=c1e580cd';
-import { gm } from './calib.js?v=c1e580cd';
-import { addMsg } from './inbox.js?v=c1e580cd';
-import { holder, isSec } from './posts.js?v=c1e580cd';
-import { IND_BY_ID } from '../config/industries.js?v=c1e580cd';
-import { liveProducts } from './tech.js?v=c1e580cd';
+import * as BK from './books.js?v=d3bb9ff8';   // 设计79 第三版
+import CFG from '../config/group.json?v=d3bb9ff8' with { type: 'json' };
+import { pay, receive, canPay } from './ledger.js?v=d3bb9ff8';
+import { addContract } from './contracts.js?v=d3bb9ff8';
+import { MONTH_MS, YEAR_MS, monthIndex } from './gametime.js?v=d3bb9ff8';
+import { TAX, setCitHook } from './companytax.js?v=d3bb9ff8';
+import * as CT from './companytax.js?v=d3bb9ff8';   // 设计93 挂钩（开发1）
+import { taxRec, setAnnualHook } from './fiscal.js?v=d3bb9ff8';
+import { gm } from './calib.js?v=d3bb9ff8';
+import { addMsg } from './inbox.js?v=d3bb9ff8';
+import { holder, isSec } from './posts.js?v=d3bb9ff8';
+import { IND_BY_ID } from '../config/industries.js?v=d3bb9ff8';
+import { liveProducts } from './tech.js?v=d3bb9ff8';
 
 export const GCFG = CFG;
 const r2 = (v) => Math.round(v * 100) / 100;

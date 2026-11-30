@@ -1,21 +1,21 @@
 // 公司月 / 季 / 年结：挂到游戏时钟上（main.js、econsim、autoplay 都用这一份）
-import { onPeriod } from './gametime.js?v=c1e580cd';
-import { flushAccruals, pay } from './ledger.js?v=c1e580cd';
-import * as ST from './staff.js?v=c1e580cd';
-import * as CT from './companytax.js?v=c1e580cd';
-import { addMsg } from './inbox.js?v=c1e580cd';
-import { takeMonth } from './accrual.js?v=c1e580cd';
-import { monthEquity } from './equity.js?v=c1e580cd';
-import { monthPosts } from './postwork.js?v=c1e580cd';
-import { power } from './posts.js?v=c1e580cd';
+import { onPeriod } from './gametime.js?v=d3bb9ff8';
+import { flushAccruals, pay } from './ledger.js?v=d3bb9ff8';
+import * as ST from './staff.js?v=d3bb9ff8';
+import * as CT from './companytax.js?v=d3bb9ff8';
+import { addMsg } from './inbox.js?v=d3bb9ff8';
+import { takeMonth } from './accrual.js?v=d3bb9ff8';
+import { monthEquity } from './equity.js?v=d3bb9ff8';
+import { monthPosts } from './postwork.js?v=d3bb9ff8';
+import { power } from './posts.js?v=d3bb9ff8';
 // 店长管理高，员工流失少（设计17 第一节 4）
 ST.setManagerMgmt((s, id) => power(s, 'manager_' + id) * 100);
-import { fmtMoney } from './format.js?v=c1e580cd';
-import * as FI from './fiscal.js?v=c1e580cd';
-import { bank } from './bank.js?v=c1e580cd';
-import * as CF from './cashflow.js?v=c1e580cd';
-import * as ADS from './ads.js?v=c1e580cd';
-import { YEAR_MS } from './gametime.js?v=c1e580cd';
+import { fmtMoney } from './format.js?v=d3bb9ff8';
+import * as FI from './fiscal.js?v=d3bb9ff8';
+import { bank } from './bank.js?v=d3bb9ff8';
+import * as CF from './cashflow.js?v=d3bb9ff8';
+import * as ADS from './ads.js?v=d3bb9ff8';
+import { YEAR_MS } from './gametime.js?v=d3bb9ff8';
 
 let hooked = false;
 export function hookCompany({ rnd = Math.random, onMonth } = {}) {

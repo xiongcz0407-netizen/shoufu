@@ -1,12 +1,12 @@
 // 买房商店里香港 / 海外那几处（第 2-14 项）。设计30：「财富 → 境外」页整个去掉，海外房产到「老板」用个人现金买
-import * as OF from '../core/offshore.js?v=c1e580cd';
-import * as INB from '../core/inbox.js?v=c1e580cd';
-import { fmtMoney } from '../core/format.js?v=c1e580cd';
-import { game } from '../game.js?v=c1e580cd';
-import { now } from '../core/clock.js?v=c1e580cd';
-import { h, toast } from './dom.js?v=c1e580cd';
-import { openContract } from './contract.js?v=c1e580cd';
-import { nextContractNo } from '../core/contracts.js?v=c1e580cd';
+import * as OF from '../core/offshore.js?v=d3bb9ff8';
+import * as INB from '../core/inbox.js?v=d3bb9ff8';
+import { fmtMoney } from '../core/format.js?v=d3bb9ff8';
+import { game } from '../game.js?v=d3bb9ff8';
+import { now } from '../core/clock.js?v=d3bb9ff8';
+import { h, toast } from './dom.js?v=d3bb9ff8';
+import { openContract } from './contract.js?v=d3bb9ff8';
+import { nextContractNo } from '../core/contracts.js?v=d3bb9ff8';
 
 /** 买房商店里香港 / 海外那几处的卡片（ui/assets.js 调） */
 export function abroadCard(it, draw, pic, badges, frameCls) {

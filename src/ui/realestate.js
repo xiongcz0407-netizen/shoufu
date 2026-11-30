@@ -1,24 +1,24 @@
 // 地产详情（公司 → 产业 → 地产，全屏）：土地市场 | 我的项目 | 持有物业；举牌在底部抽屉
-import { openNegotiate } from './negotiate.js?v=c1e580cd'; // V2-07 谈地（开发2 的谈判）
-import { bigBonus } from '../core/manage.js?v=c1e580cd';
-import * as RE from '../core/realestate.js?v=c1e580cd';
-import * as ST from '../core/staff.js?v=c1e580cd';
-import * as PO from '../core/posts.js?v=c1e580cd';
-import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=c1e580cd';
-import { now } from '../core/clock.js?v=c1e580cd';
-import { game } from '../game.js?v=c1e580cd';
-import { h, openPanel, toast, liveRender } from './dom.js?v=c1e580cd';
-import { openFull } from './shell.js?v=c1e580cd';
-import { openHire, cityRows, bindCityRows, okToSpend } from './company.js?v=c1e580cd';
-import { LOCK_WHY } from '../core/cashflow.js?v=c1e580cd';   // 设计112
-import { CITY_IDS } from '../core/cities.js?v=c1e580cd';   // 设计92 小修：城市分公司（N/7）
-import { openPost } from './posts.js?v=c1e580cd';
-import { asset, hasAsset } from '../platform/assets.js?v=c1e580cd';
-import { MONTH_MS } from '../core/gametime.js?v=c1e580cd';
-import { gm } from '../core/calib.js?v=c1e580cd';
-import { hint } from './guide.js?v=c1e580cd';
-import { hintLater } from './guide2.js?v=c1e580cd';
+import { openNegotiate } from './negotiate.js?v=d3bb9ff8'; // V2-07 谈地（开发2 的谈判）
+import { bigBonus } from '../core/manage.js?v=d3bb9ff8';
+import * as RE from '../core/realestate.js?v=d3bb9ff8';
+import * as ST from '../core/staff.js?v=d3bb9ff8';
+import * as PO from '../core/posts.js?v=d3bb9ff8';
+import { SEC_BY_ID } from '../config/secretaries.js?v=d3bb9ff8';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=d3bb9ff8';
+import { now } from '../core/clock.js?v=d3bb9ff8';
+import { game } from '../game.js?v=d3bb9ff8';
+import { h, openPanel, toast, liveRender } from './dom.js?v=d3bb9ff8';
+import { openFull } from './shell.js?v=d3bb9ff8';
+import { openHire, cityRows, bindCityRows, okToSpend } from './company.js?v=d3bb9ff8';
+import { LOCK_WHY } from '../core/cashflow.js?v=d3bb9ff8';   // 设计112
+import { CITY_IDS } from '../core/cities.js?v=d3bb9ff8';   // 设计92 小修：城市分公司（N/7）
+import { openPost } from './posts.js?v=d3bb9ff8';
+import { asset, hasAsset } from '../platform/assets.js?v=d3bb9ff8';
+import { MONTH_MS } from '../core/gametime.js?v=d3bb9ff8';
+import { gm } from '../core/calib.js?v=d3bb9ff8';
+import { hint } from './guide.js?v=d3bb9ff8';
+import { hintLater } from './guide2.js?v=d3bb9ff8';
 
 const C = RE.RE_CFG;
 const city = (k) => C.cities[k].name;

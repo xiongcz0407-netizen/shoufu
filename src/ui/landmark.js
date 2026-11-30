@@ -1,18 +1,18 @@
 // 「资产 → 房产」里的「地标」一组（第 3-07 项）：公司持有的地标 + 「地标（公司买）」→ 委托经纪、尽调、报价 / 竞标、审批、签约
-import * as LMK from '../core/landmark.js?v=c1e580cd';
-import BCFG from '../config/bank.json?v=c1e580cd' with { type: 'json' };
-import { whyNotMa } from '../core/bank.js?v=c1e580cd';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=c1e580cd';
-import { asset, hasAsset } from '../platform/assets.js?v=c1e580cd';
-import { game } from '../game.js?v=c1e580cd';
-import { now } from '../core/clock.js?v=c1e580cd';
-import { h, toast, liveRender } from './dom.js?v=c1e580cd';
-import { openFull } from './shell.js?v=c1e580cd';
-import { openContract } from './contract.js?v=c1e580cd';
-import { nextContractNo } from '../core/contracts.js?v=c1e580cd';
-import { hintLater } from './guide2.js?v=c1e580cd';
-import { HINTS } from './guide.js?v=c1e580cd';
-import { okToSpend } from './company.js?v=c1e580cd';   // 设计112：定金也走工资提醒
+import * as LMK from '../core/landmark.js?v=d3bb9ff8';
+import BCFG from '../config/bank.json?v=d3bb9ff8' with { type: 'json' };
+import { whyNotMa } from '../core/bank.js?v=d3bb9ff8';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=d3bb9ff8';
+import { asset, hasAsset } from '../platform/assets.js?v=d3bb9ff8';
+import { game } from '../game.js?v=d3bb9ff8';
+import { now } from '../core/clock.js?v=d3bb9ff8';
+import { h, toast, liveRender } from './dom.js?v=d3bb9ff8';
+import { openFull } from './shell.js?v=d3bb9ff8';
+import { openContract } from './contract.js?v=d3bb9ff8';
+import { nextContractNo } from '../core/contracts.js?v=d3bb9ff8';
+import { hintLater } from './guide2.js?v=d3bb9ff8';
+import { HINTS } from './guide.js?v=d3bb9ff8';
+import { okToSpend } from './company.js?v=d3bb9ff8';   // 设计112：定金也走工资提醒
 
 HINTS.landmark = '地标是公司买的（公司账户 + 并购贷款）：经纪牵线 → 尽调立刻出结果 → 报价或竞标 → 付 10% 定金 → 海外的要过境外投资核准和当地审查（可能被否，被否定金退回）→ 签合同。买下以后每月收租（按真实回报，约 3%～5% 一年），人脉、眼光大涨；地标按买价算公司资产，租金不进估值用的利润。';
 const KIND = { office: '写字楼', hotel: '酒店' };

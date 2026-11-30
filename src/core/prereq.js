@@ -1,11 +1,11 @@
 // V2-12 前置条件（设计31）：第一次满足某个条件时，秘书在消息里说一句（同一个条件只说一次；已经开了的不说）
-import { INDUSTRIES, IND_BY_ID } from '../config/industries.js?v=c1e580cd';
-import { TITLES } from '../config/titles.js?v=c1e580cd';
-import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
-import * as E from './economy.js?v=c1e580cd';
-import { addMsg } from './inbox.js?v=c1e580cd';
-import * as MG from './manage.js?v=c1e580cd';
-import * as PO from './posts.js?v=c1e580cd';
+import { INDUSTRIES, IND_BY_ID } from '../config/industries.js?v=d3bb9ff8';
+import { TITLES } from '../config/titles.js?v=d3bb9ff8';
+import { SEC_BY_ID } from '../config/secretaries.js?v=d3bb9ff8';
+import * as E from './economy.js?v=d3bb9ff8';
+import { addMsg } from './inbox.js?v=d3bb9ff8';
+import * as MG from './manage.js?v=d3bb9ff8';
+import * as PO from './posts.js?v=d3bb9ff8';
 
 const keyOf = (need) => (need.retailTotal ? `retail:${need.retailTotal}` : `${need.line}:${need.n}`);
 /** 这个条件放开的事：{ acts 现在就能做的, wait 还差称号的 } */

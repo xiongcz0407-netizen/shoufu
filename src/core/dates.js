@@ -1,12 +1,12 @@
 // 约会：地点、花钱、爱慕 / 好感、记录、次数解锁、同一天陪别人
-import { whyEnergy, doEnergy, E_COST } from './manage.js?v=c1e580cd'; // 设计39 约会花精力
-import { DATE_PLACES, PLACE_BY_ID, DATES_PER_DAY, CAR_TIER_LOVE, OTHER_SAME_DAY_LOVE, DATE_MILESTONES } from '../config/dates.js?v=c1e580cd';
-import { ensureSec } from './secretary.js?v=c1e580cd';
-import { addFavor, addLove, daily, markWith, favorMult } from './affection.js?v=c1e580cd';
-import { isTraining } from './training.js?v=c1e580cd';
-import { bump } from './daily.js?v=c1e580cd';
-import { afterDate } from './love.js?v=c1e580cd';   // 设计56 定情信物
-import { pay, receive, accrue, canPay } from './ledger.js?v=c1e580cd';
+import { whyEnergy, doEnergy, E_COST } from './manage.js?v=d3bb9ff8'; // 设计39 约会花精力
+import { DATE_PLACES, PLACE_BY_ID, DATES_PER_DAY, CAR_TIER_LOVE, OTHER_SAME_DAY_LOVE, DATE_MILESTONES } from '../config/dates.js?v=d3bb9ff8';
+import { ensureSec } from './secretary.js?v=d3bb9ff8';
+import { addFavor, addLove, daily, markWith, favorMult } from './affection.js?v=d3bb9ff8';
+import { isTraining } from './training.js?v=d3bb9ff8';
+import { bump } from './daily.js?v=d3bb9ff8';
+import { afterDate } from './love.js?v=d3bb9ff8';   // 设计56 定情信物
+import { pay, receive, accrue, canPay } from './ledger.js?v=d3bb9ff8';
 
 /** 地点的调整（第 2-11 项：自己有游艇就不花租船钱、按档次多加）：fn(s, placeId) → null 或 { price, love, favor, note } */
 const ADJ = [];

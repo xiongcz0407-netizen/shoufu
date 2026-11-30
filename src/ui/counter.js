@@ -1,19 +1,19 @@
 // 亲自站柜台（V2-04，设计28 第一节）：上半屏门店图 + 店名 / 今天主推 / 天气；下半屏柜台顾客排队（最多 4 个）；底部今天的统计和「离开柜台」
 // 离开页面就停（离线没有）；同一时间只能站一家店
-import * as CT from '../core/counter.js?v=c1e580cd';
-import { IND_BY_ID } from '../config/industries.js?v=c1e580cd';
-import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
-import { fmtMoney } from '../core/format.js?v=c1e580cd';
-import { asset, hasAsset } from '../platform/assets.js?v=c1e580cd';
-import { game } from '../game.js?v=c1e580cd';
-import { now } from '../core/clock.js?v=c1e580cd';
-import { h, toast } from './dom.js?v=c1e580cd';
-import { openFull } from './shell.js?v=c1e580cd';
-import { isStoryPlaying } from './story.js?v=c1e580cd';
-import { openPanel } from './dom.js?v=c1e580cd';
-import * as I from '../core/inbox.js?v=c1e580cd';
-import { actOn } from './inbox.js?v=c1e580cd';
-import * as AGD from '../core/agenda.js?v=c1e580cd';
+import * as CT from '../core/counter.js?v=d3bb9ff8';
+import { IND_BY_ID } from '../config/industries.js?v=d3bb9ff8';
+import { SEC_BY_ID } from '../config/secretaries.js?v=d3bb9ff8';
+import { fmtMoney } from '../core/format.js?v=d3bb9ff8';
+import { asset, hasAsset } from '../platform/assets.js?v=d3bb9ff8';
+import { game } from '../game.js?v=d3bb9ff8';
+import { now } from '../core/clock.js?v=d3bb9ff8';
+import { h, toast } from './dom.js?v=d3bb9ff8';
+import { openFull } from './shell.js?v=d3bb9ff8';
+import { isStoryPlaying } from './story.js?v=d3bb9ff8';
+import { openPanel } from './dom.js?v=d3bb9ff8';
+import * as I from '../core/inbox.js?v=d3bb9ff8';
+import { actOn } from './inbox.js?v=d3bb9ff8';
+import * as AGD from '../core/agenda.js?v=d3bb9ff8';
 
 // V0.2.3（设计35 第四节）：离开柜台连击保留 2 分钟，2 分钟内回来接着算
 const KEEP_MS = 2 * 60e3; let kept = null;
@@ -57,7 +57,7 @@ export function openCounter(id) {
   p.body.classList.add('ct-body');
   const qwrap = h('div', 'ct-qwrap'); qwrap.append(q, fl);
   p.body.append(top, alert, secs, cap, qwrap, foot);
-  alert.onclick = () => { const x = pendingThing(game.state, now()); if (!x) return; if (x.kind === 'agenda') { import('./agenda.js?v=c1e580cd').then((A) => A.openAgenda()); return; } openThing(x.m); };
+  alert.onclick = () => { const x = pendingThing(game.state, now()); if (!x) return; if (x.kind === 'agenda') { import('./agenda.js?v=d3bb9ff8').then((A) => A.openAgenda()); return; } openThing(x.m); };
   /** 在柜台上面弹事件卡（同消息里那张，选项一样），选完回柜台 */
   const openThing = (m) => {
     const s = game.state; const from = SEC_BY_ID[m.from];

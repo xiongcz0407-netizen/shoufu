@@ -1,16 +1,16 @@
 // 财务页补充（第 2-15 项）：资产负债表、完整资产清单、员工满意度和福利、进项抵扣、年度汇算、欠税
-import * as F from '../core/finance.js?v=c1e580cd';
-import * as FI from '../core/fiscal.js?v=c1e580cd';
-import * as ST from '../core/staff.js?v=c1e580cd';
-import { TAX } from '../core/companytax.js?v=c1e580cd';
-import { bank } from '../core/bank.js?v=c1e580cd';
-import { YEAR_MS } from '../core/gametime.js?v=c1e580cd';
-import { fmtMoney } from '../core/format.js?v=c1e580cd';
-import { SECRETARIES } from '../config/secretaries.js?v=c1e580cd';
-import { now } from '../core/clock.js?v=c1e580cd';
-import { game } from '../game.js?v=c1e580cd';
-import { toast } from './dom.js?v=c1e580cd';
-import { hintLater } from './guide2.js?v=c1e580cd';
+import * as F from '../core/finance.js?v=d3bb9ff8';
+import * as FI from '../core/fiscal.js?v=d3bb9ff8';
+import * as ST from '../core/staff.js?v=d3bb9ff8';
+import { TAX } from '../core/companytax.js?v=d3bb9ff8';
+import { bank } from '../core/bank.js?v=d3bb9ff8';
+import { YEAR_MS } from '../core/gametime.js?v=d3bb9ff8';
+import { fmtMoney } from '../core/format.js?v=d3bb9ff8';
+import { SECRETARIES } from '../config/secretaries.js?v=d3bb9ff8';
+import { now } from '../core/clock.js?v=d3bb9ff8';
+import { game } from '../game.js?v=d3bb9ff8';
+import { toast } from './dom.js?v=d3bb9ff8';
+import { hintLater } from './guide2.js?v=d3bb9ff8';
 
 const row = (k, v, cls = '') => `<div class="fn-row ${cls}"><span>${k}</span><b>${typeof v === 'number' ? fmtMoney(v) : v}</b></div>`;
 const RARE = { unique: '<em class="fn-rare u">孤品</em>', limited: '<em class="fn-rare l">限量</em>' };
@@ -67,12 +67,12 @@ export function extendFinance(TABS, DRAW) {
 }
 
 // ---------- 第 3-06 项：「集团」页（架构、节税、合并报表） ----------
-import * as GR from '../core/group.js?v=c1e580cd';
-import { CAPITAL_SECTIONS } from './capital.js?v=c1e580cd';
-import * as TKC from '../core/takeover.js?v=c1e580cd';
-import { allRows as _allRows } from '../core/finance.js?v=c1e580cd';
-import { fmtDuration } from '../core/format.js?v=c1e580cd';
-import * as DL3 from '../core/daily.js?v=c1e580cd';
+import * as GR from '../core/group.js?v=d3bb9ff8';
+import { CAPITAL_SECTIONS } from './capital.js?v=d3bb9ff8';
+import * as TKC from '../core/takeover.js?v=d3bb9ff8';
+import { allRows as _allRows } from '../core/finance.js?v=d3bb9ff8';
+import { fmtDuration } from '../core/format.js?v=d3bb9ff8';
+import * as DL3 from '../core/daily.js?v=d3bb9ff8';
 const tick36 = (s) => { for (const x of GR.tick(s, now())) toast(x, 2600); };
 game.addTicker(tick36);
 function groupData(s, from, t) {

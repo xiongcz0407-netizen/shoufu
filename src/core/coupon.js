@@ -2,17 +2,17 @@
 // 存档 s.coupon = { bal, log: [{ t, n, why }], seen: { title, goal, final: {}, favor: {}, win: {} }, day: { key, sign, tasks, refill, talks: { 秘书id: 用了几张 } } }
 // 怎么得：全在 tick 里看（签到、每日任务全领完、目标链、升称号、收购最终对手、好感升阶、第一次赢对手），不改别的模块；新开局时把「已经有的」记成看过，不补发。
 // 挂钩默认已经接开发1 的真函数；测试可以用 setCouponHooks 换掉：{ energyAdd, refill, refillState, auto }
-import { capAdd } from './cap.js?v=c1e580cd';   // 设计79：有上限的列表（config/caps.js）
-import C from '../config/coupon.json?v=c1e580cd' with { type: 'json' };
-import { daily, dayKey, talkExtra } from './affection.js?v=c1e580cd';
-import { tasksFor } from './daily.js?v=c1e580cd';
-import { gl } from './goals.js?v=c1e580cd';
-import { favorStage } from './secretary.js?v=c1e580cd';
-import { RIVALS } from '../config/rivals.js?v=c1e580cd';
-import { addEnergy, autoActLeft, useAutoTicket } from './manage.js?v=c1e580cd';
-import { whyNotMore, more as bizMore, moreLeft } from './bizevents.js?v=c1e580cd';
-import { addMsg } from './inbox.js?v=c1e580cd';
-import { addLoadFix } from './loadfix.js?v=c1e580cd';
+import { capAdd } from './cap.js?v=d3bb9ff8';   // 设计79：有上限的列表（config/caps.js）
+import C from '../config/coupon.json?v=d3bb9ff8' with { type: 'json' };
+import { daily, dayKey, talkExtra } from './affection.js?v=d3bb9ff8';
+import { tasksFor } from './daily.js?v=d3bb9ff8';
+import { gl } from './goals.js?v=d3bb9ff8';
+import { favorStage } from './secretary.js?v=d3bb9ff8';
+import { RIVALS } from '../config/rivals.js?v=d3bb9ff8';
+import { addEnergy, autoActLeft, useAutoTicket } from './manage.js?v=d3bb9ff8';
+import { whyNotMore, more as bizMore, moreLeft } from './bizevents.js?v=d3bb9ff8';
+import { addMsg } from './inbox.js?v=d3bb9ff8';
+import { addLoadFix } from './loadfix.js?v=d3bb9ff8';
 export { C as COUPON_CFG };
 export const ITEMS = C.items;
 export const ITEM_KEYS = C.order;

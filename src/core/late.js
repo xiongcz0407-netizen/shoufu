@@ -3,19 +3,19 @@
 // 2. 大项目节点：科技立项、传媒投拍、跨城市扩张中途要你拍板（限时 30 分钟，不选按默认），结果按决策和秘书属性浮动；地产在 realestate.js（V2-09）
 // 3. 对手主动进攻：老板起每游戏月有概率来一次，应对窗口 30 分钟：商战三回合 / 花钱摆平 / 不理（按比例掉营业额；设计117 做空去掉）
 // 4. 日程：agenda() 列出要你去的事（经营会、项目节点、地产决策、对手进攻），onAgenda(fn) 新事件推给日程表（开发2）
-import { capAdd } from './cap.js?v=c1e580cd';   // 设计79：有上限的列表（config/caps.js）
-import { setCredit } from './credit.js?v=c1e580cd';
-import L from '../config/late.json?v=c1e580cd' with { type: 'json' };
-import * as E from './economy.js?v=c1e580cd';
-import { addMsg, onAction } from './inbox.js?v=c1e580cd';
-import { pay } from './ledger.js?v=c1e580cd';
-import { RIVALS, RIVAL_BY_ID } from '../config/rivals.js?v=c1e580cd';
-import { IND_BY_ID } from '../config/industries.js?v=c1e580cd';
-import * as B from './battle.js?v=c1e580cd';
-import * as W from './war.js?v=c1e580cd';
-import { holder, isSec, attrs } from './posts.js?v=c1e580cd';
-import * as MG from './manage.js?v=c1e580cd';
-import { isTraining } from './training.js?v=c1e580cd';
+import { capAdd } from './cap.js?v=d3bb9ff8';   // 设计79：有上限的列表（config/caps.js）
+import { setCredit } from './credit.js?v=d3bb9ff8';
+import L from '../config/late.json?v=d3bb9ff8' with { type: 'json' };
+import * as E from './economy.js?v=d3bb9ff8';
+import { addMsg, onAction } from './inbox.js?v=d3bb9ff8';
+import { pay } from './ledger.js?v=d3bb9ff8';
+import { RIVALS, RIVAL_BY_ID } from '../config/rivals.js?v=d3bb9ff8';
+import { IND_BY_ID } from '../config/industries.js?v=d3bb9ff8';
+import * as B from './battle.js?v=d3bb9ff8';
+import * as W from './war.js?v=d3bb9ff8';
+import { holder, isSec, attrs } from './posts.js?v=d3bb9ff8';
+import * as MG from './manage.js?v=d3bb9ff8';
+import { isTraining } from './training.js?v=d3bb9ff8';
 
 export { L as LATE_CFG };
 const MIN = 60e3; const clamp = (x, a, b) => Math.max(a, Math.min(b, x));

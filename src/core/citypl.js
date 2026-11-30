@@ -1,10 +1,10 @@
 // 利润表按城市看（设计20 第二节 5）：按现在的规模估一个游戏月 —— 门店 / 网点按各城市家数 × 系数分；地产按项目所在城市（在做的项目的建安月均摊不算，只算回款在当月的）；科技、传媒在总部
-import { INDUSTRIES, IND_BY_ID } from '../config/industries.js?v=c1e580cd';
-import * as E from './economy.js?v=c1e580cd';
-import { establishment, wage, PAY, lookOf, estTotal } from './staff.js?v=c1e580cd';
-import { lineCities, lineK, cityK, CITY_IDS, CITY_CFG } from './cities.js?v=c1e580cd';
-import { MONTH_MS } from './gametime.js?v=c1e580cd';
-import { storeOther } from './calib.js?v=c1e580cd';
+import { INDUSTRIES, IND_BY_ID } from '../config/industries.js?v=d3bb9ff8';
+import * as E from './economy.js?v=d3bb9ff8';
+import { establishment, wage, PAY, lookOf, estTotal } from './staff.js?v=d3bb9ff8';
+import { lineCities, lineK, cityK, CITY_IDS, CITY_CFG } from './cities.js?v=d3bb9ff8';
+import { MONTH_MS } from './gametime.js?v=d3bb9ff8';
+import { storeOther } from './calib.js?v=d3bb9ff8';
 
 const SOC = 1 + Object.values(PAY.social).reduce((a, b) => a + b, 0);
 export function cityPL(s) {

@@ -1,19 +1,19 @@
 // 「公司 → 职位」（设计16 第六节、设计18 第四节 1）：组织架构图（你在最上，下面一排职位卡：头像 / 空缺 / 外包），
 // 点职位卡 → 底部抽屉：选人（最适合的打星）、外包、撤职、授权额度、店长托管（月预算 + 回本期）、资产管家出租、看她的月报
-import * as ADS from '../core/ads.js?v=c1e580cd'; // V0.2.5 自动升级广告
-import { SECRETARIES, SEC_BY_ID, ATTRS } from '../config/secretaries.js?v=c1e580cd';
-import { IND_BY_ID } from '../config/industries.js?v=c1e580cd';
-import * as PO from '../core/posts.js?v=c1e580cd';
-import * as MG from '../core/manage.js?v=c1e580cd';
-import { noteUp } from '../core/upnote.js?v=c1e580cd'; // V0.2.5 升级框
-import * as PW from '../core/postwork.js?v=c1e580cd';
-import * as T from '../core/training.js?v=c1e580cd';
-import { fmtMoney } from '../core/format.js?v=c1e580cd';
-import { asset, hasAsset } from '../platform/assets.js?v=c1e580cd';
-import { now } from '../core/clock.js?v=c1e580cd';
-import { game } from '../game.js?v=c1e580cd';
-import { h, openPanel, toast, liveRender } from './dom.js?v=c1e580cd';
-import { avatarKey } from './main-screen.js?v=c1e580cd';
+import * as ADS from '../core/ads.js?v=d3bb9ff8'; // V0.2.5 自动升级广告
+import { SECRETARIES, SEC_BY_ID, ATTRS } from '../config/secretaries.js?v=d3bb9ff8';
+import { IND_BY_ID } from '../config/industries.js?v=d3bb9ff8';
+import * as PO from '../core/posts.js?v=d3bb9ff8';
+import * as MG from '../core/manage.js?v=d3bb9ff8';
+import { noteUp } from '../core/upnote.js?v=d3bb9ff8'; // V0.2.5 升级框
+import * as PW from '../core/postwork.js?v=d3bb9ff8';
+import * as T from '../core/training.js?v=d3bb9ff8';
+import { fmtMoney } from '../core/format.js?v=d3bb9ff8';
+import { asset, hasAsset } from '../platform/assets.js?v=d3bb9ff8';
+import { now } from '../core/clock.js?v=d3bb9ff8';
+import { game } from '../game.js?v=d3bb9ff8';
+import { h, openPanel, toast, liveRender } from './dom.js?v=d3bb9ff8';
+import { avatarKey } from './main-screen.js?v=d3bb9ff8';
 
 const AN = Object.fromEntries(ATTRS.map((a) => [a.key, a.name]));
 const icon = (k, cls = 'pc-ic') => (hasAsset(`assets/ui/${k}.webp`) ? `<img class="${cls}" src="${asset(`assets/ui/${k}.webp`)}" alt="">` : '');

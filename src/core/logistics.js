@@ -1,15 +1,16 @@
 // 物流（设计20 第二节 2）：规模制产业 + 车队（公司资产、购置税、4 年折旧）+ 双十一 + 联动（便利店、服装进货 −2%）
 // 不 import economy（economy 用这里的收入、车队价值）
-import L from '../config/logistics.json?v=c1e580cd' with { type: 'json' };
-import { ECO, SOCIAL } from './calib.js?v=c1e580cd';
-import PAY from '../config/payroll.json?v=c1e580cd' with { type: 'json' };
-import { IND_BY_ID } from '../config/industries.js?v=c1e580cd';
-import { pay } from './ledger.js?v=c1e580cd';
-import { payTaxItem } from './companytax.js?v=c1e580cd';
-import { estTotal, onDuty, onDutyRole, wage, lookOf } from './staff.js?v=c1e580cd';
-import { MONTH_MS, YEAR_MS, monthIndex, gameDate } from './gametime.js?v=c1e580cd';
-import { addMsg } from './inbox.js?v=c1e580cd';
-import * as LD from './ladder.js?v=c1e580cd'; // 设计119 / 115
+import L from '../config/logistics.json?v=d3bb9ff8' with { type: 'json' };
+import { ECO, SOCIAL } from './calib.js?v=d3bb9ff8';
+import PAY from '../config/payroll.json?v=d3bb9ff8' with { type: 'json' };
+import { IND_BY_ID } from '../config/industries.js?v=d3bb9ff8';
+import { pay } from './ledger.js?v=d3bb9ff8';
+import { payTaxItem } from './companytax.js?v=d3bb9ff8';
+import { estTotal, onDuty, onDutyRole, wage, lookOf, establishment } from './staff.js?v=d3bb9ff8';
+import { addLoadFix } from './loadfix.js?v=d3bb9ff8'; // V1.0.1 老存档物流降到 60 级
+import { MONTH_MS, YEAR_MS, monthIndex, gameDate } from './gametime.js?v=d3bb9ff8';
+import { addMsg } from './inbox.js?v=d3bb9ff8';
+import * as LD from './ladder.js?v=d3bb9ff8'; // 设计119 / 115
 export { L as LOGI_CFG };
 
 const r2 = (x) => Math.round(x * 100) / 100;
@@ -96,3 +97,17 @@ export function tickLogi(s, t) {
   }
   return ev;
 }
+
+// ---------- V1.0.1（Arvin 12-01，继续玩老档）：物流超过 60 级的降到 60 级 ----------
+/** 等级 > maxLevel 的降到 maxLevel；在岗（自有 + 派遣）按 60 级编制裁到正好（不发补偿金、不出事件、不扣满意度）；车队 lots 不动。返回裁了几个人 */
+export function fixLogiLevel(s) {
+  const x = s && s.inds && s.inds.logistics; const max = IND_BY_ID.logistics.maxLevel || 60; if (!x || !(x.level > max)) return 0;
+  x.level = max; const est = establishment(s, 'logistics'); let cut = 0;
+  for (const bag of [x.agency || {}, x.staff || {}]) for (const r of Object.keys(bag)) {
+    const keep = est[r] || 0; const other = (bag === x.agency ? (x.staff || {})[r] || 0 : 0); // 先裁派遣，再裁自有
+    const over = (bag === x.agency ? other + bag[r] : bag[r] + ((x.agency || {})[r] || 0)) - keep; if (over <= 0) continue;
+    const d = Math.min(bag[r], over); bag[r] -= d; cut += d; if (!bag[r]) delete bag[r];
+  }
+  return cut;
+}
+addLoadFix((s) => { fixLogiLevel(s); });

@@ -1,17 +1,17 @@
 // 第 P-06 项：财富 → 投资 里的「打新」页签、个股页的条件单、行情顶上的看盘（设计25 第五节）
-import { earnAt, cls, sgnPct } from './earn.js?v=c1e580cd';   // 设计65：挂单写百分比
-import { whyToast } from './invest.js?v=c1e580cd';   // 设计62：钱不够一键从个人账户转入
-import * as SK from '../core/stocks.js?v=c1e580cd';
-import * as TR from '../core/trade.js?v=c1e580cd';
-import * as LK from '../core/look.js?v=c1e580cd'; // 设计41
-import * as AS from '../core/assets.js?v=c1e580cd';
-import { attrs as secAttrs } from '../core/posts.js?v=c1e580cd';
-import { SEC_BY_ID } from '../config/secretaries.js?v=c1e580cd';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=c1e580cd';
-import { profitMul } from '../core/calib.js?v=c1e580cd';
-import { game } from '../game.js?v=c1e580cd';
-import { now } from '../core/clock.js?v=c1e580cd';
-import { h, openPanel, toast } from './dom.js?v=c1e580cd';
+import { earnAt, cls, sgnPct } from './earn.js?v=d3bb9ff8';   // 设计65：挂单写百分比
+import { whyToast } from './invest.js?v=d3bb9ff8';   // 设计62：钱不够一键从个人账户转入
+import * as SK from '../core/stocks.js?v=d3bb9ff8';
+import * as TR from '../core/trade.js?v=d3bb9ff8';
+import * as LK from '../core/look.js?v=d3bb9ff8'; // 设计41
+import * as AS from '../core/assets.js?v=d3bb9ff8';
+import { attrs as secAttrs } from '../core/posts.js?v=d3bb9ff8';
+import { SEC_BY_ID } from '../config/secretaries.js?v=d3bb9ff8';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=d3bb9ff8';
+import { profitMul } from '../core/calib.js?v=d3bb9ff8';
+import { game } from '../game.js?v=d3bb9ff8';
+import { now } from '../core/clock.js?v=d3bb9ff8';
+import { h, openPanel, toast } from './dom.js?v=d3bb9ff8';
 
 const C = SK.SCFG; const I = C.ipo;
 const COLOR = { 科技: '#3b6fd8', 消费: '#d8823b', 能源: '#3ba86b', 汽车: '#7a5cd6', 金融: '#c9a43b', 传媒: '#d64b7a', 奢侈品: '#8a6a3a' };
