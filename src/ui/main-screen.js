@@ -1,19 +1,19 @@
 // 主界面：背景（跟称号换）、顶部条、立绘、台词气泡、底部 5 个按钮
-import * as RL from '../core/richlist.js?v=d3bb9ff8'; // 设计98 称号后带财富榜名次
-import { asset, hasAsset } from '../platform/assets.js?v=d3bb9ff8';
-import { onTap } from '../platform/input.js?v=d3bb9ff8';
-import { TITLES } from '../config/titles.js?v=d3bb9ff8';
-import { SEC_BY_ID } from '../config/secretaries.js?v=d3bb9ff8';
-import { fmtMoney, fmtNum } from '../core/format.js?v=d3bb9ff8';
-import { gameDate, dateText } from '../core/gametime.js?v=d3bb9ff8';
-import * as PK from '../core/pick.js?v=d3bb9ff8'; // V2-03 进货挑品
-import { bell as bellOf } from '../core/inbox.js?v=d3bb9ff8';
-import { now as nowFn } from '../core/clock.js?v=d3bb9ff8';
-import { game } from '../game.js?v=d3bb9ff8';
-import { h, openPanel, toast } from './dom.js?v=d3bb9ff8';
-import { createPortrait } from './portrait.js?v=d3bb9ff8';
-import { audio } from '../platform/audio.js?v=d3bb9ff8';
-import { voiceFile } from '../config/lines.js?v=d3bb9ff8';
+import * as RL from '../core/richlist.js?v=3b8c3bb8'; // 设计98 称号后带财富榜名次
+import { asset, hasAsset } from '../platform/assets.js?v=3b8c3bb8';
+import { onTap } from '../platform/input.js?v=3b8c3bb8';
+import { TITLES } from '../config/titles.js?v=3b8c3bb8';
+import { SEC_BY_ID } from '../config/secretaries.js?v=3b8c3bb8';
+import { fmtMoney, fmtNum } from '../core/format.js?v=3b8c3bb8';
+import { gameDate, dateText } from '../core/gametime.js?v=3b8c3bb8';
+import * as PK from '../core/pick.js?v=3b8c3bb8'; // V2-03 进货挑品
+import { bell as bellOf } from '../core/inbox.js?v=3b8c3bb8';
+import { now as nowFn } from '../core/clock.js?v=3b8c3bb8';
+import { game } from '../game.js?v=3b8c3bb8';
+import { h, openPanel, toast } from './dom.js?v=3b8c3bb8';
+import { createPortrait } from './portrait.js?v=3b8c3bb8';
+import { audio } from '../platform/audio.js?v=3b8c3bb8';
+import { voiceFile } from '../config/lines.js?v=3b8c3bb8';
 
 export const NAV = [
   { key: 'industry', name: '产业', icon: 'icon_industry' },

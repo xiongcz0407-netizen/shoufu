@@ -1,24 +1,26 @@
 // 地产详情（公司 → 产业 → 地产，全屏）：土地市场 | 我的项目 | 持有物业；举牌在底部抽屉
-import { openNegotiate } from './negotiate.js?v=d3bb9ff8'; // V2-07 谈地（开发2 的谈判）
-import { bigBonus } from '../core/manage.js?v=d3bb9ff8';
-import * as RE from '../core/realestate.js?v=d3bb9ff8';
-import * as ST from '../core/staff.js?v=d3bb9ff8';
-import * as PO from '../core/posts.js?v=d3bb9ff8';
-import { SEC_BY_ID } from '../config/secretaries.js?v=d3bb9ff8';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=d3bb9ff8';
-import { now } from '../core/clock.js?v=d3bb9ff8';
-import { game } from '../game.js?v=d3bb9ff8';
-import { h, openPanel, toast, liveRender } from './dom.js?v=d3bb9ff8';
-import { openFull } from './shell.js?v=d3bb9ff8';
-import { openHire, cityRows, bindCityRows, okToSpend } from './company.js?v=d3bb9ff8';
-import { LOCK_WHY } from '../core/cashflow.js?v=d3bb9ff8';   // 设计112
-import { CITY_IDS } from '../core/cities.js?v=d3bb9ff8';   // 设计92 小修：城市分公司（N/7）
-import { openPost } from './posts.js?v=d3bb9ff8';
-import { asset, hasAsset } from '../platform/assets.js?v=d3bb9ff8';
-import { MONTH_MS } from '../core/gametime.js?v=d3bb9ff8';
-import { gm } from '../core/calib.js?v=d3bb9ff8';
-import { hint } from './guide.js?v=d3bb9ff8';
-import { hintLater } from './guide2.js?v=d3bb9ff8';
+import { openNegotiate } from './negotiate.js?v=3b8c3bb8'; // V2-07 谈地（开发2 的谈判）
+import { bigBonus } from '../core/manage.js?v=3b8c3bb8';
+import * as RE from '../core/realestate.js?v=3b8c3bb8';
+import * as ST from '../core/staff.js?v=3b8c3bb8';
+import * as PO from '../core/posts.js?v=3b8c3bb8';
+import { SEC_BY_ID } from '../config/secretaries.js?v=3b8c3bb8';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=3b8c3bb8';
+import { now } from '../core/clock.js?v=3b8c3bb8';
+import { game } from '../game.js?v=3b8c3bb8';
+import { h, openPanel, toast, liveRender } from './dom.js?v=3b8c3bb8';
+import { openFull } from './shell.js?v=3b8c3bb8';
+import { openHire, cityRows, bindCityRows, okToSpend } from './company.js?v=3b8c3bb8';
+import { LOCK_WHY } from '../core/cashflow.js?v=3b8c3bb8';   // 设计112
+import { CITY_IDS } from '../core/cities.js?v=3b8c3bb8';   // 设计92 小修：城市分公司（N/7）
+import { openPost } from './posts.js?v=3b8c3bb8';
+import { asset, hasAsset } from '../platform/assets.js?v=3b8c3bb8';
+import { MONTH_MS } from '../core/gametime.js?v=3b8c3bb8';
+import { gm } from '../core/calib.js?v=3b8c3bb8';
+import * as LMK from '../core/landmark.js?v=3b8c3bb8'; // 设计130：持有物业也列地标
+import { goLandmark } from './landmark.js?v=3b8c3bb8';
+import { hint } from './guide.js?v=3b8c3bb8';
+import { hintLater } from './guide2.js?v=3b8c3bb8';
 
 const C = RE.RE_CFG;
 const city = (k) => C.cities[k].name;
@@ -33,7 +35,7 @@ export function openRealEstate() {
     const s = game.state; const t = now(); RE.refreshMarket(s, t);
     bar.innerHTML = '';
     for (const [k, name] of [['market', '土地市场'], ['projects', '我的项目'], ['held', '持有物业']]) {
-      const n = k === 'projects' ? RE.activeProjects(s).length : k === 'held' ? RE.re(s).projects.filter((x) => x.stage === 'held').length : RE.re(s).listings.filter((l) => l.status === 'open').length;
+      const n = k === 'projects' ? RE.activeProjects(s).length : k === 'held' ? RE.re(s).projects.filter((x) => x.stage === 'held').length + LMK.mine(s).length /* 设计130：算上地标 */ : RE.re(s).listings.filter((l) => l.status === 'open').length;
       const b = h('button', 'seg' + (k === seg ? ' on' : ''), `${name}${n ? ` <i class="segn">${n}</i>` : ''}`); b.onclick = () => { seg = k; draw(); }; bar.appendChild(b);
     }
     body.innerHTML = '';
@@ -143,10 +145,19 @@ function projects(body, s, t) {
 function held(body, s) {
   const list = RE.re(s).projects.filter((p) => p.stage === 'held');
   body.appendChild(h('div', 'tr-gain', `商业综合体（企业家）竣工后可以不卖、自己持有：每个游戏月收租（年回报 ${C.hold.rentYield * 100}%），房产税按租金 12%，物业外包 10%；按估值算进身价。`));
-  if (!list.length) body.appendChild(h('div', 'empty', '还没有持有的物业'));
+  if (!list.length && !LMK.mine(s).length) body.appendChild(h('div', 'empty', '还没有持有的物业'));
   for (const p of list) {
     const rent = p.value * C.hold.rentYield / 12;
     body.appendChild(h('div', 'ind-card', `${imgOf(p.type)}<div class="ind-info"><div class="ind-name">${p.name}<small>${city(p.city)} · ${p.gfa.toLocaleString()} ㎡</small></div>
       <div class="ind-line">估值 ${wan(p.value)} · 月租 ${wan(rent)}</div><div class="ind-line">房产税 ${wan(rent * C.tax.propertyTaxRent)}/月 · 累计收租 ${wan(p.rentTotal || 0)}</div></div>`));
+  }
+  /* 设计130：下面列地标（公司持有），点了跳「资产 → 房产」那座（这里不放卖的按钮，只在资产页） */
+  const own = LMK.mine(s); if (!own.length) return;
+  body.appendChild(h('div', 'sd-rec-title', `地标（公司持有 ${own.length}）`));
+  for (const id of own) {
+    const x = LMK.LM[id]; const m = LMK.monthly(s, id); const k = `assets/landmark/${id}.webp`;
+    const c = h('button', 'ind-card lm-held', `${hasAsset(k) ? `<img class="ind-img" src="${asset(k)}" alt="">` : `<div class="ind-img ph">${x.name}</div>`}<div class="ind-info"><div class="ind-name">${x.name}<small>${x.city}</small></div>
+      <div class="ind-line">每月净收 ${fmtMoney(m.net)}<small>（收租 ${fmtMoney(m.rent)}，扣掉运营和房产税）</small></div><div class="ind-line">点开去「资产 → 房产」看</div></div>`);
+    c.dataset.lm = id; c.onclick = () => goLandmark(id); body.appendChild(c);
   }
 }

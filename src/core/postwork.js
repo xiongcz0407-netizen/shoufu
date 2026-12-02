@@ -1,24 +1,24 @@
 // 职位上的人每天干的活（设计16 第二节）：店长自动招人 + 托管（升级 / 开分店）+ 经营月报 + 小事故；
 // 财务总监自动申报 / 算错 / 小微企业提醒 / 现金流预警 / 分红建议；资产管家出租（豪宅、飞机托管包机）+ 资产月报；
 // 外包；授权额度和请示；秘书绩效 / 提成
-import * as CF from './cashflow.js?v=d3bb9ff8'; // V0.2.3
-import P from '../config/posts.json?v=d3bb9ff8' with { type: 'json' };
-import { IND_BY_ID } from '../config/industries.js?v=d3bb9ff8';
-import { SEC_BY_ID } from '../config/secretaries.js?v=d3bb9ff8';
-import { HOUSES } from '../config/estates.js?v=d3bb9ff8';
-import { PLANES } from '../config/vehicles.js?v=d3bb9ff8';
-import * as PO from './posts.js?v=d3bb9ff8';
-import * as ST from './staff.js?v=d3bb9ff8';
-import * as E from './economy.js?v=d3bb9ff8';
-import * as CB from './calib.js?v=d3bb9ff8';
-import * as CT from './companytax.js?v=d3bb9ff8';
-import * as AC from './accrual.js?v=d3bb9ff8';
-import { pay, receive } from './ledger.js?v=d3bb9ff8';
-import { addMsg, onAction } from './inbox.js?v=d3bb9ff8';
-import { addFavor } from './affection.js?v=d3bb9ff8';
-import { MONTH_MS } from './gametime.js?v=d3bb9ff8';
-import { fmtMoney } from './format.js?v=d3bb9ff8';
-import { taxRec, payerOfPost } from './fiscal.js?v=d3bb9ff8';
+import * as CF from './cashflow.js?v=3b8c3bb8'; // V0.2.3
+import P from '../config/posts.json?v=3b8c3bb8' with { type: 'json' };
+import { IND_BY_ID } from '../config/industries.js?v=3b8c3bb8';
+import { SEC_BY_ID } from '../config/secretaries.js?v=3b8c3bb8';
+import { HOUSES } from '../config/estates.js?v=3b8c3bb8';
+import { PLANES } from '../config/vehicles.js?v=3b8c3bb8';
+import * as PO from './posts.js?v=3b8c3bb8';
+import * as ST from './staff.js?v=3b8c3bb8';
+import * as E from './economy.js?v=3b8c3bb8';
+import * as CB from './calib.js?v=3b8c3bb8';
+import * as CT from './companytax.js?v=3b8c3bb8';
+import * as AC from './accrual.js?v=3b8c3bb8';
+import { pay, receive } from './ledger.js?v=3b8c3bb8';
+import { addMsg, onAction } from './inbox.js?v=3b8c3bb8';
+import { addFavor } from './affection.js?v=3b8c3bb8';
+import { MONTH_MS } from './gametime.js?v=3b8c3bb8';
+import { fmtMoney } from './format.js?v=3b8c3bb8';
+import { taxRec, payerOfPost } from './fiscal.js?v=3b8c3bb8';
 
 const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
 const nameOf = (who) => (PO.isSec(who) ? SEC_BY_ID[who].name : who === PO.OUT ? '外包' : '');

@@ -1327,3 +1327,9 @@ body.has-goal .floats { top: calc(var(--safe-t) + 136px); }
 /* 设计124 个股页「最多 N 股，已持有 M%」进度条 */
 .sk-cap .tk-bar { position: relative; height: 8px; border-radius: 4px; background: #243049; margin: 6px 0 2px; overflow: hidden; }
 .sk-cap .fn-row { display: flex; justify-content: space-between; align-items: center; padding-top: 6px; } .sk-cap .fn-row small { font-size: 11px; opacity: .7; margin-left: 4px; }
+/* 设计130：地标卡片收租那行、卖出按钮放最下面、跳过来时高亮 */
+.as-card.lm-own { display: flex; flex-direction: column; }
+.as-card.lm-own .lm-rent { margin-top: 4px; line-height: 1.45; }
+.as-card.lm-own .lm-sell { margin-top: auto; }
+.as-card.lm-hl { outline: 2px solid #e8c27a; box-shadow: 0 0 0 4px rgba(232, 194, 122, .35); transition: box-shadow .3s; }
+.ind-card.lm-held { width: 100%; text-align: left; }

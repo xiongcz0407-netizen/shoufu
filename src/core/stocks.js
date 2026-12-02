@@ -4,20 +4,20 @@
 // 设计62：只能用投资账户的钱买（个人现金先转进投资账户）；佣金、过户费、卖出印花税、大单滑点；交割单进档案柜；分红按持有时间扣个税
 // 设计124（V1.0.0）：每只最多持有总股本 3%（capN / roomN / capInfo），买满秘书来说「大股东」（addBigHook）；分红每个游戏月一次进个人账户；举牌去掉
 // 投资经理（秘书职位）：你划一笔钱 + 风格（稳健 / 平衡 / 进取）+ 止损线，按大盘走 + 她的超额（智慧）；新闻前一跳有概率提前给判断
-import { capAdd } from './cap.js?v=d3bb9ff8';   // 设计79：有上限的列表（config/caps.js）
-import CFG from '../config/stocks.json?v=d3bb9ff8' with { type: 'json' };
-import { pay, receive } from './ledger.js?v=d3bb9ff8';
-import { addContract } from './contracts.js?v=d3bb9ff8';
-import { addAssetHook } from './assets.js?v=d3bb9ff8';
-import { shortWhy } from './invest.js?v=d3bb9ff8';   // 设计62 投资账户（身价挂钩、钱不够的说法）
-import { holder, isSec, attrs as secAttrs, efficiency, OUT } from './posts.js?v=d3bb9ff8';
-import { MONTH_MS, YEAR_MS } from './gametime.js?v=d3bb9ff8';
+import { capAdd } from './cap.js?v=3b8c3bb8';   // 设计79：有上限的列表（config/caps.js）
+import CFG from '../config/stocks.json?v=3b8c3bb8' with { type: 'json' };
+import { pay, receive } from './ledger.js?v=3b8c3bb8';
+import { addContract } from './contracts.js?v=3b8c3bb8';
+import { addAssetHook } from './assets.js?v=3b8c3bb8';
+import { shortWhy } from './invest.js?v=3b8c3bb8';   // 设计62 投资账户（身价挂钩、钱不够的说法）
+import { holder, isSec, attrs as secAttrs, efficiency, OUT } from './posts.js?v=3b8c3bb8';
+import { MONTH_MS, YEAR_MS } from './gametime.js?v=3b8c3bb8';
 const YEAR_H = YEAR_MS / 3600e3; // 游戏一年 = 现实多少小时（V0.2.10：144）
-import { taxRec, payerOfPost } from './fiscal.js?v=d3bb9ff8';
-import { profitMul } from './calib.js?v=d3bb9ff8';
-import { TITLES } from '../config/titles.js?v=d3bb9ff8';
-import { now as clockNow } from './clock.js?v=d3bb9ff8';   // 设计90：手动买卖按「现在」的显示价
-import { addMsg } from './inbox.js?v=d3bb9ff8';   // 设计124：月分红消息
+import { taxRec, payerOfPost } from './fiscal.js?v=3b8c3bb8';
+import { profitMul } from './calib.js?v=3b8c3bb8';
+import { TITLES } from '../config/titles.js?v=3b8c3bb8';
+import { now as clockNow } from './clock.js?v=3b8c3bb8';   // 设计90：手动买卖按「现在」的显示价
+import { addMsg } from './inbox.js?v=3b8c3bb8';   // 设计124：月分红消息
 
 export const SCFG = CFG;
 export const STOCKS = CFG.stocks;
@@ -62,6 +62,10 @@ const cap0 = STOCKS.reduce((a, x) => a + x.price * x.shares, 0);
 export function index(s) { const m = s.mkt; return r2(STOCKS.reduce((a, x) => a + m.px[x.code] * x.shares, 0) / cap0 * 1000); }
 export const price = (s, code) => mkt(s).px[code];
 export const marketCap = (s, code) => price(s, code) * BY[code].shares * 1e8;
+/** 设计131 股息率（实际到手，年化）= div × profitMul；万柯 0.005 × 4 = 2% */
+export const divYield = (code) => ((BY[code] && BY[code].div) || 0) * profitMul();
+/** 设计131 买满 3% 一年分红约多少（按现价）：capN × 现价 × divYield */
+export const fullDivYear = (s, code) => capN(code) * price(s, code) * divYield(code);
 
 /** 这一跳的新闻（纯函数：只看跳数）：null 或 { kind: stock / sector / market, target, good, title, jump } */
 export function newsAt(tick) {

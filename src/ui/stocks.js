@@ -1,32 +1,32 @@
 // 「财富 → 投资」股票（第 2-09 项，设计12 第八节）：行情 | 持仓 | 投资经理；点一只 → 个股（分时、指标、买卖、新闻、持仓）
-import * as SK from '../core/stocks.js?v=d3bb9ff8';
-import * as AS from '../core/assets.js?v=d3bb9ff8';
-import * as INB from '../core/inbox.js?v=d3bb9ff8';
-import { bossAttrs } from '../core/boss.js?v=d3bb9ff8';
-import { holder, isSec } from '../core/posts.js?v=d3bb9ff8';
-import { SEC_BY_ID } from '../config/secretaries.js?v=d3bb9ff8';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=d3bb9ff8';
-import { asset, hasAsset } from '../platform/assets.js?v=d3bb9ff8';
-import { game } from '../game.js?v=d3bb9ff8';
-import { now } from '../core/clock.js?v=d3bb9ff8';
-import { h, openPanel, toast, liveRender } from './dom.js?v=d3bb9ff8';
-import { say } from './main-screen.js?v=d3bb9ff8';
-import { hintLater } from './guide2.js?v=d3bb9ff8';
-import * as BIG from '../core/bigholder.js?v=d3bb9ff8';   // 设计124 买满成为大股东
-import { renderJade } from './jade.js?v=d3bb9ff8';   // 设计126 赌石
-import * as TR from '../core/trade.js?v=d3bb9ff8';
-import { renderTradeTab, orderBlock, ipoLogo } from './trade.js?v=d3bb9ff8';
-import { watchBlock, wsCard, setSay, setShowDone, wsTipBar, setGotoTip, secClock, addSecTick } from './look.js?v=d3bb9ff8';
-import { registerBadge, registerSegBadge, openTab } from './shell.js?v=d3bb9ff8'; // 设计47 看盘改成时间段（开发2）
-import * as WSM from '../core/ws.js?v=d3bb9ff8';
-import * as LK from '../core/look.js?v=d3bb9ff8';
-import { canPay } from '../core/ledger.js?v=d3bb9ff8';
-import * as MG from '../core/mgr.js?v=d3bb9ff8'; // 设计44 投资经理自动炒股
-import { upgradeBox } from './upgradebox.js?v=d3bb9ff8';
-import { makeLive, toNextSub } from '../core/live.js?v=d3bb9ff8';   // 设计55 行情 3 秒刷新
-import { investBar, whyToast, firstNote, totalHtml } from './invest.js?v=d3bb9ff8';   // 设计62 投资账户
-import { earn, sgnMoney, sgnPct } from './earn.js?v=d3bb9ff8';   // 设计65：挂单写百分比
-import { confirmBox } from './confirm.js?v=d3bb9ff8';   // 设计73 持仓卖出
+import * as SK from '../core/stocks.js?v=3b8c3bb8';
+import * as AS from '../core/assets.js?v=3b8c3bb8';
+import * as INB from '../core/inbox.js?v=3b8c3bb8';
+import { bossAttrs } from '../core/boss.js?v=3b8c3bb8';
+import { holder, isSec } from '../core/posts.js?v=3b8c3bb8';
+import { SEC_BY_ID } from '../config/secretaries.js?v=3b8c3bb8';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=3b8c3bb8';
+import { asset, hasAsset } from '../platform/assets.js?v=3b8c3bb8';
+import { game } from '../game.js?v=3b8c3bb8';
+import { now } from '../core/clock.js?v=3b8c3bb8';
+import { h, openPanel, toast, liveRender } from './dom.js?v=3b8c3bb8';
+import { say } from './main-screen.js?v=3b8c3bb8';
+import { hintLater } from './guide2.js?v=3b8c3bb8';
+import * as BIG from '../core/bigholder.js?v=3b8c3bb8';   // 设计124 买满成为大股东
+import { renderJade } from './jade.js?v=3b8c3bb8';   // 设计126 赌石
+import * as TR from '../core/trade.js?v=3b8c3bb8';
+import { renderTradeTab, orderBlock, ipoLogo } from './trade.js?v=3b8c3bb8';
+import { watchBlock, wsCard, setSay, setShowDone, wsTipBar, setGotoTip, secClock, addSecTick } from './look.js?v=3b8c3bb8';
+import { registerBadge, registerSegBadge, openTab } from './shell.js?v=3b8c3bb8'; // 设计47 看盘改成时间段（开发2）
+import * as WSM from '../core/ws.js?v=3b8c3bb8';
+import * as LK from '../core/look.js?v=3b8c3bb8';
+import { canPay } from '../core/ledger.js?v=3b8c3bb8';
+import * as MG from '../core/mgr.js?v=3b8c3bb8'; // 设计44 投资经理自动炒股
+import { upgradeBox } from './upgradebox.js?v=3b8c3bb8';
+import { makeLive, toNextSub } from '../core/live.js?v=3b8c3bb8';   // 设计55 行情 3 秒刷新
+import { investBar, whyToast, firstNote, totalHtml } from './invest.js?v=3b8c3bb8';   // 设计62 投资账户
+import { earn, sgnMoney, sgnPct } from './earn.js?v=3b8c3bb8';   // 设计65：挂单写百分比
+import { confirmBox } from './confirm.js?v=3b8c3bb8';   // 设计73 持仓卖出
 
 let tab = 'market', sector = '全部', sortBy = 'chg';
 const logo = (c, cls = 'sk-logo') => (SK.BY[c] && SK.BY[c].ipo ? ipoLogo(c, cls) : hasAsset(`assets/stock/logo_${c}.webp`) ? `<img class="${cls}" src="${asset(`assets/stock/logo_${c}.webp`)}" alt="">` : `<i class="${cls} ph">${c}</i>`);
@@ -221,7 +221,7 @@ export function openStock(code, tipId = null) {   // 设计80：tipId = 从看�
     const m = s.mkt; const px = SK.price(s, code); const c = chg(s, code); const hd = m.hold[code]; const my = SK.myShares(s)[code]; const vis = bossAttrs(s).vision;
     const ind = SK.indicators(s, code, vis); const ci = SK.capInfo(s, code);   // 设计124
     const lp = SK.livePx(s, code); const qb = SK.quote(s, code, n, 'buy', lp), qs = hd ? SK.quote(s, code, Math.min(n, hd.n), 'sell', lp) : null;   // 设计90：手动买卖按显示价
-    p.body.innerHTML = `<div class="sk-top">${logo(code, 'sk-logo big')}<div><b class="${cls(c)}" style="font-size:24px" data-px="${code}" data-col>${dpx(s, code).toFixed(2)}</b> <small class="${cls(c)}" data-chg="${code}">${pct(c)}</small>${x.desc ? `<div class="tr-gain">${x.desc}（新股）</div>` : ''}<div class="tr-gain">${x.sector} · 市值 ${fmtMoney(SK.marketCap(s, code))} · 股息率 ${(x.div * 100).toFixed(1)}% / 年</div>${(() => { const B = SK.band(m, code); const bd = SK.onBoard(m, code); return B.up != null ? `<div class="tr-gain band-row">今天涨停 <b class="up">${B.up.toFixed(2)}</b>　跌停 <b class="down">${B.dn.toFixed(2)}</b>　昨收 ${B.close.toFixed(2)}${bd ? `　<i class="lu-tag ${bd === 'down' ? 'dn' : ''}">${bd === 'up' ? '涨停' : '跌停'}</i>` : ''}</div>` : ''; })()}</div></div>
+    p.body.innerHTML = `<div class="sk-top">${logo(code, 'sk-logo big')}<div><b class="${cls(c)}" style="font-size:24px" data-px="${code}" data-col>${dpx(s, code).toFixed(2)}</b> <small class="${cls(c)}" data-chg="${code}">${pct(c)}</small>${x.desc ? `<div class="tr-gain">${x.desc}（新股）</div>` : ''}<div class="tr-gain">${x.sector} · 市值 ${fmtMoney(SK.marketCap(s, code))} · 股息率 ${(SK.divYield(code) * 100).toFixed(1)}% / 年</div>${(() => { const B = SK.band(m, code); const bd = SK.onBoard(m, code); return B.up != null ? `<div class="tr-gain band-row">今天涨停 <b class="up">${B.up.toFixed(2)}</b>　跌停 <b class="down">${B.dn.toFixed(2)}</b>　昨收 ${B.close.toFixed(2)}${bd ? `　<i class="lu-tag ${bd === 'down' ? 'dn' : ''}">${bd === 'up' ? '涨停' : '跌停'}</i>` : ''}</div>` : ''; })()}</div></div>
       <div class="tabs"><button class="tab ${range === 'recent' ? 'on' : ''}" data-r="recent">1 小时</button><button class="tab ${range === 'long' ? 'on' : ''}" data-r="long">全部</button></div>
       ${range === 'recent' ? `<div data-spark="${code}">${spark(m.hist[code].concat(SK.subPath(m, code, now())))}</div>` : spark(m.long[code])}
       <div class="tr-gain">${ind.length ? ind.map(([k, v]) => `${k} <b>${v}</b>`).join('　') : '技术指标：老板眼光每 10 点多看一档（均线 → 成交活跃度 → 资金流向）'}</div>
@@ -322,6 +322,8 @@ function capBlock(s, code) {
   const c = SK.capInfo(s, code); const el = h('div', 'fn-card sk-cap');
   el.innerHTML = `<div class="fn-row"><span><b>最多 ${c.cap.toLocaleString()} 股</b><small>（总股本的 ${SK.HOLD.maxPct * 100}%）</small></span><b class="${c.full ? 'pos' : ''}">${c.full ? '已买满' : `已持有 ${Math.round(c.pct * 100)}%`}</b></div>
     <div class="tk-bar"><i style="width:${Math.min(100, c.pct * 100)}%"></i></div>
+    <div class="fn-row sk-fv"><span>合理价</span><b>¥${(s.mkt.fv[code] || 0).toFixed(2)}</b></div>
+    <div class="fn-row sk-fulldiv"><span>${c.full ? '已买满，一年分红约' : '买满 3% 一年分红约'}</span><b>${fmtMoney(SK.fullDivYear(s, code))}<small>（每个游戏月约 ${fmtMoney(SK.fullDivYear(s, code) / 12)}）</small></b></div>
     <small class="fn-note">${c.full ? `你是${SK.BY[code].name}的大股东了：拿着每个月收分红（进个人账户），也可以卖掉。` : `已持有 ${c.held.toLocaleString()} 股${c.pend ? `、挂着买单 ${c.pend.toLocaleString()} 股` : ''}，还能买 <b>${c.room.toLocaleString()}</b> 股。买满就是大股东。`}</small>`;
   return el;
 }

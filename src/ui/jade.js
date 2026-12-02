@@ -1,16 +1,16 @@
 // 设计126 赌石界面（开发2）：财富 → 投资 →「赌石」页签（股票旁边）。公盘 | 我的原石 | 收藏 | 工具；点一块原石进「开石」：手指刮皮、切一刀、随时卖、全开套型
-import * as JD from '../core/jade.js?v=d3bb9ff8';
-import * as CP from '../core/coupon.js?v=d3bb9ff8';
-import * as AS from '../core/assets.js?v=d3bb9ff8';
-import { SEC_BY_ID } from '../config/secretaries.js?v=d3bb9ff8';
-import { fmtMoney } from '../core/format.js?v=d3bb9ff8';
-import { asset, hasAsset } from '../platform/assets.js?v=d3bb9ff8';
-import { game } from '../game.js?v=d3bb9ff8';
-import { now } from '../core/clock.js?v=d3bb9ff8';
-import { h, openPanel, toast } from './dom.js?v=d3bb9ff8';
-import { upgradeBox } from './upgradebox.js?v=d3bb9ff8';
-import { playScene } from './scene.js?v=d3bb9ff8';
-import { TITLES } from '../config/titles.js?v=d3bb9ff8';
+import * as JD from '../core/jade.js?v=3b8c3bb8';
+import * as CP from '../core/coupon.js?v=3b8c3bb8';
+import * as AS from '../core/assets.js?v=3b8c3bb8';
+import { SEC_BY_ID } from '../config/secretaries.js?v=3b8c3bb8';
+import { fmtMoney } from '../core/format.js?v=3b8c3bb8';
+import { asset, hasAsset } from '../platform/assets.js?v=3b8c3bb8';
+import { game } from '../game.js?v=3b8c3bb8';
+import { now } from '../core/clock.js?v=3b8c3bb8';
+import { h, openPanel, toast } from './dom.js?v=3b8c3bb8';
+import { upgradeBox } from './upgradebox.js?v=3b8c3bb8';
+import { playScene } from './scene.js?v=3b8c3bb8';
+import { TITLES } from '../config/titles.js?v=3b8c3bb8';
 
 const C = JD.JCFG;
 let sub = 'mkt';
@@ -33,7 +33,7 @@ export function renderJade(s, wrap, draw) {
   const tk = CP.have(s, 'jade');
   const top = h('div', 'fn-card jd-top', `<div><small>个人现金（赌石用这里的钱，不交税）</small><b>${fmtMoney(s.cash || 0)}</b></div><button class="btn sm ${tk ? 'gold' : ''} jd-ticket">${img('assets/ui/icon_ticket_jade.webp', 'jd-mini')}换一批<small>${tk ? `赌石券 ${tk} 张` : '去卡包买赌石券'}</small></button>`);
   top.querySelector('.jd-ticket').onclick = () => {
-    if (!tk) { import('./coupon.js?v=d3bb9ff8').then((u) => u.openWallet({ focus: 'jade' })); return; }
+    if (!tk) { import('./coupon.js?v=3b8c3bb8').then((u) => u.openWallet({ focus: 'jade' })); return; }
     const r = JD.useTicket(s, now()); if (!r.ok) { toast(r.why); return; } toast('公盘换了一批新的 8 块'); save(); draw();
   };
   wrap.appendChild(top);
@@ -68,7 +68,8 @@ function mineList(s, wrap, draw) {
 }
 function collList(s, wrap, draw) {
   const J = JD.jd(s);
-  wrap.appendChild(h('div', 'tr-gain', `收藏按估价算进个人资产（不折旧）：一共 <b>${fmtMoney(J.coll.reduce((a, x) => a + x.value, 0))}</b>${J.auc.length ? `　拍卖中 ${J.auc.length} 场` : ''}`));
+  wrap.appendChild(h('div', 'tr-gain', `收藏按估价算进个人资产（不折旧）：一共 <b>${fmtMoney(J.coll.reduce((a, x) => a + x.value, 0))}</b>`));
+  if (J.auc.length) wrap.appendChild(aucBlock(J));   // 设计132：拍卖中列出来
   const dexN = Object.keys(J.dex).length; wrap.appendChild(h('div', 'tr-gain', `图鉴：开出过 ${dexN} / ${C.grades.length * Object.keys(C.colors).length} 种（种水 × 颜色，第一次开出送 ${C.dexCoupon} 金券）`));
   if (!J.coll.length) { wrap.appendChild(h('div', 'empty', '还没有收藏。全开的原石套型以后可以留着。')); return; }
   for (const x of J.coll) {
@@ -77,6 +78,14 @@ function collList(s, wrap, draw) {
     const au = el.querySelector('.jd-auc'); if (au) au.onclick = () => { const r = JD.auction(game.state, [x.id], now()); if (!r.ok) { toast(r.why); return; } toast(`送拍卖了，${C.auction.min} 分钟后落槌`); save(); draw(); };
     wrap.appendChild(el);
   }
+}
+/** 设计132：倒计时到秒（mm:ss，过 1 小时 h:mm:ss） */
+export const aucLeft = (ms) => { const sec = Math.max(0, Math.ceil(ms / 1000)); const hh = Math.floor(sec / 3600), mm = Math.floor(sec % 3600 / 60), ss = sec % 60; const p2 = (v) => String(v).padStart(2, '0'); return hh ? `${hh}:${p2(mm)}:${p2(ss)}` : `${p2(mm)}:${p2(ss)}`; };
+/** 设计132「拍卖中（N 场）」：每场 物品 ×件数（颜色 + 名称，、连）· 估价合计 · 还剩 mm:ss 落槌；落槌前不写成交价；页面开着每秒更新 */
+export function aucBlock(J) {
+  const el = h('div', 'jd-auc'); el.innerHTML = `<div class="sd-rec-title">拍卖中（${J.auc.length} 场）</div>` + J.auc.map((a) => `<div class="fn-card jd-item jd-auc-row">${ipic(a.items[0])}<div><b>${a.items.map((x) => `${tName(x)} ×${x.n}`).join('、')}</b><small>估价 ${fmtMoney(a.items.reduce((s, x) => s + x.value, 0))} · 还剩 <span class="jd-auc-left" data-end="${a.end}">${aucLeft(a.end - now())}</span> 落槌</small></div></div>`).join('');
+  const iv = setInterval(() => { if (!el.isConnected) { clearInterval(iv); return; } el.querySelectorAll('[data-end]').forEach((x) => { const v = aucLeft(+x.dataset.end - now()); if (x.textContent !== v) x.textContent = v; }); }, 1000);
+  return el;
 }
 const TOOL_IC = { torch: 'icon_tool_torch', saw: 'icon_tool_saw', carve: 'icon_tool_carve' };
 function toolList(s, wrap, draw) {

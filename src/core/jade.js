@@ -3,18 +3,18 @@
 // 估价 = 已露出格子的值 + 没露出的按（已露出均值、先验）加权，全露出时 = V。刮皮露一格、切一刀露一整行（每块最多 2 刀）；随时按估价九成卖给场边商人；
 // 全开后工匠自动套型（手镯 / 挂件 / 手串 / 摆件），卖掉或留着当收藏（按估价进个人资产，不折旧）；帝王绿可以送拍卖（30 分钟）。不交税。
 // 收藏顾问看石（智慧 + 老板眼光越高越准）、强光手电 / 切割机 / 雕刻工坊三样工具各 3 级。存结果不存过程：s.jade
-import CFG from '../config/jade.json?v=d3bb9ff8' with { type: 'json' };
-import { pay, receive } from './ledger.js?v=d3bb9ff8';
-import { addAssetHook } from './assets.js?v=d3bb9ff8';
-import { holder, isSec, attrs as secAttrs, bestFor, POSTS_CFG } from './posts.js?v=d3bb9ff8';
-import { bossAttrs } from './boss.js?v=d3bb9ff8';
-import { localDay } from './afterlines.js?v=d3bb9ff8';
-import { capAdd } from './cap.js?v=d3bb9ff8';
-import { addMsg } from './inbox.js?v=d3bb9ff8';
-import * as CP from './coupon.js?v=d3bb9ff8';
-import { SEC_BY_ID } from '../config/secretaries.js?v=d3bb9ff8';
-import { TITLES } from '../config/titles.js?v=d3bb9ff8';
-import { v1Line, v1Seq } from './v1lines.js?v=d3bb9ff8';   // 人物03：按人写的赌石台词
+import CFG from '../config/jade.json?v=3b8c3bb8' with { type: 'json' };
+import { pay, receive } from './ledger.js?v=3b8c3bb8';
+import { addAssetHook } from './assets.js?v=3b8c3bb8';
+import { holder, isSec, attrs as secAttrs, bestFor, POSTS_CFG } from './posts.js?v=3b8c3bb8';
+import { bossAttrs } from './boss.js?v=3b8c3bb8';
+import { localDay } from './afterlines.js?v=3b8c3bb8';
+import { capAdd } from './cap.js?v=3b8c3bb8';
+import { addMsg } from './inbox.js?v=3b8c3bb8';
+import * as CP from './coupon.js?v=3b8c3bb8';
+import { SEC_BY_ID } from '../config/secretaries.js?v=3b8c3bb8';
+import { TITLES } from '../config/titles.js?v=3b8c3bb8';
+import { v1Line, v1Seq } from './v1lines.js?v=3b8c3bb8';   // 人物03：按人写的赌石台词
 
 export const JCFG = CFG;
 export const N = CFG.cols * CFG.rows;
@@ -214,9 +214,9 @@ export function tick(s, t = Date.now()) {
   const done = J.auc.filter((a) => t >= a.end); if (!done.length) return [];
   J.auc = J.auc.filter((a) => t < a.end); const out = [];
   for (const a of done) {
-    const base = a.items.reduce((x, y) => x + y.value, 0); const amt = r2(base * a.mult);
+    const base = a.items.reduce((x, y) => x + y.value, 0); const mult = Math.max(1, a.mult); const amt = r2(base * mult);   // 设计132：一定不低于估价
     receive(s, { wallet: 'personal', cat: 'jade_sell', amount: amt, party: '苏富笔拍卖行', note: `翡翠拍卖成交：${a.items.map((x) => `${CFG.colors[x.color].name}${x.name}×${x.n}`).join('、')}（估价 ${fmt(base)}，不交税）` }, a.end);
-    J.stat.got = r2(J.stat.got + amt); addMsg(s, { kind: 'system', type: 'jade', title: `翡翠拍卖成交 ${fmt(amt)}`, body: `估价 ${fmt(base)}，落槌 ${fmt(amt)}（${a.mult >= 1 ? '+' : ''}${Math.round((a.mult - 1) * 100)}%），进个人现金，不交税。` }, a.end);
+    J.stat.got = r2(J.stat.got + amt); addMsg(s, { kind: 'system', type: 'jade', title: `翡翠拍卖成交 ${fmt(amt)}`, body: `估价 ${fmt(base)}，落槌 ${fmt(amt)}（+${Math.round((mult - 1) * 100)}%），进个人现金，不交税。` }, a.end);
     out.push({ amount: amt, base });
   }
   return out;

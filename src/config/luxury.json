@@ -48,6 +48,48 @@
    "wait": 30
   },
   {
+   "id": "watch_01_5",
+   "kind": "watch",
+   "brandKey": "patek",
+   "brand": "百达斐丽",
+   "model": "年历",
+   "modelEn": "Annual Calendar",
+   "price": 400000,
+   "channel": "spot"
+  },
+  {
+   "id": "watch_01_6",
+   "kind": "watch",
+   "brandKey": "patek",
+   "brand": "百达斐丽",
+   "model": "万年历计时",
+   "modelEn": "Perpetual Chronograph",
+   "price": 2000000,
+   "channel": "spot"
+  },
+  {
+   "id": "watch_01_7",
+   "kind": "watch",
+   "brandKey": "patek",
+   "brand": "百达斐丽",
+   "model": "三问",
+   "modelEn": "Minute Repeater",
+   "price": 12000000,
+   "channel": "order",
+   "wait": 15
+  },
+  {
+   "id": "watch_01_8",
+   "kind": "watch",
+   "brandKey": "patek",
+   "brand": "百达斐丽",
+   "model": "天月陀飞轮",
+   "modelEn": "Sky Moon Tourbillon",
+   "price": 35000000,
+   "channel": "order",
+   "wait": 20
+  },
+  {
    "id": "watch_02_1",
    "kind": "watch",
    "brandKey": "ap",
@@ -90,6 +132,36 @@
    "channel": "alloc",
    "quotaX": 2,
    "network": 40
+  },
+  {
+   "id": "watch_02_5",
+   "kind": "watch",
+   "brandKey": "ap",
+   "brand": "爱必",
+   "model": "Code 11.59 计时",
+   "modelEn": "Code 11.59 Chronograph",
+   "price": 400000,
+   "channel": "spot"
+  },
+  {
+   "id": "watch_02_6",
+   "kind": "watch",
+   "brandKey": "ap",
+   "brand": "爱必",
+   "model": "Code 11.59 万年历",
+   "modelEn": "Code 11.59 Perpetual Calendar",
+   "price": 800000,
+   "channel": "spot"
+  },
+  {
+   "id": "watch_02_7",
+   "kind": "watch",
+   "brandKey": "ap",
+   "brand": "爱必",
+   "model": "皇家橡树概念 飞行陀飞轮",
+   "modelEn": "Royal Oak Concept Flying Tourbillon",
+   "price": 2200000,
+   "channel": "spot"
   },
   {
    "id": "watch_03_1",
@@ -136,6 +208,48 @@
    "network": 70,
    "limit": 1,
    "wait": 30
+  },
+  {
+   "id": "watch_03_5",
+   "kind": "watch",
+   "brandKey": "vc",
+   "brand": "江诗丹盾",
+   "model": "历史名作",
+   "modelEn": "Historiques",
+   "price": 300000,
+   "channel": "spot"
+  },
+  {
+   "id": "watch_03_6",
+   "kind": "watch",
+   "brandKey": "vc",
+   "brand": "江诗丹盾",
+   "model": "艺术大师 珐琅",
+   "modelEn": "Métiers d'Art Enamel",
+   "price": 3000000,
+   "channel": "spot"
+  },
+  {
+   "id": "watch_03_7",
+   "kind": "watch",
+   "brandKey": "vc",
+   "brand": "江诗丹盾",
+   "model": "传袭 三问陀飞轮",
+   "modelEn": "Traditionnelle Minute Repeater Tourbillon",
+   "price": 18000000,
+   "channel": "order",
+   "wait": 15
+  },
+  {
+   "id": "watch_03_8",
+   "kind": "watch",
+   "brandKey": "vc",
+   "brand": "江诗丹盾",
+   "model": "纵横四海 双陀飞轮",
+   "modelEn": "Overseas Double Tourbillon",
+   "price": 28000000,
+   "channel": "order",
+   "wait": 20
   },
   {
    "id": "watch_04_1",
@@ -316,6 +430,16 @@
    "spend": 300000
   },
   {
+   "id": "watch_07_5",
+   "kind": "watch",
+   "brandKey": "cartier",
+   "brand": "卡地雅",
+   "model": "浴缸 金",
+   "modelEn": "Baignoire Gold",
+   "price": 180000,
+   "channel": "spot"
+  },
+  {
    "id": "watch_08_1",
    "kind": "watch",
    "brandKey": "breguet",
@@ -437,6 +561,16 @@
    "price": 1500000,
    "channel": "spot",
    "spend": 500000
+  },
+  {
+   "id": "watch_10_5",
+   "kind": "watch",
+   "brandKey": "jlc",
+   "brand": "积佳",
+   "model": "约会 月相",
+   "modelEn": "Rendez-Vous Moon",
+   "price": 120000,
+   "channel": "spot"
   }
  ],
  "suits": [

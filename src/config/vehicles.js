@@ -13,6 +13,8 @@ export const CARS = [
   {id: "car_isar_2", brand: "宝玛", brandKey: "isar", origin: "德国", model: "3 系", tier: 2, price: 410000, body: "sedan"},
   {id: "car_isar_4", brand: "宝玛", brandKey: "isar", origin: "德国", model: "7 系", tier: 4, price: 1130000, body: "sedan"},
   {id: "car_isar_5", brand: "宝玛", brandKey: "isar", origin: "德国", model: "M1", tier: 5, price: 5370000, body: "sports"},
+  {id: "car_isar_6", brand: "宝玛", brandKey: "isar", origin: "德国", model: "i7 M70", tier: 4, price: 1800000, body: "sedan"}, // 设计133
+  {id: "car_isar_7", brand: "宝玛", brandKey: "isar", origin: "德国", model: "XM 红标", tier: 4, price: 2200000, body: "suv"}, // 设计133
   {id: "car_kronstein_2", brand: "奔弛", brandKey: "kronstein", origin: "德国", model: "E 级", tier: 2, price: 600000, body: "sedan"},
   {id: "car_kronstein_3", brand: "奔弛", brandKey: "kronstein", origin: "德国", model: "S 级", tier: 3, price: 1240000, body: "sedan"},
   {id: "car_kronstein_4", brand: "奔弛", brandKey: "kronstein", origin: "德国", model: "迈巴赫 GLS", tier: 4, price: 1280000, body: "suv"},
@@ -20,6 +22,9 @@ export const CARS = [
   {id: "car_kronstein_L1", brand: "奔弛", brandKey: "kronstein", origin: "德国", model: "AMG One", tier: 6, price: 20140000, body: "hyper"},
   {id: "car_kronstein_L2", brand: "奔弛", brandKey: "kronstein", origin: "德国", model: "SLR Stirling Moss", tier: 6, price: 30210000, body: "hyper", roof: false},
   {id: "car_kronstein_L3", brand: "奔弛", brandKey: "kronstein", origin: "德国", model: "Maybach Exelero", tier: 6, price: 53700000, body: "hyper"},
+  {id: "car_kronstein_6", brand: "奔弛", brandKey: "kronstein", origin: "德国", model: "G63 4×4²", tier: 5, price: 3000000, body: "suv"}, // 设计133b
+  {id: "car_kronstein_7", brand: "奔弛", brandKey: "kronstein", origin: "德国", model: "AMG GT 黑系列", tier: 5, price: 7000000, body: "sports"}, // 设计133b
+  {id: "car_kronstein_8", brand: "奔弛", brandKey: "kronstein", origin: "德国", model: "Vision 迈巴赫 6 敞篷", tier: 5, price: 36000000, body: "sports", roof: false}, // 设计133b
   {id: "car_falkner_3", brand: "保时洁", brandKey: "falkner", origin: "德国", model: "卡宴 Turbo GT", tier: 4, price: 1340000, body: "suv"},
   {id: "car_falkner_4", brand: "保时洁", brandKey: "falkner", origin: "德国", model: "911", tier: 4, price: 1830000, body: "sports"},
   {id: "car_falkner_5", brand: "保时洁", brandKey: "falkner", origin: "德国", model: "918 Spyder", tier: 5, price: 12750000, body: "hyper", roof: false},
@@ -32,6 +37,7 @@ export const CARS = [
   {id: "car_wexford_4", brand: "宾俐", brandKey: "wexford", origin: "英国", model: "欧陆敞篷", tier: 4, price: 2420000, body: "sports", roof: false},
   {id: "car_wexford_5", brand: "宾俐", brandKey: "wexford", origin: "英国", model: "巴卡拉", tier: 5, price: 14770000, body: "sports", roof: false},
   {id: "car_wexford_L1", brand: "宾俐", brandKey: "wexford", origin: "英国", model: "Batur", tier: 6, price: 13430000, body: "sports"},
+  {id: "car_wexford_6", brand: "宾俐", brandKey: "wexford", origin: "英国", model: "慕尚", tier: 4, price: 6000000, body: "sedan"}, // 设计133
   {id: "car_ashford_2", brand: "阿斯顿·玛丁", brandKey: "ashford", origin: "英国", model: "DBX", tier: 2, price: 1680000, body: "suv"},
   {id: "car_ashford_3", brand: "阿斯顿·玛丁", brandKey: "ashford", origin: "英国", model: "DB12", tier: 3, price: 1780000, body: "sports"},
   {id: "car_ashford_4", brand: "阿斯顿·玛丁", brandKey: "ashford", origin: "英国", model: "Vanquish", tier: 4, price: 2890000, body: "sports"},
@@ -57,6 +63,10 @@ export const CARS = [
   {id: "car_regent_L1", brand: "劳司莱斯", brandKey: "regent", origin: "英国", model: "Sweptail", tier: 6, price: 87270000, body: "sports"},
   {id: "car_regent_L2", brand: "劳司莱斯", brandKey: "regent", origin: "英国", model: "Arcadia Droptail", tier: 6, price: 208100000, body: "sports", roof: false},
   {id: "car_regent_L3", brand: "劳司莱斯", brandKey: "regent", origin: "英国", model: "La Rose Noire Droptail", tier: 6, price: 201380000, body: "sports", roof: false},
+  {id: "car_regent_6", brand: "劳司莱斯", brandKey: "regent", origin: "英国", model: "幻影 加长版", tier: 4, price: 9000000, body: "sedan"}, // 设计133b
+  {id: "car_regent_7", brand: "劳司莱斯", brandKey: "regent", origin: "英国", model: "闪灵 Black Badge", tier: 4, price: 18000000, body: "sports"}, // 设计133b
+  {id: "car_regent_8", brand: "劳司莱斯", brandKey: "regent", origin: "英国", model: "幻影 珠宝定制版", tier: 5, price: 35000000, body: "sedan"}, // 设计133b
+  {id: "car_regent_9", brand: "劳司莱斯", brandKey: "regent", origin: "英国", model: "库里南 珍藏版", tier: 5, price: 28000000, body: "suv"}, // 设计133b
   {id: "car_velocita_1", brand: "法拉俐", brandKey: "velocita", origin: "意大利", model: "Amalfi", tier: 1, price: 1910000, body: "sports"},
   {id: "car_velocita_2", brand: "法拉俐", brandKey: "velocita", origin: "意大利", model: "296 GTB", tier: 2, price: 2470000, body: "sports"},
   {id: "car_velocita_3", brand: "法拉俐", brandKey: "velocita", origin: "意大利", model: "Purosangue", tier: 3, price: 2690000, body: "suv"},
@@ -92,6 +102,10 @@ export const CARS = [
   {id: "car_montclair_5", brand: "布加笛", brandKey: "montclair", origin: "法国", model: "La Voiture Noire", tier: 5, price: 125530000, body: "hyper"},
   {id: "car_montclair_L1", brand: "布加笛", brandKey: "montclair", origin: "法国", model: "Centodieci", tier: 6, price: 60420000, body: "hyper"},
   {id: "car_montclair_L2", brand: "布加笛", brandKey: "montclair", origin: "法国", model: "Bolide", tier: 6, price: 31550000, body: "hyper"},
+  {id: "car_montclair_6", brand: "布加笛", brandKey: "montclair", origin: "法国", model: "Type 35 复刻", tier: 1, price: 3000000, body: "sports"}, // 设计133
+  {id: "car_montclair_7", brand: "布加笛", brandKey: "montclair", origin: "法国", model: "EB110 复刻", tier: 1, price: 4800000, body: "sports"}, // 设计133
+  {id: "car_montclair_8", brand: "布加笛", brandKey: "montclair", origin: "法国", model: "Veyron 16.4", tier: 1, price: 7500000, body: "hyper"}, // 设计133
+  {id: "car_montclair_9", brand: "布加笛", brandKey: "montclair", origin: "法国", model: "Veyron Super Sport", tier: 1, price: 12000000, body: "hyper"}, // 设计133
   {id: "car_vespera_1", brand: "帕加妮", brandKey: "vespera", origin: "意大利", model: "Huayra", tier: 1, price: 20140000, body: "hyper"},
   {id: "car_vespera_2", brand: "帕加妮", brandKey: "vespera", origin: "意大利", model: "Huayra Roadster", tier: 4, price: 23490000, body: "hyper", roof: false},
   {id: "car_vespera_3", brand: "帕加妮", brandKey: "vespera", origin: "意大利", model: "Huayra R", tier: 2, price: 20810000, body: "hyper"},
@@ -106,11 +120,23 @@ export const CARS = [
   {id: "car_strela_3", brand: "丽马克", brandKey: "strela", origin: "克罗地亚", model: "Nevera R", tier: 4, price: 16780000, body: "hyper"},
   {id: "car_strela_4", brand: "丽马克", brandKey: "strela", origin: "克罗地亚", model: "Nevera 时间攻击版", tier: 3, price: 16110000, body: "hyper"},
   {id: "car_strela_5", brand: "丽马克", brandKey: "strela", origin: "克罗地亚", model: "Nevera 纪录版", tier: 5, price: 18800000, body: "hyper"},
+  {id: "car_strela_6", brand: "丽马克", brandKey: "strela", origin: "克罗地亚", model: "Verne 出行版", tier: 1, price: 1800000, body: "sedan"}, // 设计133
+  {id: "car_strela_7", brand: "丽马克", brandKey: "strela", origin: "克罗地亚", model: "Verne 豪华版", tier: 1, price: 2800000, body: "sedan"}, // 设计133
+  {id: "car_strela_8", brand: "丽马克", brandKey: "strela", origin: "克罗地亚", model: "Verne 定制版", tier: 1, price: 4000000, body: "sedan"}, // 设计133
   {id: "car_elmore_5", brand: "路特思", brandKey: "elmore", origin: "英国", model: "Evija", tier: 5, price: 15440000, body: "hyper"},
+  {id: "car_elmore_6", brand: "路特思", brandKey: "elmore", origin: "英国", model: "Eletre R", tier: 1, price: 4500000, body: "suv"}, // 设计133
+  {id: "car_elmore_7", brand: "路特思", brandKey: "elmore", origin: "英国", model: "Emeya R", tier: 2, price: 4800000, body: "sedan"}, // 设计133
+  {id: "car_elmore_8", brand: "路特思", brandKey: "elmore", origin: "英国", model: "Type 66 赛道版", tier: 3, price: 9000000, body: "hyper"}, // 设计133
   {id: "car_vanguard_2", brand: "轩尼施", brandKey: "vanguard", origin: "美国", model: "Venom F5 敞篷", tier: 4, price: 20140000, body: "hyper", roof: false},
   {id: "car_vanguard_3", brand: "轩尼施", brandKey: "vanguard", origin: "美国", model: "Tuatara", tier: 2, price: 13430000, body: "hyper"},
   {id: "car_vanguard_4", brand: "轩尼施", brandKey: "vanguard", origin: "美国", model: "Venom F5 Revolution", tier: 3, price: 18120000, body: "hyper"},
+  {id: "car_vanguard_5", brand: "轩尼施", brandKey: "vanguard", origin: "美国", model: "Velociraptor 6×6", tier: 1, price: 4000000, body: "suv"}, // 设计133
+  {id: "car_vanguard_6", brand: "轩尼施", brandKey: "vanguard", origin: "美国", model: "Mammoth", tier: 1, price: 4800000, body: "suv"}, // 设计133
+  {id: "car_vanguard_7", brand: "轩尼施", brandKey: "vanguard", origin: "美国", model: "Venom GT 敞篷", tier: 2, price: 8500000, body: "hyper", roof: false}, // 设计133
   {id: "car_hongyun_5", brand: "红琪", brandKey: "hongyun", origin: "中国", model: "L5", tier: 5, price: 5000000, body: "sedan"},
+  {id: "car_hongyun_1", brand: "红琪", brandKey: "hongyun", origin: "中国", model: "H9", tier: 1, price: 500000, body: "sedan"}, // 设计133
+  {id: "car_hongyun_2", brand: "红琪", brandKey: "hongyun", origin: "中国", model: "国雅", tier: 2, price: 1500000, body: "suv"}, // 设计133
+  {id: "car_hongyun_3", brand: "红琪", brandKey: "hongyun", origin: "中国", model: "国耀", tier: 3, price: 3200000, body: "sedan"}, // 设计133
   {id: "car_murray_L1", brand: "戈登·穆瑞", brandKey: "murray", origin: "英国", model: "T.33", tier: 6, price: 12420000, body: "hyper"},
   {id: "car_murray_L2", brand: "戈登·穆瑞", brandKey: "murray", origin: "英国", model: "T.50", tier: 6, price: 20810000, body: "hyper"},
   {id: "car_murray_L3", brand: "戈登·穆瑞", brandKey: "murray", origin: "英国", model: "T.50s Niki Lauda", tier: 6, price: 28870000, body: "hyper"},
