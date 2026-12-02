@@ -2,16 +2,16 @@
 // 每一项：attrs 看哪几项（多项取平均）、name 名字、post 在什么职位才生效（null = 任何时候都算）、need 没生效时写的「当上 X 后」、
 // val(A, ctx) → 显示的值（A = 假设的属性，ctx = { eff 职位效率 }）。升级框拿「前 → 后」，培养页「?」列整张表。
 // 改了游戏里的公式，这里要跟着改（test/secfx.test.mjs 拿真函数对过几项）。
-import { attrs as secAttrs, postOfSec, kindOf, efficiency, postAttrs, bestFor } from './posts.js?v=374936af';
-import { MANAGE_CFG } from './manage.js?v=374936af';
-import { WAR } from './war.js?v=374936af';
-import { AGENDA_CFG, scheduler } from './agenda.js?v=374936af';
-import { TECH_CFG } from './tech.js?v=374936af';
-import P from '../config/posts.json?v=374936af' with { type: 'json' };
-import LX from '../config/luxury.json?v=374936af' with { type: 'json' };
-import AU from '../config/auction.json?v=374936af' with { type: 'json' };
-import NG from '../config/negotiate.json?v=374936af' with { type: 'json' };
-import { SCFG as STK_CFG, seeCount as seeN } from './stocks.js?v=374936af';   // 设计54 看得到几只
+import { attrs as secAttrs, postOfSec, kindOf, efficiency, postAttrs, bestFor, salaryAt as salaryAtPO } from './posts.js?v=52950e85';
+import { MANAGE_CFG } from './manage.js?v=52950e85';
+import { WAR } from './war.js?v=52950e85';
+import { AGENDA_CFG, scheduler } from './agenda.js?v=52950e85';
+import { TECH_CFG } from './tech.js?v=52950e85';
+import P from '../config/posts.json?v=52950e85' with { type: 'json' };
+import LX from '../config/luxury.json?v=52950e85' with { type: 'json' };
+import AU from '../config/auction.json?v=52950e85' with { type: 'json' };
+import NG from '../config/negotiate.json?v=52950e85' with { type: 'json' };
+import { SCFG as STK_CFG, seeCount as seeN } from './stocks.js?v=52950e85';   // 设计54 看得到几只
 
 export const ATTR_NAME = { charm: '魅力', wit: '智慧', social: '交际', manage: '管理' };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -26,12 +26,12 @@ export const EFFECTS = [
   // —— 工资（四项都算，属性越高要得越多）——
   { attrs: ['charm', 'wit', 'social', 'manage'], post: null, name: '要的月薪（市场价）', val: (A, c) => salaryAt(c.s, c.id, A) },
   // —— 店长（这条线）——
-  { attrs: ['manage'], post: 'manager', need: '当上店长后', name: '这条线利润（经营加成）', val: (A, c) => `+${pct(avg(A, postAttrs(c.key || 'manager')) / 100 * c.eff * (P.manager.bonusK ?? 1))}` }, // 设计114
-  { attrs: ['manage'], post: 'manager', need: '当上店长后', name: '每天自动砍价、拉熟客的效果', val: (A) => { const M = MANAGE_CFG.auto; return pct((M.base + A.manage / M.per) * (1 + A.manage / M.secPer)); } },
-  { attrs: ['manage'], post: 'manager', need: '当上店长后', name: '月底出事故', val: (A) => (A.manage < P.manager.accidentBelow ? `管理到 ${P.manager.accidentBelow} 就不会（还差 ${P.manager.accidentBelow - A.manage}）` : '已经不会') },
-  { attrs: ['manage'], post: 'manager', need: '当上店长后', name: '后期大项目主持更顺（所有店长的管理平均）', val: () => '' },
-  { attrs: ['wit'], post: 'manager_tech', need: '当上科技店长后', name: '研发做成的把握', val: (A) => `+${pct(A.wit / 100 * TECH_CFG.quality.witK, 0)}` },
-  { attrs: ['charm'], post: 'manager_media', need: '当上娱乐传媒店长后', name: '电影 / 剧的票房', val: (A) => `+${pct(A.charm / 200, 0)}` },
+  { attrs: ['manage'], post: 'manager', need: '当上总经理后', name: '这条线利润（经营加成）', val: (A, c) => `+${pct(avg(A, postAttrs(c.key || 'manager')) / 100 * c.eff * (P.manager.bonusK ?? 1))}` }, // 设计114
+  { attrs: ['manage'], post: 'manager', need: '当上总经理后', name: '每天自动砍价、拉熟客的效果', val: (A) => { const M = MANAGE_CFG.auto; return pct((M.base + A.manage / M.per) * (1 + A.manage / M.secPer)); } },
+  { attrs: ['manage'], post: 'manager', need: '当上总经理后', name: '月底出事故', val: (A) => (A.manage < P.manager.accidentBelow ? `管理到 ${P.manager.accidentBelow} 就不会（还差 ${P.manager.accidentBelow - A.manage}）` : '已经不会') },
+  { attrs: ['manage'], post: 'manager', need: '当上总经理后', name: '后期大项目主持更顺（所有总经理的管理平均）', val: () => '' },
+  { attrs: ['wit'], post: 'manager_tech', need: '当上科技总经理后', name: '研发做成的把握', val: (A) => `+${pct(A.wit / 100 * TECH_CFG.quality.witK, 0)}` },
+  { attrs: ['charm'], post: 'manager_media', need: '当上娱乐传媒总经理后', name: '电影 / 剧的票房', val: (A) => `+${pct(A.charm / 200, 0)}` },
   // —— 其他职位 ——
   { attrs: ['manage', 'social'], post: 'steward', need: '当上资产管家后', name: '车房飞机的持有成本', val: (A, c) => mul(1 - avg(A, ['manage', 'social']) / 100 * c.eff * P.steward.upkeepK, 3) },
   { attrs: ['social'], post: 'steward', need: '当上资产管家后', name: '资产卖回价', val: (A) => `买价的 ${pct(P.steward.sellBase + Math.min(1, A.social / 100) * P.steward.sellK, 0)}` },
@@ -66,9 +66,8 @@ export const EFFECTS = [
 function salaryAt(s, id, A) {
   if (!s || !id) return '';
   if (!s.title && P.starterSalary) return '打工人阶段固定';
-  const key = postOfSec(s, id); const kind = key ? kindOf(key) : null; const ks = postAttrs(key);
-  const base = kind ? P.posts[kind].base : P.assistantBase; const k = P.salaryAttrBase + avg(A, ks) / 100 * P.salaryAttrK;
-  return `¥${(Math.round(base * k * (P.scaleByTitle[s.title] ?? 1) / 10) * 10).toLocaleString()}`;
+  const key = postOfSec(s, id); const ks = postAttrs(key); // 设计136：按 posts.salaryAt 算（满分月薪[称号] × 属性系数 × 有没有职位）
+  return `¥${salaryAtPO(s.title, avg(A, ks), !!key).toLocaleString()}`;
 }
 /** 她现在是不是在这一项要的职位上；返回 { on, eff } */
 function where(s, id, post) {

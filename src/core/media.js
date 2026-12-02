@@ -1,18 +1,18 @@
 // 娱乐传媒（设计125）：MCN 公司签约网红。签约费一次付、永久有效，每个月按档带来基础净利（加成照设计114 加在利润上）；
 // 每升一级多一个名额，样子决定能签的档次；每天 0 点（手机本地时间）市场刷 6 位；解约签约费不退。投拍电影 / 电视剧去掉。
 // 不 import economy
-import M from '../config/media.json?v=374936af' with { type: 'json' };
-import { pay } from './ledger.js?v=374936af';
-import { payTaxItem } from './companytax.js?v=374936af';
-import { lookOf } from './staff.js?v=374936af';
-import { holder, isSec } from './posts.js?v=374936af';
-import { MONTH_MS, monthIndex } from './gametime.js?v=374936af';
-import { credit } from './credit.js?v=374936af';
-import { whyCushion } from './cashflow.js?v=374936af';
-import * as LD from './ladder.js?v=374936af';
-import { v1Line } from './v1lines.js?v=374936af'; // 人物03：签到顶流时传媒店长说
-import { addMsg } from './inbox.js?v=374936af';
-import { SEC_BY_ID } from '../config/secretaries.js?v=374936af';
+import M from '../config/media.json?v=52950e85' with { type: 'json' };
+import { pay } from './ledger.js?v=52950e85';
+import { payTaxItem } from './companytax.js?v=52950e85';
+import { lookOf } from './staff.js?v=52950e85';
+import { holder, isSec } from './posts.js?v=52950e85';
+import { MONTH_MS, monthIndex } from './gametime.js?v=52950e85';
+import { credit } from './credit.js?v=52950e85';
+import { whyCushion } from './cashflow.js?v=52950e85';
+import * as LD from './ladder.js?v=52950e85';
+import { v1Line } from './v1lines.js?v=52950e85'; // 人物03：签到顶流时传媒店长说
+import { addMsg } from './inbox.js?v=52950e85';
+import { SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
 const DING = { 元气: '老板！我们签到{网红}啦！好厉害！', 知性: '顶流{网红}签下来了，合同我核过了。', 高冷: '{网红}，签了。', 绿茶: '{网红}签下来了呢……不过老板可不许只看她哦～', 傲娇: '哼，{网红}签了。顶流而已。', 清冷: '{网红}，签约完成。', 天然呆: '欸！{网红}要来我们公司了吗！', 妩媚: '{网红}签下来了呢，老板眼光真好……人家吃醋了。' };
 /** 签到顶流时传媒店长说的话（人物03 V1台词「顶流」，没有她的按 8 种性格草稿）；没有店长返回 null */
 export function dingLine(s, name, rnd = Math.random) { const who = holder(s, 'manager_media'); if (!isSec(who) || !s.secs || !s.secs[who]) return null; const ty = (SEC_BY_ID[who] || {}).type; return { who, text: v1Line('顶流', null, who, { 网红: name }, DING[ty] || DING.知性, rnd) }; }

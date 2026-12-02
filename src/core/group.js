@@ -1,18 +1,19 @@
 // 集团架构和节税（第 3-06 项，设计23 第六节）：控股公司 + 子公司、个人持股平台、高新技术企业、境外红筹架构、集团合并报表
 // 企业所得税按子公司各算（companytax.quarterTax 的挂钩 setCitHook；年度汇算 fiscal.setAnnualHook）
-import * as BK from './books.js?v=374936af';   // 设计79 第三版
-import CFG from '../config/group.json?v=374936af' with { type: 'json' };
-import { pay, receive, canPay } from './ledger.js?v=374936af';
-import { addContract } from './contracts.js?v=374936af';
-import { MONTH_MS, YEAR_MS, monthIndex } from './gametime.js?v=374936af';
-import { TAX, setCitHook } from './companytax.js?v=374936af';
-import * as CT from './companytax.js?v=374936af';   // 设计93 挂钩（开发1）
-import { taxRec, setAnnualHook } from './fiscal.js?v=374936af';
-import { gm } from './calib.js?v=374936af';
-import { addMsg } from './inbox.js?v=374936af';
-import { holder, isSec } from './posts.js?v=374936af';
-import { IND_BY_ID } from '../config/industries.js?v=374936af';
-import { liveProducts } from './tech.js?v=374936af';
+import * as BK from './books.js?v=52950e85';   // 设计79 第三版
+import CFG from '../config/group.json?v=52950e85' with { type: 'json' };
+import { pay, receive, canPay } from './ledger.js?v=52950e85';
+import { addContract } from './contracts.js?v=52950e85';
+import { MONTH_MS, YEAR_MS, monthIndex } from './gametime.js?v=52950e85';
+import { TAX, setCitHook } from './companytax.js?v=52950e85';
+import * as CT from './companytax.js?v=52950e85';   // 设计93 挂钩（开发1）
+import { taxRec, setAnnualHook } from './fiscal.js?v=52950e85';
+import { gm } from './calib.js?v=52950e85';
+import { addMsg } from './inbox.js?v=52950e85';
+import { addLoadFix } from './loadfix.js?v=52950e85';
+import { holder, isSec } from './posts.js?v=52950e85';
+import { IND_BY_ID } from '../config/industries.js?v=52950e85';
+import { liveProducts } from './tech.js?v=52950e85';
 
 export const GCFG = CFG;
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -20,7 +21,7 @@ const fmt = (n) => (Math.abs(n) >= 1e8 ? `${+(n / 1e8).toFixed(2)}亿` : Math.ab
 const cfoBy = (s) => { const m = holder(s, 'cfo'); return isSec(m) ? m : ''; };
 const sum = (o) => Object.values(o || {}).reduce((a, x) => a + x, 0);
 
-/** 存档 s.group：{ holding: { at, ready }, platform: { at, ready }, hitech: { at, ready, from, until, scope }, red: { step, at, done: [] }, ytd: { 实体: 应纳税所得额 }, feeMonth, lastQ: [...] } */
+/** 存档 s.group：{ holding: { at, ready }, hitech: { at, ready, from, until, scope }, red: { step, at, done: [] }, ytd: { 实体: 应纳税所得额 }, feeMonth, lastQ: [...] } */
 export function grp(s) { const g = (s.group = s.group || {}); g.ytd = g.ytd || {}; g.red = g.red || { done: [] }; return g; }
 export const baseName = (s) => (String(s.companyName || '').replace(/(股份)?(有限责任公司|有限公司|集团|公司)$/, '').replace(/(商贸|实业|贸易|控股|科技)$/, '') || '我的');
 export const holdingName = (s) => `${baseName(s)}控股集团有限公司`;
@@ -32,7 +33,6 @@ export function entityName(s, id) {
   return `${baseName(s)}实业有限公司`;
 }
 export const holdingReady = (s) => !!(s.group && s.group.holding && s.group.holding.ready);
-export const platformReady = (s) => !!(s.group && s.group.platform && s.group.platform.ready);
 export const redchipDone = (s) => !!(s.group && s.group.red && CFG.redchip.steps.every((x) => s.group.red.done.includes(x.key)));   // 设计30 删了香港那一步：旧档 done 里多一个 hk 也算搭好
 export function hitechActive(s, t = Date.now()) { const h = s.group && s.group.hitech; return !!(h && h.ready && t < h.until); }
 const lines = (s) => Object.keys(s.inds || {}).filter((id) => IND_BY_ID[id]);
@@ -53,18 +53,8 @@ export function startHolding(s, t) {
   grp(s).holding = { at: t + CFG.holding.months * MONTH_MS, from: t, ready: false, contract: ct.no };
   return { ok: true, at: grp(s).holding.at };
 }
-// ---------- 个人持股平台（激励池放进有限合伙，3-03 用） ----------
-export function whyNotPlatform(s) {
-  if (s.group && s.group.platform) return platformReady(s) ? '已经设好了' : '正在办';
-  if (!holdingReady(s)) return '先成立控股公司';
-  if (!canPay(s, 'company', CFG.platform.fee)) return '公司账户不够';
-  return null;
-}
-export function startPlatform(s, t) {
-  const why = whyNotPlatform(s); if (why) return { ok: false, why };
-  pay(s, { wallet: 'company', cat: 'filing', amount: CFG.platform.fee, party: '律师事务所', by: cfoBy(s), note: `设立${baseName(s)}${CFG.platform.name}` }, t); CT.deduct(s, CFG.platform.fee); /* 设计93：中介费税前扣 */
-  grp(s).platform = { at: t + CFG.platform.months * MONTH_MS, from: t, ready: false }; return { ok: true };
-}
+// 设计136 收尾：员工持股平台（放激励池的有限合伙）去掉；老存档设过的读档删掉，花的钱不退，不发消息
+addLoadFix((s) => { if (s.group && s.group.platform) delete s.group.platform; });
 // ---------- 高新技术企业 ----------
 /** 近 12 个游戏月：研发费用、科技收入、全公司收入 */
 export function hitechCheck(s, t) {
@@ -175,7 +165,6 @@ export function tick(s, t) {
   if (!s.group) return [];
   const g = grp(s); const out = [];
   if (g.holding && !g.holding.ready && t >= g.holding.at) { g.holding.ready = true; g.feeMonth = monthIndex(s, t); out.push(`${holdingName(s)}成立了：${lines(s).length} 家子公司各自报税，子公司之间分红免企业所得税`); }
-  if (g.platform && !g.platform.ready && t >= g.platform.at) { g.platform.ready = true; out.push(`${baseName(s)}${CFG.platform.name}设好了：激励池放进合伙企业`); }
   if (g.hitech && !g.hitech.ready && t >= g.hitech.at) { g.hitech.ready = true; g.hitech.until = g.hitech.at + gm(CFG.hitech.realYears * 12) * MONTH_MS; out.push(`高新技术企业认定通过：${g.hitech.scope === 'sub' ? entityName(s, 'tech') : '公司'}企业所得税 15%（${Math.round(gm(CFG.hitech.realYears * 12) * 10) / 10} 个游戏月后要重新认定）`); }
   const R = g.red; if (R.step && t >= R.at) { const st = CFG.redchip.steps.find((x) => x.key === R.step); R.done.push(R.step); R.step = null; out.push(`红筹架构：${st.name}办好了${redchipDone(s) ? '（全部搭好，可以走红筹分红，也能去港股、纳斯达克上市）' : ''}`); }
   if (holdingReady(s)) {

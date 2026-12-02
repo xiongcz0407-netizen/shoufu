@@ -1,18 +1,18 @@
 // 「资产 → 码头」（第 2-11 项）：上展示（码头背景 + 最贵的那艘）下列表；点一艘 → 详情（参数、编号、税单、包租、卖回）；
 // 「去买游艇」→ 船厂（现货 / 订单配额 / 邀请 / 定制委托）→ 合同 → 签字付款（合同 + 报关单 + 登记证书进档案柜）
-import * as YT from '../core/yacht.js?v=374936af';
-import * as PW from '../core/postwork.js?v=374936af';
-import * as INB from '../core/inbox.js?v=374936af';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=374936af';
-import { asset, hasAsset } from '../platform/assets.js?v=374936af';
-import { game } from '../game.js?v=374936af';
-import { now } from '../core/clock.js?v=374936af';
-import { h, openPanel, toast, liveRender } from './dom.js?v=374936af';
-import { openFull } from './shell.js?v=374936af';
-import { openContract } from './contract.js?v=374936af';
-import { nextContractNo } from '../core/contracts.js?v=374936af';
-import { showcase } from './assets.js?v=374936af';
-import * as BI from './brandinv.js?v=374936af'; // 设计35 第九节 品牌邀请不过期
+import * as YT from '../core/yacht.js?v=52950e85';
+import * as PW from '../core/postwork.js?v=52950e85'; import { rentNote } from './assets.js?v=52950e85'; // 设计137
+import * as INB from '../core/inbox.js?v=52950e85';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=52950e85';
+import { asset, hasAsset } from '../platform/assets.js?v=52950e85';
+import { game } from '../game.js?v=52950e85';
+import { now } from '../core/clock.js?v=52950e85';
+import { h, openPanel, toast, liveRender } from './dom.js?v=52950e85';
+import { openFull } from './shell.js?v=52950e85';
+import { openContract } from './contract.js?v=52950e85';
+import { nextContractNo } from '../core/contracts.js?v=52950e85';
+import { showcase } from './assets.js?v=52950e85';
+import * as BI from './brandinv.js?v=52950e85'; // 设计35 第九节 品牌邀请不过期
 
 const TIER = ['', '入门', '中档', '高档', '顶级', '顶级'];
 const imgPath = (y) => `assets/yacht/${y.id}.webp`;
@@ -37,7 +37,7 @@ export function renderYachtTab(wrap, redraw) {
   stage.innerHTML = list.length ? `${full ? '' : `<div class="as-hero ${frame(list[0])}">${pic(list[0], 'as-hero-img')}</div>`}<div class="as-hero-name">${YT.label(list[0])} ${badges(list[0])}</div>` : '<div class="as-empty">码头还是空的</div>';
   if (list.length) stage.onclick = () => showcase(list[0]);
   wrap.appendChild(stage);
-  if (list.length) wrap.appendChild(h('div', 'tr-gain', `游艇 ${list.length} 艘　每年维护托管 <b class="neg">${fmtMoney(YT.upkeepYearAll(s))}</b>　包租中 ${list.filter((y) => PW.isRented(s, y.id)).length} 艘`));
+  if (list.length) wrap.appendChild(h('div', 'tr-gain', `游艇 ${list.length} 艘　每年维护托管 <b class="neg">${fmtMoney(YT.upkeepYearAll(s))}</b>　包租中 ${list.filter((y) => PW.isRented(s, y.id, now())).length} 艘`));
   const grid = h('div', 'as-grid');
   for (const y of list) {
     const c = h('button', 'as-card ' + frame(y), `${pic(y)}${badges(y)}<b>${YT.label(y)}</b><small>${noText(y, meta[y.id])}${y.len} 米 · 卖回 ${fmtMoney(YT.sellPrice(s, y.id))}</small>${PW.isRented(s, y.id) ? '<em class="rented">包租中</em>' : ''}`);
@@ -62,9 +62,8 @@ function openYacht(id, done) {
         <div><span>每年维护托管</span><b>${fmtMoney(YT.upkeepYear(s, id))}</b></div><div><span>包租年收入</span><b>${fmtMoney(YT.charterYear(s, id))}</b></div>
         <div><span>合同</span><b>${m.contract || '—'}</b></div><div><span>报关单 / 登记证</span><b>${m.customs || '—'} / ${m.reg || '—'}</b></div>
       </div>
-      ${y.noResale ? `<div class="tr-gain neg">签过不转卖协议：卖回就算违约，${y.brand}（车也一样）以后不再卖给你。</div>` : ''}<div class="tr-gain">维护、船员、泊位托管每年约船价 10%（有资产管家打折）；交给资产管家包租，每月收租金（代扣 20% 个税），包租中的游艇不能拿来约会。卖回按买价 70%（资产管家最高 80%），不交税。</div>
-      <div class="ind-btns" style="margin-top:10px"><button class="btn rent">${rented ? '收回（包租中）' : '交给资产管家包租'}</button><button class="btn sell">卖回 ${fmtMoney(YT.sellPrice(s, id))}</button></div>`;
-    p.body.querySelector('.rent').onclick = () => { const x = YT.setCharter(s, id, !rented); if (!x.ok) toast(x.why); game.changed(); game.save(); render(); };
+      ${y.noResale ? `<div class="tr-gain neg">签过不转卖协议：卖回就算违约，${y.brand}（车也一样）以后不再卖给你。</div>` : ''}<div class="tr-gain">维护、船员、泊位托管每年约船价 10%（有资产管家打折）；有资产管家（秘书）时自动包租，每月收租金（代扣 20% 个税）；拿去约会的那个月不收租。${rentNote(s, id)}卖回按买价 70%（资产管家最高 80%），不交税。</div>
+      <div class="ind-btns" style="margin-top:10px"><button class="btn sell">卖回 ${fmtMoney(YT.sellPrice(s, id))}</button></div>`;
     const sb = p.body.querySelector('.sell');
     sb.onclick = () => {
       if (sb.dataset.sure !== '1') { sb.dataset.sure = '1'; sb.textContent = y.noResale ? `签过不转卖协议：卖了${y.brand}会拉黑（车也买不了），确定？` : `确定卖回？拿 ${fmtMoney(YT.sellPrice(s, id))}`; return; }   // 点两下：确认一次

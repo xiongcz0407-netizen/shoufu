@@ -2,7 +2,7 @@
  "_说明": "秘书职位（设计16）和秘书工资（设计17 第二节），阶段一：店长、财务总监、资产管家 + 外包；阶段二加商务总监（带去商战、谈收购、反击预警、谈融资利率）",
  "posts": {
   "manager": {
-   "name": "店长",
+   "name": "总经理",
    "icon": "icon_post_manager",
    "attrs": [
     "manage"
@@ -73,7 +73,7 @@
  "starterSalary": 5500,
  "salaryAttrBase": 0.6,
  "salaryAttrK": 0.8,
- "_scaleByTitle": "秘书工资规模系数（设计21 第四节）：打工人 0.6（夏芷晴按店员工资）",
+ "_scaleByTitle": "秘书工资规模系数（设计21 第四节）：打工人 0.6（夏芷晴按店员工资）。设计136 起不再用（市场价看 pay.full）",
  "scaleByTitle": [
   0.6,
   1,
@@ -226,5 +226,38 @@
   ]
  },
  "bestBoost": 1.1,
- "_best": "设计99：每人一个擅长职位，6 个总监类各一人不重复，其余 5 人是店长（manager = 便利店、餐饮、服装、地产、物流店长）；设计100：manager_tech / manager_media 留给 s12_wen / s13_bai。坐在对口职位上本事 ×bestBoost；设计117：投融资总监去掉，苏曼琳擅长航天店长 manager_aerospace（设计120）"
+ "_best": "设计99：每人一个擅长职位，6 个总监类各一人不重复，其余 5 人是店长（manager = 便利店、餐饮、服装、地产、物流店长）；设计100：manager_tech / manager_media 留给 s12_wen / s13_bai。坐在对口职位上本事 ×bestBoost；设计117：投融资总监去掉，苏曼琳擅长航天店长 manager_aerospace（设计120）",
+ "pay": {
+  "_说明": "设计136：工资三档 tiers[档] = [工资倍数, 效率]（0 正常、1 高薪、2 顶薪）；市场价 = full[称号] × (0.6 + 主属性/100 × 0.8) ÷ 1.4 × (有职位 1 / 没职位 noPost)，四舍五入到百元，所有职位统一；打工人照旧 starterSalary。各职位 base、assistantBase、scaleByTitle、raise 不再用",
+  "tiers": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1.05
+   ],
+   [
+    3,
+    1.1
+   ]
+  ],
+  "tierNames": [
+   "正常",
+   "高薪",
+   "顶薪"
+  ],
+  "full": [
+   0,
+   20000,
+   50000,
+   150000,
+   400000,
+   800000,
+   1500000,
+   2500000
+  ],
+  "noPost": 0.2
+ }
 }

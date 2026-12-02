@@ -1,17 +1,17 @@
 // 科技（设计20 第二节 3）：产品项目（立项 → 研发 → 上线 → S 曲线 → 止损）、研发费用加计扣除 100%、软件即征即退、联动管理效率 +3%
 // 不 import economy
-import { whyCushion } from './cashflow.js?v=374936af'; // V0.2.3 留够两个月工资
-import T from '../config/tech.json?v=374936af' with { type: 'json' };
-import { headCap, gm } from './calib.js?v=374936af';
-import { pay, receive, canPay } from './ledger.js?v=374936af';
-import { holder, isSec, attrs } from './posts.js?v=374936af';
-import { bossAttrs } from './boss.js?v=374936af';
-import { lookOf, establishment, wage, PAY, onDuty } from './staff.js?v=374936af';
-import { MONTH_MS, monthIndex } from './gametime.js?v=374936af';
-import { addLoadFix } from './loadfix.js?v=374936af';   // 设计109：老存档补收购团队
-import { RIVALS } from '../config/rivals.js?v=374936af';
-import { addMsg } from './inbox.js?v=374936af';
-import * as LD from './ladder.js?v=374936af'; // 设计119
+import { whyCushion } from './cashflow.js?v=52950e85'; // V0.2.3 留够两个月工资
+import T from '../config/tech.json?v=52950e85' with { type: 'json' };
+import { headCap, gm } from './calib.js?v=52950e85';
+import { pay, receive, canPay } from './ledger.js?v=52950e85';
+import { holder, isSec, attrs } from './posts.js?v=52950e85';
+import { bossAttrs, bossEff } from './boss.js?v=52950e85';
+import { lookOf, establishment, wage, PAY, onDuty } from './staff.js?v=52950e85';
+import { MONTH_MS, monthIndex } from './gametime.js?v=52950e85';
+import { addLoadFix } from './loadfix.js?v=52950e85';   // 设计109：老存档补收购团队
+import { RIVALS } from '../config/rivals.js?v=52950e85';
+import { addMsg } from './inbox.js?v=52950e85';
+import * as LD from './ladder.js?v=52950e85'; // 设计119
 export { T as TECH_CFG };
 
 const MIN = 60e3; const MONTH_SEC = MONTH_MS / 1000;
@@ -33,7 +33,7 @@ export function whyNotStart(s, dir) {
 }
 /** 产品成败：产品经理（科技经理）的智慧 + 老板眼光 + 运气（对数正态，社交 / AI 更两极） */
 export function rollQuality(s, dir, rnd = Math.random) {
-  const m = pm(s); const wit = isSec(m) ? attrs(s, m).wit : m ? 40 : 15; const vis = bossAttrs(s).vision || 0;
+  const m = pm(s); const wit = isSec(m) ? attrs(s, m).wit : m ? 40 : 15; const vis = bossEff(s).vision || 0; /* 设计138：换回原始值 */
   const Q = T.quality; const sp = Q.spread[dir] || 1;
   const z = Math.sqrt(-2 * Math.log(1 - rnd() * 0.999999)) * Math.cos(2 * Math.PI * rnd());
   return Math.max(0.02, Q.base * (1 + wit / 100 * Q.witK) * (1 + Math.min(100, vis) / 100 * Q.visionK) * Math.exp(Q.sigma * sp * z - (Q.sigma * sp) ** 2 / 2));

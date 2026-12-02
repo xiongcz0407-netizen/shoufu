@@ -1,43 +1,43 @@
 // 「秘书」页签（设计18 第四节 2）：上面一条培训位、两列卡片（没来的剪影 + 条件）；
-import { takeSecLines, bgKey, ENDING } from '../core/ending.js?v=374936af'; // 设计122
-import { playScene } from './scene.js?v=374936af';
+import { takeSecLines, bgKey, ENDING } from '../core/ending.js?v=52950e85'; // 设计122
+import { playScene } from './scene.js?v=52950e85';
 // 秘书详情全屏：上半立绘、下半面板（资料 | 培养 | 衣柜 | 职位工资），底部动作条（互动 · 送礼 · 约会 · 陪着我）
-import * as BK from '../core/books.js?v=374936af';   // 设计79 第三版
-import * as LV from '../core/love.js?v=374936af';   // 设计56
-import { tokenCard, jewelBoxHtml } from './gift.js?v=374936af';
-import * as CP from '../core/capital.js?v=374936af';
-import { SECRETARIES, SEC_BY_ID, ATTRS } from '../config/secretaries.js?v=374936af';
-import { COURSE_BY_ID } from '../config/courses.js?v=374936af';
-import { outfitsOf, priceOf } from '../config/outfits.js?v=374936af';
-import { IND_BY_ID } from '../config/industries.js?v=374936af';
-import * as S from '../core/secretary.js?v=374936af';
-import * as T from '../core/training.js?v=374936af';
-import { isScouting } from '../core/busy.js?v=374936af'; // V2-08
-import * as STY from '../core/styles.js?v=374936af'; // 设计36 第 4 条：衣柜写衣服名字 + 款式
-import * as O from '../core/outfits.js?v=374936af';
-import * as A from '../core/affection.js?v=374936af';
-import { query } from '../core/ledger.js?v=374936af';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=374936af';
-import { asset } from '../platform/assets.js?v=374936af';
-import { now } from '../core/clock.js?v=374936af';
-import { game } from '../game.js?v=374936af';
-import { h, toast, liveRender } from './dom.js?v=374936af';
-import { openFull, closeTab, goHome } from './shell.js?v=374936af';
-import { switchSecretary, dressUp } from './main-screen.js?v=374936af';
-import { pickSec, renderCourses } from './training.js?v=374936af';
-import { openMall } from './mall.js?v=374936af';
-import { openDate } from './date.js?v=374936af';
-import { createPortrait } from './portrait.js?v=374936af';
-import { openSecFull } from './secfull.js?v=374936af';
-import * as DR from '../core/dress.js?v=374936af';   // 设计74   // 设计66 全屏看她
-import { bgKeyFor } from './main-screen.js?v=374936af';
-import * as PO from '../core/posts.js?v=374936af';
-import { openTab } from './shell.js?v=374936af';
-import { addFavor } from '../core/affection.js?v=374936af';
-import { gameDate, dateText } from '../core/gametime.js?v=374936af'; // 送礼明细的日期
-import * as COUP from '../core/coupon.js?v=374936af'; // 设计39 再聊 5 次（开发2）
-import { privRecordRows } from '../core/privdate.js?v=374936af';   // 设计87 她的记录里私密约会、送你丝袜
-import { openWallet } from './coupon.js?v=374936af'; // 设计39 去卡包买互动券（开发2）
+import * as BK from '../core/books.js?v=52950e85';   // 设计79 第三版
+import * as LV from '../core/love.js?v=52950e85';   // 设计56
+import { tokenCard, jewelBoxHtml } from './gift.js?v=52950e85';
+import { SECRETARIES, SEC_BY_ID, ATTRS } from '../config/secretaries.js?v=52950e85';
+import { COURSE_BY_ID } from '../config/courses.js?v=52950e85';
+import { outfitsOf, priceOf } from '../config/outfits.js?v=52950e85';
+import { IND_BY_ID } from '../config/industries.js?v=52950e85';
+import * as S from '../core/secretary.js?v=52950e85';
+import * as T from '../core/training.js?v=52950e85';
+import { isScouting } from '../core/busy.js?v=52950e85'; // V2-08
+import * as STY from '../core/styles.js?v=52950e85'; // 设计36 第 4 条：衣柜写衣服名字 + 款式
+import * as O from '../core/outfits.js?v=52950e85';
+import * as A from '../core/affection.js?v=52950e85';
+import { query } from '../core/ledger.js?v=52950e85';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=52950e85';
+import { asset } from '../platform/assets.js?v=52950e85';
+import { now } from '../core/clock.js?v=52950e85';
+import { game } from '../game.js?v=52950e85';
+import { h, toast, liveRender } from './dom.js?v=52950e85';
+import { openFull, closeTab, goHome } from './shell.js?v=52950e85';
+import { switchSecretary, dressUp } from './main-screen.js?v=52950e85';
+import { pickSec, renderCourses } from './training.js?v=52950e85';
+import { openMall } from './mall.js?v=52950e85';
+import { openDate } from './date.js?v=52950e85';
+import { createPortrait } from './portrait.js?v=52950e85';
+import { openSecFull } from './secfull.js?v=52950e85';
+import * as DR from '../core/dress.js?v=52950e85';   // 设计74   // 设计66 全屏看她
+import { bgKeyFor } from './main-screen.js?v=52950e85';
+import * as PO from '../core/posts.js?v=52950e85';
+import { tierBlock, workLines } from './posts.js?v=52950e85'; // 设计136 工资三档、设计137 替你做了什么
+import { openTab } from './shell.js?v=52950e85';
+import { addFavor } from '../core/affection.js?v=52950e85';
+import { gameDate, dateText } from '../core/gametime.js?v=52950e85'; // 送礼明细的日期
+import * as COUP from '../core/coupon.js?v=52950e85'; // 设计39 再聊 5 次（开发2）
+import { privRecordRows } from '../core/privdate.js?v=52950e85';   // 设计87 她的记录里私密约会、送你丝袜
+import { openWallet } from './coupon.js?v=52950e85'; // 设计39 去卡包买互动券（开发2）
 
 const BEST_NAME = Object.fromEntries(ATTRS.map((a) => [a.key, a.name]));
 /** 人物02：新类型的标签颜色（天然呆 薄荷绿、妩媚 玫红）；别的类型照旧 */
@@ -179,7 +179,7 @@ function drawInfo(el, id) {
     <div class="sd-rec">
       <div>认识<b>${S.daysKnown(s, id)} 天</b></div><div>互动<b>${r.rec.talks} 次</b></div><div>约会<b>${r.rec.dates} 次</b></div>${privRecordRows(r).map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}
       <div class="sd-gift-n ${g.n ? 'tap' : ''}">送她礼物<b>${g.n} 件${g.n ? ' ›' : ''}</b></div><div>花了<b>${fmtMoney(g.amount)}</b></div><div>买衣服<b>${r.rec.clothes} 件</b></div>
-      <div>职位<b>${post || '没有'}</b></div><div>月薪<b>${fmtMoney(PO.salaryOf(s, id))}</b></div><div>累计工资<b>${fmtMoney(salaryPaid(s, id))}</b></div>${(() => { const w = CP.secWorth(s, id); return w.pct ? `<div>她的身家<b>${fmtMoney(w.total)}</b></div><div>持股 / 期权<b>${(w.pct * 100).toFixed(2)}%</b></div>` : ''; })()}
+      <div>职位<b>${post || '没有'}</b></div><div>月薪<b>${fmtMoney(PO.salaryOf(s, id))}（${PO.tierName(PO.payTier(s, id))}）</b></div><div>累计工资<b>${fmtMoney(salaryPaid(s, id))}</b></div>
       ${r.dateTitle ? '<div>称号<b>心上人</b></div>' : ''}${(() => { const x = s.trip && s.trip.rec && s.trip.rec[id]; return x ? `<div>一起出差<b>${x.n} 次</b></div><div>去过<b>${x.cities.join('、')}</b></div>` : ''; })()}<div>最近约会<b>${r.rec.lastDate ? new Date(r.rec.lastDate).toLocaleDateString('zh-CN') : '还没有'}</b></div>
     </div>
     <div class="sd-rec-title">送过的礼物</div>
@@ -233,19 +233,20 @@ function drawPost(el, id) {
   const s = game.state; const key = PO.postOfSec(s, id); const kind = key ? PO.kindOf(key) : null;
   const st = key ? PO.stat(s, key) : null; const sal = PO.salaryOf(s, id); const mk = PO.marketSalary(s, id);
   const best = PO.bestPostName(PO.bestPostOf(id)); // 设计99：每人一个擅长职位
-  const gain = !st ? '—' : kind === 'manager' ? `+${fmtMoney(st.gain)} / 省 ${fmtMoney(st.save)}` : kind === 'cfo' ? `申报 ${st.filed} 次` : `租金 ${fmtMoney(st.rent)}`;
+  const gain = !st ? '—' : workLines(s, key).map((x) => x.replace(/^!/, '')).join(' · '); void kind; // 设计137：替你做了什么、值多少钱
   const eff = key ? Math.round(PO.efficiency(s, id, key, now()) * 100) : null;
   el.innerHTML = `
     <div class="sum-card">
       <div><small>职位</small><b>${key ? PO.postName(key) : (game.state.current === id ? '日程秘书' : '总裁秘书')}</b></div>
       <div><small>月薪（另付社保 30%）</small><b>${fmtMoney(sal)}</b></div>
-      <div><small>本月为你赚 / 省</small><b class="pos">${gain}</b></div>
+      <div><small>这个月替你做的</small><b class="pos">${gain}</b></div>
       <div><small>累计工资</small><b>${fmtMoney(salaryPaid(s, id))}</b></div>
     </div>
-    <div class="tr-gain">${key ? `效率 ${eff}%（好感信任 ×1.1、知己 ×1.2；冷落 3 天 ×0.7；上课 ×0.5）。` : ''}最适合：<b>${best || '—'}</b> ★（坐这个职位本事 +10%）。市场价月薪 ${fmtMoney(mk)}${mk > sal * 1.1 ? '，比现在高不少，她可能会来谈加薪' : ''}。</div>
-    <div class="ind-btns" style="margin-top:10px"><button class="btn gold go">去「公司 → 职位」安排</button><button class="btn raise">主动加薪 10%</button></div>`;
+    <div class="tr-gain">${key ? `效率 ${eff}%（好感信任 ×1.1、知己 ×1.2；冷落 3 天 ×0.7；上课 ×0.5；工资档 ×1 / 1.05 / 1.1）。` : ''}最适合：<b>${best || '—'}</b> ★（坐这个职位本事 +10%）。市场价月薪 ${fmtMoney(mk)}（跟称号和属性走，月薪 = 市场价 × 档位）。</div>
+    <div class="tier-slot"></div>
+    <div class="ind-btns" style="margin-top:10px"><button class="btn gold go">去「公司 → 职位」安排</button></div>`;
+  el.querySelector('.tier-slot').appendChild(tierBlock(s, id, () => drawPost((el.innerHTML = '', el), id)));
   el.querySelector('.go').onclick = () => { document.querySelector('.full .page-back').click(); openTab('company', 'posts'); };
-  el.querySelector('.raise').onclick = () => { const r = PO.giveRaise(s, id, now(), addFavor); if (!r.ok) { toast(r.why); return; } toast(`月薪涨到 ${fmtMoney(r.salary)}　好感 +5`); game.changed(); game.save(); drawPost((el.innerHTML = '', el), id); };
 }
 
 /** 飘字：放在台词气泡上方，往上飘着消失 */

@@ -1,12 +1,13 @@
 // 约会：地点、花钱、爱慕 / 好感、记录、次数解锁、同一天陪别人
-import { whyEnergy, doEnergy, E_COST } from './manage.js?v=374936af'; // 设计39 约会花精力
-import { DATE_PLACES, PLACE_BY_ID, DATES_PER_DAY, CAR_TIER_LOVE, OTHER_SAME_DAY_LOVE, DATE_MILESTONES } from '../config/dates.js?v=374936af';
-import { ensureSec } from './secretary.js?v=374936af';
-import { addFavor, addLove, daily, markWith, favorMult } from './affection.js?v=374936af';
-import { isTraining } from './training.js?v=374936af';
-import { bump } from './daily.js?v=374936af';
-import { afterDate } from './love.js?v=374936af';   // 设计56 定情信物
-import { pay, receive, accrue, canPay } from './ledger.js?v=374936af';
+import { whyEnergy, doEnergy, E_COST } from './manage.js?v=52950e85'; // 设计39 约会花精力
+import { DATE_PLACES, PLACE_BY_ID, DATES_PER_DAY, CAR_TIER_LOVE, OTHER_SAME_DAY_LOVE, DATE_MILESTONES } from '../config/dates.js?v=52950e85';
+import { ensureSec } from './secretary.js?v=52950e85';
+import { addFavor, addLove, daily, markWith, favorMult } from './affection.js?v=52950e85';
+import { isTraining } from './training.js?v=52950e85';
+import { bump } from './daily.js?v=52950e85';
+import { afterDate } from './love.js?v=52950e85';   // 设计56 定情信物
+import { pay, receive, accrue, canPay } from './ledger.js?v=52950e85';
+import { markUsed } from './rentbusy.js?v=52950e85';
 
 /** 地点的调整（第 2-11 项：自己有游艇就不花租船钱、按档次多加）：fn(s, placeId) → null 或 { price, love, favor, note } */
 const ADJ = [];
@@ -39,7 +40,7 @@ export function goDate(s, id, placeId, t, carTier = 0) {
   const why = whyNotDate(s, id, placeId, t);
   if (why) return { ok: false, why };
   const p = PLACE_BY_ID[placeId]; const r = ensureSec(s, id); const d = daily(s, t); const adj = placeAdj(s, placeId);
-  doEnergy(s, E_COST.date, t);
+  doEnergy(s, E_COST.date, t); if (adj && adj.useId) markUsed(s, adj.useId, t); // 设计137：开去约会的游艇这个月不收租
   pay(s, { wallet: 'personal', cat: 'date', amount: adj ? adj.price : p.price, party: p.name, note: `和${id}约会` }, t);
   const loveN = Math.round((p.love + (CAR_TIER_LOVE[carTier] || 0) + (adj ? adj.love : 0)) * favorMult(s)); // 老板气场也让爱慕涨得快；设计56：只有约会能跨 20 / 40 / 60 / 80（最多 99）
   const { love, favor, milestones, hurt, token } = recordDate(s, id, t, p.name, loveN, p.favor + carTier * 2 + (adj ? adj.favor : 0));

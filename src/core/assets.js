@@ -1,16 +1,16 @@
 // 资产（第 12 项）：车库 / 房产 / 机库。只能个人现金全款，不能贷款、不能抵押
 // 渠道（设计09 第三节）：现货 / 订单（排队）/ 邀请（品牌来电）/ 拍卖 / 定制委托；房子按设计19（验资冻结、四合院拍卖、境外锁）
 // 税费（设计14、设计19）：车辆购置税 + 超豪华车附加 + 上牌；房子契税；飞机关税 + 进口增值税；每年维护 / 物业 / 房产税按秒扣
-import { CARS, PLANES } from '../config/vehicles.js?v=374936af';
-import EST from '../config/estates.json?v=374936af' with { type: 'json' };
-import { CAR_META, TIER_SPEC } from '../config/carmeta.js?v=374936af';
-import { TAX } from './companytax.js?v=374936af';
-import { pay, receive, accrue } from './ledger.js?v=374936af';
-import { YEAR_MS } from './gametime.js?v=374936af';
-import { addContract } from './contracts.js?v=374936af';
-import { stewardSellRate, stewardUpkeepMult, stewardQueueMult } from './posts.js?v=374936af';
-import { bossAttrs } from './boss.js?v=374936af';
-import { taxRec } from './fiscal.js?v=374936af';
+import { CARS, PLANES } from '../config/vehicles.js?v=52950e85';
+import EST from '../config/estates.json?v=52950e85' with { type: 'json' };
+import { CAR_META, TIER_SPEC } from '../config/carmeta.js?v=52950e85';
+import { TAX } from './companytax.js?v=52950e85';
+import { pay, receive, accrue } from './ledger.js?v=52950e85';
+import { YEAR_MS } from './gametime.js?v=52950e85';
+import { addContract } from './contracts.js?v=52950e85';
+import { stewardSellRate, stewardUpkeepMult, stewardQueueMult } from './posts.js?v=52950e85';
+import { bossAttrs } from './boss.js?v=52950e85';
+import { taxRec } from './fiscal.js?v=52950e85';
 
 export const HOUSES = EST.houses;
 const ALL = {};
@@ -40,6 +40,8 @@ const brandCars = (s, it) => g(s).cars.map((id) => ALL[id]).filter((x) => x.bran
 const brandSpend = (s, brandKey) => (s.brandSpend || {})[brandKey] || 0;
 export const blacklisted = (s, it) => !!(s.blacklist && s.blacklist[it.brandKey]);
 
+/** 设计138：车的人脉门槛（分数，原始 40 / 30 / 80 ÷ 满分点 90 × 100 向上取整） */
+const NET = { invite: 45, auction: 34, custom: 89 };
 /** 买之前要先做的：返回差什么（null = 能直接签合同） */
 export function whyNotBuy(s, id, t = Date.now(), { forOrder = false } = {}) {
   const it = ALL[id]; if (!it) return '没有这个';
@@ -59,12 +61,12 @@ export function whyNotBuy(s, id, t = Date.now(), { forOrder = false } = {}) {
       const need = it.brandKey === 'velocita' ? 5 : 3;
       if (brandCars(s, it).length < need) return `邀请：要有${it.brand} ${need} 辆车（现在 ${brandCars(s, it).length}）`;
       if (brandSpend(s, it.brandKey) < 2e7) return `邀请：在${it.brand}累计买满 2000 万（现在 ${fmt(brandSpend(s, it.brandKey))}）`;
-      if (net < 40) return `邀请：人脉 ≥ 40（现在 ${net}）`;
+      if (net < NET.invite) return `邀请：人脉 ≥ ${NET.invite}（现在 ${net}）`;
       if (it.needModel && !brandCars(s, it).some((x) => x.model.includes(it.needModel))) return `邀请：要先有一辆 ${it.needModel}`;
     }
-    if (ch === 'auction' && net < (it.network || 30)) return `拍卖：人脉 ≥ ${it.network || 30} 才收到图录（现在 ${net}）`;
+    if (ch === 'auction' && net < (it.network || NET.auction)) return `拍卖：人脉 ≥ ${it.network || NET.auction} 才收到图录（现在 ${net}）`;
     if (ch === 'custom') {
-      if (net < 80) return `定制委托：人脉 ≥ 80（现在 ${net}）`;
+      if (net < NET.custom) return `定制委托：人脉 ≥ ${NET.custom}（现在 ${net}）`;
       if (brandSpend(s, it.brandKey) < 1e8) return `定制委托：在${it.brand}累计买满 1 亿`;
     }
   }
@@ -133,7 +135,6 @@ export function buy(s, id, t = Date.now(), { price = null, channel = null, skipC
 export const sellPrice = (s, id) => Math.round(((g(s).meta[id] || {}).price || ALL[id].price) * stewardSellRate(s));
 export function sell(s, id, t = Date.now()) {
   const it = ALL[id]; if (!owns(s, id)) return { ok: false, why: '没有这个' };
-  if (s.rented && s.rented[id]) return { ok: false, why: '出租中，先收回' };
   const amt = sellPrice(s, id); const m = g(s).meta[id] || {};
   g(s)[KEY[it.kind]] = g(s)[KEY[it.kind]].filter((x) => x !== id); delete g(s).meta[id];
   receive(s, { wallet: 'personal', cat: 'sell', amount: amt, ref: m.contract || '', note: `卖回 ${label(it)}（不交税）` }, t); // 设计30：海外房子卖了钱也回个人现金

@@ -1,13 +1,13 @@
 // 好感、爱慕、每天互动、送礼、台词触发规则（设计03 第五节）、吃醋 / 冷落
-import { capAdd } from './cap.js?v=374936af';   // 设计79：有上限的列表（config/caps.js）
-import { SEC_BY_ID, SECRETARIES } from '../config/secretaries.js?v=374936af';
-import { GIFT_BY_ID } from '../config/gifts.js?v=374936af';
-import { LINES } from '../config/lines.js?v=374936af';
-import { ensureSec, favorStage, loveStage, FAVOR_MAX, FAVOR_FULL_AT, LOVE_STAGES } from './secretary.js?v=374936af';
-import { bump } from './daily.js?v=374936af';
-import { pay, receive, accrue, canPay } from './ledger.js?v=374936af';
-import LOVE from '../config/love.json?v=374936af' with { type: 'json' };   // 设计56
-import { afterLine } from './afterlines.js?v=374936af';   // 设计89 私密约会第二天的台词
+import { capAdd } from './cap.js?v=52950e85';   // 设计79：有上限的列表（config/caps.js）
+import { SEC_BY_ID, SECRETARIES } from '../config/secretaries.js?v=52950e85';
+import { GIFT_BY_ID } from '../config/gifts.js?v=52950e85';
+import { LINES } from '../config/lines.js?v=52950e85';
+import { ensureSec, favorStage, loveStage, FAVOR_MAX, FAVOR_FULL_AT, LOVE_STAGES } from './secretary.js?v=52950e85';
+import { bump } from './daily.js?v=52950e85';
+import { pay, receive, accrue, canPay } from './ledger.js?v=52950e85';
+import LOVE from '../config/love.json?v=52950e85' with { type: 'json' };   // 设计56
+import { afterLine } from './afterlines.js?v=52950e85';   // 设计89 私密约会第二天的台词
 
 export const DAILY_TALKS = 10;      // 每人每天点她涨好感的次数
 export const TALK_FAVOR = 2;
@@ -27,7 +27,7 @@ export function daily(s, t) {
 /** 老板气场（第 12 项：车 → 气场）让好感涨得快：× (1 + 气场 / 200)；这里先留接口 */
 let auraOf = () => 0;
 export const setAura = (fn) => { auraOf = fn; };
-export const favorMult = (s) => 1 + (auraOf(s) || 0) / 200;
+export const favorMult = (s) => 1 + (auraOf(s) || 0) / 200; // 设计138：auraOf 给的是换回来的原始值（封顶 75，最多 ×1.375）
 const r2 = (v) => Math.round(v * 100) / 100;
 /** 设计56：到了「唯一」（爱慕 100）以后不再掉好感、也不掉爱慕 */
 export const isOnly = (s, id) => !!(s.secs[id] && s.secs[id].love >= 100);

@@ -1,10 +1,10 @@
 // V0.2.5（设计37 第三节）每次升级都告诉玩家：升了什么 / 带来什么（前 → 后）/ 下一步。
 // 自己点的：noteUp 放进 s.upq，界面一个一个弹（ui/upshow.js）。
 // 托管自动升的：noteAuto 攒进 s.upAuto；在线攒满 1 分钟合成一个框，离线回来合成一个汇总（首页弹 + 离开期间账单列一段）。
-import { capAdd } from './cap.js?v=374936af';   // 设计79：有上限的列表（config/caps.js）
-import { IND_BY_ID } from '../config/industries.js?v=374936af';
-import { SEC_BY_ID } from '../config/secretaries.js?v=374936af';
-import { fmtMoney } from './format.js?v=374936af';
+import { capAdd } from './cap.js?v=52950e85';   // 设计79：有上限的列表（config/caps.js）
+import { IND_BY_ID } from '../config/industries.js?v=52950e85';
+import { SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
+import { fmtMoney } from './format.js?v=52950e85';
 
 export const AUTO_MERGE_MS = 60e3;
 /** note = { title, what, fx: [行], next, img?, big?, opened?: [行] } */
@@ -35,7 +35,7 @@ export function summarize(s, A, away) {
   }
   const what = `${away ? '你不在的时候，' : ''}${by}帮你升了：${parts.join('；')}`;
   const fx = r0 > 0 ? [`营业额每天 ${fmtMoney(r0)} → ${fmtMoney(r1)}`] : [];
-  return { title: away ? '你不在的时候' : '托管升级', what, fx, next: '在店长授权里可以关掉自动升级', auto: true };
+  return { title: away ? '你不在的时候' : '托管升级', what, fx, next: '在总经理授权里可以关掉自动升级', auto: true };
 }
 /** 在线：攒满 1 分钟就合成一个框；离线回来（away）马上合成。返回合成的 note（也已放进 s.upq） */
 export function flushAuto(s, t, away = false) {

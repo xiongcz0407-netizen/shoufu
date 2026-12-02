@@ -1,27 +1,27 @@
 // 经济：产钱、升级、分店、派驻、身价、离线收益（纯函数，node 测试能跑）
-import { YEAR_MS } from './gametime.js?v=374936af'; // V0.2.10 一个月 = 现实 12 小时
-import { whyCushion } from './cashflow.js?v=374936af'; // V0.2.3 留够两个月工资（设计35）
-import { INDUSTRIES, IND_BY_ID, SEC_BONUS_PER_POINT, BRANCH_CAP, LOOK3_TITLE } from '../config/industries.js?v=374936af';
-import * as CB from './calib.js?v=374936af';
-import * as LD from './ladder.js?v=374936af'; // 设计119 产业阶梯
-import CAP from '../config/capital.json?v=374936af' with { type: 'json' };
-import TAXC from '../config/tax.json?v=374936af' with { type: 'json' };
-import { TITLES } from '../config/titles.js?v=374936af';
-import { pay, receive, accrue, canPay } from './ledger.js?v=374936af';
-import { staffFactor, staffUp, PAY, estTotal } from './staff.js?v=374936af';
-import { track } from './companytax.js?v=374936af';
-import { payables } from './accrual.js?v=374936af';
-import { visionIncome } from './boss.js?v=374936af';
-import { managerBonus, stat } from './posts.js?v=374936af';
-import { reValue, setReBonusHook } from './realestate.js?v=374936af';
-import { linkCogsMult, fleetValue, logiBase, fleetUpCost, fleetBrCost, fleetGap, buyFleet } from './logistics.js?v=374936af';
-import { techLink, techBase } from './tech.js?v=374936af';
-import { mediaLink, mediaBase } from './media.js?v=374936af';
-import { aeroBase, rndNeed, AERO_CFG } from './aerospace.js?v=374936af'; // 设计120
-import { lineK, lineCities, cityOpen, cityK, cityName, CITY_CFG, canOpenIn, roomCities, pickCity, registerCity, cityCap, cityCount } from './cities.js?v=374936af';
-import { revK, debt } from './rivalry.js?v=374936af';
-import { depositTotal, loanDebt, setNW } from './bank.js?v=374936af';
-import { equityOwed } from './equity.js?v=374936af';
+import { YEAR_MS } from './gametime.js?v=52950e85'; // V0.2.10 一个月 = 现实 12 小时
+import { whyCushion } from './cashflow.js?v=52950e85'; // V0.2.3 留够两个月工资（设计35）
+import { INDUSTRIES, IND_BY_ID, SEC_BONUS_PER_POINT, BRANCH_CAP, LOOK3_TITLE } from '../config/industries.js?v=52950e85';
+import * as CB from './calib.js?v=52950e85';
+import * as LD from './ladder.js?v=52950e85'; // 设计119 产业阶梯
+import CAP from '../config/capital.json?v=52950e85' with { type: 'json' };
+import TAXC from '../config/tax.json?v=52950e85' with { type: 'json' };
+import { TITLES } from '../config/titles.js?v=52950e85';
+import { pay, receive, accrue, canPay } from './ledger.js?v=52950e85';
+import { staffFactor, staffUp, PAY, estTotal } from './staff.js?v=52950e85';
+import { track } from './companytax.js?v=52950e85';
+import { payables } from './accrual.js?v=52950e85';
+import { visionIncome } from './boss.js?v=52950e85';
+import { managerBonus, stat } from './posts.js?v=52950e85';
+import { reValue, setReBonusHook } from './realestate.js?v=52950e85';
+import { linkCogsMult, fleetValue, logiBase, fleetUpCost, fleetBrCost, fleetGap, buyFleet } from './logistics.js?v=52950e85';
+import { techLink, techBase } from './tech.js?v=52950e85';
+import { mediaLink, mediaBase } from './media.js?v=52950e85';
+import { aeroBase, rndNeed, AERO_CFG } from './aerospace.js?v=52950e85'; // 设计120
+import { lineK, lineCities, cityOpen, cityK, cityName, CITY_CFG, canOpenIn, roomCities, pickCity, registerCity, cityCap, cityCount } from './cities.js?v=52950e85';
+import { revK, debt } from './rivalry.js?v=52950e85';
+import { depositTotal, loanDebt, setNW } from './bank.js?v=52950e85';
+import { equityOwed } from './equity.js?v=52950e85';
 
 /** 存档里的产业：{ store: { level, branches, spent, sec, staff, agency, openedAt } } */
 export function newIndustry(t = Date.now()) { return { level: 1, branches: 1, spent: 0, sec: null, staff: {}, agency: {}, openedAt: t }; }
@@ -76,7 +76,7 @@ const LINE_BASE = { logistics: logiBase, tech: techBase, media: mediaBase, aeros
 export function bonusParts(s, id, vm = VALUE_MODE) {
   const cfg = IND_BY_ID[id]; const out = []; if (!cfg) return out;
   const add = (k, name, v) => { if (v && Math.abs(v) > 1e-9) out.push({ k, name, v }); };
-  add('manager', '店长', managerBonus(s, id));
+  add('manager', '总经理', managerBonus(s, id));
   add('vision', '老板眼光', visionIncome(s));
   add('acq', '收购加成', (s.flags && s.flags.indBoost && s.flags.indBoost[id]) || 0);
   add('link', '联动', techLink(s) + mediaLink(s, id) + (1 - linkCogsMult(s, id))); // 科技 +3%、传媒 +5%、物流（原来进货 −2%）+2%
@@ -332,5 +332,5 @@ export function canPromote(s) {
 }
 
 // 资产的验资要看身价（避免互相 import）
-import { setNetWorthFn } from './assets.js?v=374936af';
+import { setNetWorthFn } from './assets.js?v=52950e85';
 setNetWorthFn(netWorth); setNW(netWorth);

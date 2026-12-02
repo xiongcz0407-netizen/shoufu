@@ -1,21 +1,21 @@
 // 财富 → 银行（设计116）：理财为主（4 款稳赚产品，每款封顶跟称号）、贷款一小块（经营贷、开发贷）；股票质押、艺术品质押、私人银行、存款去掉
-import ECO from '../config/economy.json?v=374936af' with { type: 'json' };
+import ECO from '../config/economy.json?v=52950e85' with { type: 'json' };
 const PM = ECO.profitMul;
 /** 利率后面的小字：游戏年利率 = 现实 × 赚钱倍数（验收 2-16b） */
 const rn = (r) => `<small class="rate-note">（游戏年利率；现实 ${(r / PM * 100).toFixed(2).replace(/\.?0+$/, '')}% × 赚钱倍数 ${PM}）</small>`;
-import * as BK from '../core/bank.js?v=374936af';
-import * as RE from '../core/realestate.js?v=374936af';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=374936af';
-import { asset, hasAsset } from '../platform/assets.js?v=374936af';
-import { now } from '../core/clock.js?v=374936af';
-import { game } from '../game.js?v=374936af';
-import { h, openPanel, toast, liveRender } from './dom.js?v=374936af';
-import { hint } from './guide.js?v=374936af';
-import { hintLater } from './guide2.js?v=374936af';
-import { confirmBox } from './confirm.js?v=374936af';
-import { unitAmount } from './unitamt.js?v=374936af'; // 设计103
-import { okToSpend } from './company.js?v=374936af'; // 设计112
-import { MONTH_MS } from '../core/gametime.js?v=374936af'; // 设计37 第一节：游戏样式确认框
+import * as BK from '../core/bank.js?v=52950e85';
+import * as RE from '../core/realestate.js?v=52950e85';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=52950e85';
+import { asset, hasAsset } from '../platform/assets.js?v=52950e85';
+import { now } from '../core/clock.js?v=52950e85';
+import { game } from '../game.js?v=52950e85';
+import { h, openPanel, toast, liveRender } from './dom.js?v=52950e85';
+import { hint } from './guide.js?v=52950e85';
+import { hintLater } from './guide2.js?v=52950e85';
+import { confirmBox } from './confirm.js?v=52950e85';
+import { unitAmount } from './unitamt.js?v=52950e85'; // 设计103
+import { okToSpend } from './company.js?v=52950e85'; // 设计112
+import { MONTH_MS } from '../core/gametime.js?v=52950e85'; // 设计37 第一节：游戏样式确认框
 
 const C = BK.BANK_CFG;
 const logo = (k) => (hasAsset(`assets/org/${C.banks[k].logo}.webp`) ? `<img class="bk-logo" src="${asset(`assets/org/${C.banks[k].logo}.webp`)}" alt="">` : `<div class="bk-logo ph">${C.banks[k].name.slice(0, 2)}</div>`);
@@ -59,8 +59,8 @@ function draw(el) {
     c.querySelector('.rp').onclick = async () => { if (!(await confirmBox({ body: `从公司账户还 ${fmtMoney(l.principal)}？`, title: '提前还贷', ok: '还清' }))) return; const r = BK.repay(s, l.id, now()); toast(r.ok ? '还清了' : r.why); game.changed(); game.save(); };
     el.appendChild(c);
   }
-  const row = h('div', 'tabs'); for (const k of Object.keys(C.banks)) { const b = h('button', 'tab', `${C.banks[k].name} ${pct(BK.rateFor(s, k, 'biz', 1))} 起`); b.onclick = () => openLoan(k); row.appendChild(b); }
-  el.appendChild(row);
+  // 设计140：选银行改竖排（原来横着滑的一排，页面一刷新就缩回最左边）
+  for (const k of Object.keys(C.banks)) { const c = h('div', 'tr-course bank-pick', `${logo(k)}<div style="flex:1"><b>${C.banks[k].name}</b><div class="tr-gain">经营贷 ${pct(BK.rateFor(s, k, 'biz', 1))} 起</div></div><button class="btn gold ln">借款</button>`); c.querySelector('.ln').onclick = () => openLoan(k); el.appendChild(c); }
 }
 /** 买理财：从哪个账户、多少（单位按钮），按钮写「买 ¥X → N 天后拿回 ¥Y」 */
 function openWealth(key) {

@@ -1,30 +1,36 @@
 // 「资产」页签（第 12 项，设计18 第四节 4、设计19）：横滑标签 车库 / 房产 / 机库 / 码头 / 穿戴 / 收藏；
 // 上展示（场景背景 + 最贵的那件）下列表；点一件 → 详情抽屉（参数、编号、买入价 / 卖回价、持有成本、出租、卖回、合同）；
 // 「去买」→ 商店（车：现货 / 订单 / 邀请 / 拍卖 / 定制；房子：上海 / 广州 / 北京 / 深圳 / 香港 / 海外；飞机：现货）
-import { TIER_NAMES } from '../config/vehicles.js?v=374936af';
-import { CHANNEL_NAME } from '../config/carmeta.js?v=374936af';
-import * as AS from '../core/assets.js?v=374936af';
-import * as PW from '../core/postwork.js?v=374936af';
-import { bossAttrs } from '../core/boss.js?v=374936af';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=374936af';
-import { asset, hasAsset } from '../platform/assets.js?v=374936af';
-import { game } from '../game.js?v=374936af';
-import { now } from '../core/clock.js?v=374936af';
-import { h, openPanel, toast, liveRender } from './dom.js?v=374936af';
-import { openFull } from './shell.js?v=374936af';
-import { openContract } from './contract.js?v=374936af';
-import { nextContractNo } from '../core/contracts.js?v=374936af';
-import { renderYachtTab } from './yacht.js?v=374936af';
-import { renderWearTab } from './luxury.js?v=374936af';
-import { renderCollectTab } from './antique.js?v=374936af';
-import { abroadCard } from './offshore.js?v=374936af';
-import { renderAuctionHouse } from './auction.js?v=374936af';
-import * as OFS from '../core/offshore.js?v=374936af';
-import { renderLandmarkGroup } from './landmark.js?v=374936af';
-import * as CF from '../core/carfilter.js?v=374936af';
-import { confirmBox } from './confirm.js?v=374936af'; // 设计37 第一节：游戏样式确认框
+import { TIER_NAMES } from '../config/vehicles.js?v=52950e85';
+import { CHANNEL_NAME } from '../config/carmeta.js?v=52950e85';
+import * as AS from '../core/assets.js?v=52950e85';
+import * as PW from '../core/postwork.js?v=52950e85';
+import { bossAttrs, scoreText } from '../core/boss.js?v=52950e85'; // 设计138 100 分制
+import { fmtMoney, fmtDuration } from '../core/format.js?v=52950e85';
+import { asset, hasAsset } from '../platform/assets.js?v=52950e85';
+import { game } from '../game.js?v=52950e85';
+import { now } from '../core/clock.js?v=52950e85';
+import { h, openPanel, toast, liveRender } from './dom.js?v=52950e85';
+import { openFull } from './shell.js?v=52950e85';
+import { openContract } from './contract.js?v=52950e85';
+import { nextContractNo } from '../core/contracts.js?v=52950e85';
+import { renderYachtTab } from './yacht.js?v=52950e85';
+import { renderWearTab } from './luxury.js?v=52950e85';
+import { renderCollectTab } from './antique.js?v=52950e85';
+import { abroadCard } from './offshore.js?v=52950e85';
+import { renderAuctionHouse } from './auction.js?v=52950e85';
+import * as OFS from '../core/offshore.js?v=52950e85';
+import { renderLandmarkGroup } from './landmark.js?v=52950e85';
+import * as CF from '../core/carfilter.js?v=52950e85';
+import { confirmBox } from './confirm.js?v=52950e85'; // 设计37 第一节：游戏样式确认框
 
 const imgPath = (it) => `assets/${it.kind}/${it.id}.webp`;
+/** 设计137：出租状态只读（有资产管家自动出租；住的那套、这个月约会用过的不租） */
+export function rentNote(s, id) {
+  if (!PW.canRent(s)) return '没有资产管家（秘书），闲置的不会出租。';
+  const x = PW.rentList(s, now()).find((r) => r.id === id); if (!x) return '';
+  return x.home ? '你住在这套，不出租。' : x.busy ? '这个月拿去约会 / 出差了，这个月不收租。' : `资产管家出租中，年租金约 ${fmtMoney(x.year)}。`;
+}
 function pic(it, cls = 'as-img') {
   const p = imgPath(it);
   return hasAsset(p) ? `<img class="${cls}" src="${asset(p)}" alt="">` : `<div class="${cls} as-ph">${it.kind === 'house' ? it.city : it.brand}<small>${it.kind === 'house' ? it.name : it.model}</small></div>`;
@@ -56,11 +62,11 @@ export function renderAssets(body, ctx) {
   const draw = () => {
     const s = game.state; const g = s.garage; wrap.innerHTML = '';
     const all = [...g.cars, ...g.planes, ...g.houses].filter((id) => AS.ITEM[id]);
-    const rent = Object.keys(s.rented || {}).reduce((a, id) => a + (AS.ITEM[id] ? PW.rentYear(s, AS.ITEM[id]) : 0), 0);
+    const rent = PW.rentList(s, now()).filter((x) => x.on && AS.ITEM[x.id]).reduce((a, x) => a + x.year, 0); // 设计137 自动出租
     const b = bossAttrs(s);
     wrap.appendChild(h('div', 'sum-card', `<div><small>资产总值（卖回价）</small><b>${fmtMoney(s.assetValue || 0)}</b></div><div><small>件数</small><b>${all.length + AS.hookCount(s)}</b></div>
       <div><small>每年持有成本</small><b class="neg">${fmtMoney(AS.upkeepYearAll(s))}</b></div><div><small>每年租金</small><b class="pos">${fmtMoney(rent)}</b></div>`));
-    wrap.appendChild(h('div', 'tr-gain', `老板属性：气场 <b>${b.aura}</b>（车、游艇、表、西装）· 人脉 <b>${b.network}</b>（豪宅、收购、游艇、古董）· 眼光 <b>${b.vision}</b>（飞机、分店、称号、古董）　个人现金 ${fmtMoney(s.cash)}${AS.frozen(s) ? `（冻结 ${fmtMoney(AS.frozen(s))}）` : ''}`));
+    wrap.appendChild(h('div', 'tr-gain', `老板属性（100 分制）：气场 <b>${scoreText(b.aura)}</b>（车、游艇、表、西装）· 人脉 <b>${scoreText(b.network)}</b>（豪宅、收购、游艇、古董）· 眼光 <b>${scoreText(b.vision)}</b>（飞机、分店、称号、古董）　个人现金 ${fmtMoney(s.cash)}${AS.frozen(s) ? `（冻结 ${fmtMoney(AS.frozen(s))}）` : ''}`));
     const tabs = h('div', 'as-tabs');
     for (const tb of TABS) { const x = h('button', 'tab' + (tb.key === curTab ? ' on' : '') + (tb.lock ? ' locked' : ''), tb.name + (tb.lock ? ' 🔒' : '')); x.onclick = () => (tb.lock ? toast(tb.lock) : ((curTab = tb.key), draw())); tabs.appendChild(x); }
     wrap.appendChild(tabs);
@@ -106,9 +112,8 @@ function openItem(id, done) {
         <div><span>买入价</span><b>${fmtMoney(m.price || it.price)}</b></div><div><span>卖回价</span><b>${fmtMoney(AS.sellPrice(s, id))}</b></div>
         <div><span>每年持有成本</span><b>${fmtMoney(AS.upkeepYear(s, id))}</b></div><div><span>合同</span><b>${m.contract || '—'}</b></div>
       </div>
-      <div class="tr-gain">卖回按买价 70%（有资产管家最高 80%），不交税${(m.channel === 'invite' || m.channel === 'custom') ? '；<span class="neg">邀请 / 定制买的签过不转卖协议，卖了这个品牌会拉黑</span>' : ''}。车和房子不能贷款、不能抵押。</div>
-      <div class="ind-btns" style="margin-top:10px">${it.kind !== 'car' ? `<button class="btn rent">${PW.isRented(s, id) ? '收回（出租中）' : '交给资产管家出租'}</button>` : ''}<button class="btn sell">卖回 ${fmtMoney(AS.sellPrice(s, id))}</button></div>`;
-    const r = p.body.querySelector('.rent'); if (r) r.onclick = () => { const x = PW.setRent(s, id, !PW.isRented(s, id)); if (!x.ok) toast(x.why); game.changed(); game.save(); render(); };
+      <div class="tr-gain">卖回按买价 70%（有资产管家最高 80%），不交税${(m.channel === 'invite' || m.channel === 'custom') ? '；<span class="neg">邀请 / 定制买的签过不转卖协议，卖了这个品牌会拉黑</span>' : ''}。车和房子不能贷款、不能抵押。${it.kind !== 'car' ? `<br>${rentNote(s, id)}` : ''}</div>
+      <div class="ind-btns" style="margin-top:10px"><button class="btn sell">卖回 ${fmtMoney(AS.sellPrice(s, id))}</button></div>`;
     p.body.querySelector('.sell').onclick = async () => {
       if (!(await confirmBox({ body: `把「${label(it)}」卖回去，拿 ${fmtMoney(AS.sellPrice(s, id))}？`, title: '卖回', ok: '卖', danger: true }))) return;
       const x = AS.sell(s, id, now()); if (!x.ok) { toast(x.why); return; }
@@ -120,7 +125,7 @@ function openItem(id, done) {
 
 /** 商店（全屏）：按渠道 / 城市分段，卡片显示价格、税费合计和条件（不够的灰掉写差什么） */
 export function openShop(kind, done) {
-  setTimeout(() => import('./guide.js?v=374936af').then((g) => g.hint('contract')), 400);
+  setTimeout(() => import('./guide.js?v=52950e85').then((g) => g.hint('contract')), 400);
   const p = openFull(kind === 'house' ? '买房' : kind === 'car' ? '车行' : '飞机');
   const segBar = h('div', 'seg-bar'); const body = h('div', 'page-body');
   p.body.append(segBar, body);

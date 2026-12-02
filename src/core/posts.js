@@ -1,11 +1,11 @@
-// 秘书职位（设计16）和秘书工资（设计17 第二节）：数据、任免、效率、加成、工资、谈加薪
+// 秘书职位（设计16）和秘书工资（设计17 第二节、设计136 三档）：数据、任免、效率、加成、工资
 // 注意：不 import economy（economy 要用这里的店长加成）
-import P from '../config/posts.json?v=374936af' with { type: 'json' };
-import { SEC_BY_ID } from '../config/secretaries.js?v=374936af';
-import { IND_BY_ID } from '../config/industries.js?v=374936af';
-import { MONTH_MS } from './gametime.js?v=374936af';
-import { addMsg } from './inbox.js?v=374936af';
-import { POST_LINES } from '../config/post-lines.js?v=374936af';
+import P from '../config/posts.json?v=52950e85' with { type: 'json' };
+import { SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
+import { IND_BY_ID } from '../config/industries.js?v=52950e85';
+import { MONTH_MS } from './gametime.js?v=52950e85';
+import { addMsg } from './inbox.js?v=52950e85';
+import { POST_LINES } from '../config/post-lines.js?v=52950e85';
 export { P as POSTS_CFG };
 
 export const OUT = 'outsource';
@@ -14,7 +14,7 @@ const nowOf = (s) => (s._t != null ? s._t : Date.now());
 /** 职位 key → 种类：manager_store → manager */
 export const kindOf = (key) => (key.startsWith('manager_') ? 'manager' : key);
 export const indOf = (key) => (key.startsWith('manager_') ? key.slice(8) : null);
-export const postName = (key) => (kindOf(key) === 'manager' ? `店长·${(IND_BY_ID[indOf(key)] || {}).name || ''}` : P.posts[key].name);
+export const postName = (key) => (kindOf(key) === 'manager' ? `${(IND_BY_ID[indOf(key)] || {}).name || ''}总经理` : P.posts[key].name);
 /** 现在有哪些职位（阶段一：每条产业线一个店长、财务总监、资产管家） */
 export function postKeys(s) {
   return ['cfo', 'biz', 'steward', 'invest', 'collector', ...Object.keys(s.inds).map((id) => 'manager_' + id)]; // 总监类放上面，店长按产业排在下面（验收：商务总监要一眼看到）
@@ -60,9 +60,9 @@ export const bestKey = (key) => { const ind = indOf(key); return ind ? (((P.mana
 export const bestFor = (id, key) => (P.best[id] || []).includes(bestKey(key));
 /** 她擅长的职位（每人一个，设计99） */
 export const bestPostOf = (id) => (P.best[id] || [])[0] || null;
-export const bestPostName = (k) => (!k ? '' : k === 'manager' ? '店长' : k.startsWith('manager_') ? `${(IND_BY_ID[indOf(k)] || {}).name || ''}店长` : P.posts[k] ? P.posts[k].name : '');
+export const bestPostName = (k) => (!k ? '' : k === 'manager' ? '总经理' : k.startsWith('manager_') ? `${(IND_BY_ID[indOf(k)] || {}).name || ''}总经理` : P.posts[k] ? P.posts[k].name : '');
 
-/** 效率：好感信任 ×1.1、知己 ×1.2；冷落 3 天 ×0.7；上课 ×0.5；刚换人 10 分钟 ×0.5；拒绝加薪一个游戏月 ×0.9 */
+/** 效率：好感信任 ×1.1、知己 ×1.2；冷落 3 天 ×0.7；上课 ×0.5；刚换人 10 分钟 ×0.5；工资档 ×1 / 1.05 / 1.1（设计136） */
 export function efficiency(s, id, key, t = nowOf(s)) {
   const r = s.secs[id]; if (!r) return 0;
   let e = 1;
@@ -72,8 +72,7 @@ export function efficiency(s, id, key, t = nowOf(s)) {
   if (t - last >= P.neglectDays * DAY && !only) e *= P.neglectEff;
   if ((s.training || []).some((x) => x.sec === id)) e *= P.trainingEff;
   if (key && t - (meta(s, key).since || 0) < P.handoverMin * 60e3) e *= P.handoverEff;
-  if (r.pay && r.pay.sadUntil > t && !only) e *= P.raise.rejectEff;
-  if (s.cap && s.cap.options && s.cap.options[id]) e *= (s.cap.optionEff || 1.1); // 拿了期权（3-03）
+  e *= tierEff(s, id); // 设计136：工资三档（拒绝加薪低落、期权 ×1.1 都去掉了）
   return e;
 }
 /** 职位上的人的本事（0～1.x）= 主属性 / 100 × 效率 × 对口；外包按配置；空缺 0 */
@@ -101,57 +100,58 @@ export function assign(s, key, who, t = nowOf(s)) {
   if (isSec(who)) { if (!s.secs[who]) return { ok: false, why: '没有这个秘书' }; const old = postOfSec(s, who); if (old && old !== key) delete s.positions[old]; }
   if (who) s.positions[key] = who; else delete s.positions[key];
   meta(s, key).since = t;
-  if (isSec(who)) { const r = s.secs[who]; r.salary = marketSalary(s, who); r.pay = r.pay || {}; }
+  if (isSec(who)) { const r = s.secs[who]; r.pay = r.pay || {}; } // 设计136：工资不存死，按市场价 × 档位算
   // 第一轮的派驻字段跟着走（以后删）
   if (indOf(key) && s.inds[indOf(key)]) s.inds[indOf(key)].sec = isSec(who) ? who : null;
   return { ok: true };
 }
 
-/** 秘书市场月薪：基本月薪 × (0.6 + 主属性 / 100 × 0.8) × 公司规模 */
+/** 设计136：秘书市场月薪 = 满分月薪[称号] × (0.6 + 主属性 / 100 × 0.8) ÷ 1.4 × (有职位 1 / 没职位 0.2)，四舍五入到百元；所有职位统一；打工人照旧店员工资 */
 export function marketSalary(s, id) {
   if (!s.title && P.starterSalary) return P.starterSalary; // 打工人阶段：店员工资
-  const key = postOfSec(s, id); const kind = key ? kindOf(key) : null;
-  const base = kind ? P.posts[kind].base : P.assistantBase;
-  const k = P.salaryAttrBase + mainAttr(s, id, key || null) / 100 * P.salaryAttrK;
-  return Math.round(base * k * (P.scaleByTitle[s.title] ?? 1) / 10) * 10;
+  const key = postOfSec(s, id);
+  return salaryAt(s.title, mainAttr(s, id, key || null), !!key);
 }
-/** 她现在的月薪（谈好的；没谈过按市场价） */
-export function salaryOf(s, id) { const r = s.secs[id]; if (!r) return 0; if (!r.salary) r.salary = marketSalary(s, id); return r.salary; }
+/** 按称号、主属性、有没有职位算的市场价（界面「假设属性是 X」也用这个） */
+export function salaryAt(title, attr, hasPost) {
+  const Y = P.pay; const full = Y.full[Math.min(Y.full.length - 1, title || 0)] || 0;
+  const k = (P.salaryAttrBase + Math.min(100, attr) / 100 * P.salaryAttrK) / (P.salaryAttrBase + P.salaryAttrK);
+  return Math.round(full * k * (hasPost ? 1 : Y.noPost) / 100) * 100;
+}
+/** 工资档：0 正常 / 1 高薪 / 2 顶薪 */
+export const payTier = (s, id) => { const r = s.secs && s.secs[id]; const k = r && r.pay ? r.pay.tier | 0 : 0; return Math.max(0, Math.min(P.pay.tiers.length - 1, k)); };
+export const tierName = (k) => P.pay.tierNames[k];
+export const tierEff = (s, id) => P.pay.tiers[payTier(s, id)][1];
+/** 她现在的月薪 = 市场价 × 档位倍数（不存死，市场价变了跟着变） */
+export function salaryOf(s, id) { const r = s.secs[id]; if (!r) return 0; if (!s.title && P.starterSalary) return P.starterSalary * P.pay.tiers[payTier(s, id)][0]; return marketSalary(s, id) * P.pay.tiers[payTier(s, id)][0]; }
+/** 加一档 / 降一档的前后：{ ok, from, to, sal0, sal1, eff0, eff1, extra（每个月多付的） } */
+export function tierPreview(s, id, d) {
+  const k0 = payTier(s, id); const k1 = k0 + d; if (!s.secs[id]) return { ok: false, why: '没有这个秘书' };
+  if (k1 < 0) return { ok: false, why: '已经是正常工资了' }; if (k1 >= P.pay.tiers.length) return { ok: false, why: '已经是顶薪了' };
+  const m = !s.title && P.starterSalary ? P.starterSalary : marketSalary(s, id);
+  const sal0 = m * P.pay.tiers[k0][0]; const sal1 = m * P.pay.tiers[k1][0];
+  return { ok: true, from: k0, to: k1, sal0, sal1, eff0: P.pay.tiers[k0][1], eff1: P.pay.tiers[k1][1], extra: Math.max(0, sal1 - sal0) };
+}
+/** 设计136：调档（加档 / 降档不改好感；加档之前界面先 okToSpend） */
+export function setTier(s, id, d) {
+  const q = tierPreview(s, id, d); if (!q.ok) return q;
+  const r = s.secs[id]; r.pay = r.pay || {}; r.pay.tier = q.to; delete r.salary;
+  return q;
+}
 export const secPayroll = (s) => Object.keys(s.secs).reduce((a, id) => a + salaryOf(s, id), 0);
 
 const lines = (id) => POST_LINES[SEC_BY_ID[id].type] || POST_LINES.元气;
 export const say = (id, k, what = '', x = '') => (lines(id)[k] || '').replace('{what}', what).replace('{x}', x).replace('{n}', SEC_BY_ID[id].name);
 
-/** 属性涨了、市场价比工资高 10% 以上 → 她来谈加薪（请示）；一个月最多一次 */
-export function checkRaises(s, t = nowOf(s)) {
-  const out = [];
-  for (const id of Object.keys(s.secs)) {
-    const r = s.secs[id]; r.pay = r.pay || {};
-    const m = marketSalary(s, id); const cur = salaryOf(s, id);
-    if (m < cur * P.raise.askAbove) continue;
-    if (r.pay.lastAsk && t - r.pay.lastAsk < MONTH_MS) continue;
-    if ((s.inbox || []).some((x) => x.type === 'raise' && x.from === id && x.status === 'open')) continue;
-    r.pay.lastAsk = t;
-    addMsg(s, { kind: 'request', type: 'raise', from: id, title: `${SEC_BY_ID[id].name}想谈加薪：月薪 ${cur} → ${m}`, body: say(id, 'raise'), data: { to: m }, actions: [{ key: 'approve', label: '同意' }, { key: 'reject', label: '拒绝' }] }, t);
-    out.push(id);
-  }
-  return out;
+/** 设计136：谈加薪去掉了；还挂着的加薪请示关掉（读档、月底都跑一次） */
+export function closeRaises(s) {
+  let n = 0; for (const m of s.inbox || []) if (m.type === 'raise' && m.status === 'open') { m.status = 'done'; m.actions = []; n++; }
+  for (const r of Object.values(s.secs || {})) if (r.pay) { delete r.pay.sadUntil; delete r.pay.lastAsk; delete r.pay.lastGive; }
+  return n;
 }
-/** 处理加薪请示 */
-export function answerRaise(s, id, yes, to, t = nowOf(s), addFavor) {
-  const r = s.secs[id]; r.pay = r.pay || {};
-  if (yes) { r.salary = to; addFavor && addFavor(s, id, P.raise.acceptFavor); }
-  else { if ((r.love || 0) < 100) r.pay.sadUntil = t + MONTH_MS; addFavor && addFavor(s, id, P.raise.rejectFavor); }
-  return say(id, yes ? 'yes' : 'no');
-}
-/** 你主动给她加薪 10%（一个游戏月一次） */
-export function giveRaise(s, id, t = nowOf(s), addFavor) {
-  const r = s.secs[id]; r.pay = r.pay || {};
-  if (r.pay.lastGive && t - r.pay.lastGive < MONTH_MS) return { ok: false, why: '这个月已经给她加过了' };
-  r.salary = Math.round(salaryOf(s, id) * (1 + P.raise.giveRate) / 10) * 10; r.pay.lastGive = t;
-  addFavor && addFavor(s, id, P.raise.giveFavor);
-  return { ok: true, salary: r.salary, line: say(id, 'yes') };
-}
-
 /** 本月为你赚 / 省（界面用）：s.postStats[key] = { gain, save, rent, ... } 每月清零 */
-export function stat(s, key) { s.postStats = s.postStats || {}; return (s.postStats[key] = s.postStats[key] || { gain: 0, save: 0, rent: 0, filed: 0 }); }
+export const STAT0 = () => ({ gain: 0, save: 0, rent: 0, filed: 0, filedAmt: 0, late: 0, hints: 0 }); // 设计137：filedAmt 申报金额、late 滞纳金、hints 投资经理看盘提示条数
+export function stat(s, key) { s.postStats = s.postStats || {}; const x = (s.postStats[key] = s.postStats[key] || STAT0()); for (const [k, v] of Object.entries(STAT0())) if (x[k] == null) x[k] = v; return x; }
+
+import { addLoadFix } from './loadfix.js?v=52950e85';
+addLoadFix((s) => { closeRaises(s); for (const r of Object.values(s.secs || {})) delete r.salary; }); // 设计136：老存档的死工资删掉，按市场价 × 档位算

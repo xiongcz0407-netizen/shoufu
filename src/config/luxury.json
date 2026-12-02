@@ -43,7 +43,7 @@
    "price": 20000000,
    "channel": "custom",
    "spend": 50000000,
-   "network": 70,
+   "network": 78,
    "limit": 1,
    "wait": 30
   },
@@ -131,7 +131,7 @@
    "price": 1200000,
    "channel": "alloc",
    "quotaX": 2,
-   "network": 40
+   "network": 45
   },
   {
    "id": "watch_02_5",
@@ -205,7 +205,7 @@
    "price": 30000000,
    "channel": "custom",
    "spend": 50000000,
-   "network": 70,
+   "network": 78,
    "limit": 1,
    "wait": 30
   },
@@ -260,7 +260,7 @@
    "modelEn": "RM 035",
    "price": 1200000,
    "channel": "invite",
-   "network": 30,
+   "network": 34,
    "wait": 15
   },
   {
@@ -272,7 +272,7 @@
    "modelEn": "RM 011",
    "price": 1500000,
    "channel": "invite",
-   "network": 40,
+   "network": 45,
    "wait": 15
   },
   {
@@ -285,7 +285,7 @@
    "price": 8000000,
    "channel": "invite",
    "own": 1,
-   "network": 50,
+   "network": 56,
    "wait": 20,
    "limit": 50
   },
@@ -299,7 +299,7 @@
    "price": 15000000,
    "channel": "invite",
    "own": 2,
-   "network": 60,
+   "network": 67,
    "wait": 25,
    "limit": 5
   },
@@ -346,7 +346,7 @@
    "modelEn": "Daytona Rainbow",
    "price": 3000000,
    "channel": "auction",
-   "network": 50
+   "network": 56
   },
   {
    "id": "watch_06_1",

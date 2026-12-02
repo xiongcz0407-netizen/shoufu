@@ -1,8 +1,8 @@
 // 界面框架（设计18）：首页层 + 页面层叠加；底部 5 页签；二级分段；记住上次分段；逐步开放和锁；红点
-import { asset, hasAsset } from '../platform/assets.js?v=374936af';
-import { onTap } from '../platform/input.js?v=374936af';
-import { game } from '../game.js?v=374936af';
-import { h, toast } from './dom.js?v=374936af';
+import { asset, hasAsset } from '../platform/assets.js?v=52950e85';
+import { onTap } from '../platform/input.js?v=52950e85';
+import { game } from '../game.js?v=52950e85';
+import { h, toast } from './dom.js?v=52950e85';
 
 export const TABS = [
   { key: 'company', name: '公司', icon: 'icon_industry' },

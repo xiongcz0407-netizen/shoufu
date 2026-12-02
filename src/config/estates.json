@@ -254,7 +254,7 @@
   "verifyMin": 0,
   "proofMin": 0,
   "proofNetWorthX": 3,
-  "auctionNetwork": 40,
+  "auctionNetwork": 45,
   "auctionDeposit": 0.1
  },
  "deed": {

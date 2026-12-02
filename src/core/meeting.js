@@ -2,23 +2,23 @@
 // 会上：看各线上周营收 / 利润 / 增长；负责的秘书汇报一句（按她的属性给建议）；把预算（上周利润 10%）分到广告 / 扩张 / 研发 / 人才，到这个游戏周结束都有加成
 // （原来不开会到点按平均分、七折——设计69 作废）。商界名流起改「董事会」，多一项分红 / 回购 / 并购三选一
 // 存档 s.meet = { wk 上次结算到第几周, acc 累计营收进货, base 本周开始时的累计, prev 上周各线营收, cur 这一周的会, fx 这一周的加成, hist 最近几次 }
-import { capAdd } from './cap.js?v=374936af';   // 设计79：有上限的列表（config/caps.js）
-import { setMeetAdHook } from './ads.js?v=374936af'; // V0.2.3
-import { credit } from './credit.js?v=374936af'; // V3-01 亲自拍板攒投入度
-import C from '../config/meeting.json?v=374936af' with { type: 'json' };
-import { IND_BY_ID } from '../config/industries.js?v=374936af';
-import { SEC_BY_ID } from '../config/secretaries.js?v=374936af';
-import { setMeetingHooks, lineNetMonth, industryRevenue } from './economy.js?v=374936af';
-import { staffFactor, setTurnoverHook } from './staff.js?v=374936af';
-import { setAcquireHook } from './battle.js?v=374936af';
-import { setTrackHook, dividend } from './companytax.js?v=374936af';
-import { pay } from './ledger.js?v=374936af';
-import { available } from './accrual.js?v=374936af';
-import { addMsg } from './inbox.js?v=374936af';
-import { holder, isSec, attrs } from './posts.js?v=374936af';
-import { DAY_MS } from './manage.js?v=374936af';
-import { MONTH_MS } from './gametime.js?v=374936af';
-import { pushEvent, closeEvent } from './agenda.js?v=374936af'; // V3-02 经营会也进日程
+import { capAdd } from './cap.js?v=52950e85';   // 设计79：有上限的列表（config/caps.js）
+import { setMeetAdHook } from './ads.js?v=52950e85'; // V0.2.3
+import { credit } from './credit.js?v=52950e85'; // V3-01 亲自拍板攒投入度
+import C from '../config/meeting.json?v=52950e85' with { type: 'json' };
+import { IND_BY_ID } from '../config/industries.js?v=52950e85';
+import { SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
+import { setMeetingHooks, lineNetMonth, industryRevenue } from './economy.js?v=52950e85';
+import { staffFactor, setTurnoverHook } from './staff.js?v=52950e85';
+import { setAcquireHook } from './battle.js?v=52950e85';
+import { setTrackHook, dividend } from './companytax.js?v=52950e85';
+import { pay } from './ledger.js?v=52950e85';
+import { available } from './accrual.js?v=52950e85';
+import { addMsg } from './inbox.js?v=52950e85';
+import { holder, isSec, attrs } from './posts.js?v=52950e85';
+import { DAY_MS } from './manage.js?v=52950e85';
+import { MONTH_MS } from './gametime.js?v=52950e85';
+import { pushEvent, closeEvent } from './agenda.js?v=52950e85'; // V3-02 经营会也进日程
 export { C as MEET_CFG };
 
 const DIRS = Object.keys(C.dirs);
@@ -53,7 +53,7 @@ export function weekStats(s) {
   rows.sort((a, b) => b.rev - a.rev);
   return { rows, rev: r2(rows.reduce((a, r) => a + r.rev, 0)), profit: r2(rows.reduce((a, r) => a + r.profit, 0)) };
 }
-/** 各线负责的秘书汇报一句（店长是秘书的线），按增长 + 她最强的属性给建议 */
+/** 各线负责的秘书汇报一句（总经理是秘书的线），按增长 + 她最强的属性给建议 */
 export function reports(s, st, rnd = Math.random) {
   const out = [];
   for (const r of st.rows) {

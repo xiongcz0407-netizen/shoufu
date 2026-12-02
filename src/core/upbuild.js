@@ -1,14 +1,14 @@
 // V0.2.5（设计37 第三节）店铺升级、换样子、开分店、其他产业线升级的升级框内容：升了什么 / 带来什么（前 → 后）/ 下一步。
 // 自己点的进 s.upq 马上弹；店长托管（by 有值）的攒起来合成（core/upnote.js）。
-import { IND_BY_ID } from '../config/industries.js?v=374936af';
-import { TITLES } from '../config/titles.js?v=374936af';
-import * as E from './economy.js?v=374936af';
-import { estTotal } from './staff.js?v=374936af';
-import { autoOn as hrAuto } from './cashflow.js?v=374936af';
-import { fmtMoney } from './format.js?v=374936af';
-import { noteUp, noteAuto, setRevNow } from './upnote.js?v=374936af';
-import { YEAR_MS } from './gametime.js?v=374936af';
-import LATE from '../config/late.json?v=374936af' with { type: 'json' };
+import { IND_BY_ID } from '../config/industries.js?v=52950e85';
+import { TITLES } from '../config/titles.js?v=52950e85';
+import * as E from './economy.js?v=52950e85';
+import { estTotal } from './staff.js?v=52950e85';
+import { autoOn as hrAuto } from './cashflow.js?v=52950e85';
+import { fmtMoney } from './format.js?v=52950e85';
+import { noteUp, noteAuto, setRevNow } from './upnote.js?v=52950e85';
+import { YEAR_MS } from './gametime.js?v=52950e85';
+import LATE from '../config/late.json?v=52950e85' with { type: 'json' };
 
 const DAY_SEC = YEAR_MS / 360 / 1000;
 /** 这条线每天营业额（按人招满算：升级后编制变大，自动补员会补上） */

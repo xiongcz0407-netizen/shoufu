@@ -1,11 +1,11 @@
 // 公司交税（设计15 第二节 1）：增值税 + 附加每游戏月；企业所得税每游戏季度预缴；分红代扣 20% 个税
-import { capAdd } from './cap.js?v=374936af';   // 设计79：有上限的列表（config/caps.js）
-import * as BK from './books.js?v=374936af';   // 设计79 第三版
-import TAX from '../config/tax.json?v=374936af' with { type: 'json' };
-import { pay, receive, canPay } from './ledger.js?v=374936af';
-import { MONTH_MS } from './gametime.js?v=374936af';
-import { addContract } from './contracts.js?v=374936af';
-import { plOf } from './pl.js?v=374936af';   // 设计93：月度利润按利润表口径
+import { capAdd } from './cap.js?v=52950e85';   // 设计79：有上限的列表（config/caps.js）
+import * as BK from './books.js?v=52950e85';   // 设计79 第三版
+import TAX from '../config/tax.json?v=52950e85' with { type: 'json' };
+import { pay, receive, canPay } from './ledger.js?v=52950e85';
+import { MONTH_MS } from './gametime.js?v=52950e85';
+import { addContract } from './contracts.js?v=52950e85';
+import { plOf } from './pl.js?v=52950e85';   // 设计93：月度利润按利润表口径
 export { TAX };
 
 const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
@@ -40,6 +40,7 @@ export function payTaxItem(s, item, t, by = '') {
   const late = item.dueT ? lateFee(item, t) : 0;
   const c = record(s, item.kind, item.label, item.base, item.rate, item.amount, t);
   pay(s, { wallet: 'company', cat: 'tax_company', amount: item.amount, force: true, party: '税务局', ref: c, by, note: item.note }, t);
+  if (late >= 0.01 && onLate) onLate(s, late);
   if (late >= 0.01) { const c2 = record(s, '滞纳金', item.label, item.amount, TAX.lateDailyRate, late, t); pay(s, { wallet: 'company', cat: 'tax_company', amount: late, force: true, party: '税务局', ref: c2, by, note: `${item.kind}滞纳金（晚交 ${Math.floor((t - item.dueT) / DAY_GAME_MS())} 天）` }, t); }
   return { cert: c, late };
 }
@@ -51,6 +52,7 @@ function settle(s, item, t) {
   onDue && onDue(s, s.taxDue[s.taxDue.length - 1], t);
 }
 let onDue = null; export const setOnDue = (fn) => { onDue = fn; };
+let onLate = null; export const setOnLate = (fn) => { onLate = fn; }; // 设计137
 /** 你自己申报（或者月底过期强制扣） */
 export function fileDue(s, id, t, by = '') {
   const i = (s.taxDue || []).findIndex((x) => x.id === id); if (i < 0) return null;

@@ -1,16 +1,16 @@
 // 财务页补充（第 2-15 项）：资产负债表、完整资产清单、员工满意度和福利、进项抵扣、年度汇算、欠税
-import * as F from '../core/finance.js?v=374936af';
-import * as FI from '../core/fiscal.js?v=374936af';
-import * as ST from '../core/staff.js?v=374936af';
-import { TAX } from '../core/companytax.js?v=374936af';
-import { bank } from '../core/bank.js?v=374936af';
-import { YEAR_MS } from '../core/gametime.js?v=374936af';
-import { fmtMoney } from '../core/format.js?v=374936af';
-import { SECRETARIES } from '../config/secretaries.js?v=374936af';
-import { now } from '../core/clock.js?v=374936af';
-import { game } from '../game.js?v=374936af';
-import { toast } from './dom.js?v=374936af';
-import { hintLater } from './guide2.js?v=374936af';
+import * as F from '../core/finance.js?v=52950e85';
+import * as FI from '../core/fiscal.js?v=52950e85';
+import * as ST from '../core/staff.js?v=52950e85';
+import { TAX } from '../core/companytax.js?v=52950e85';
+import { bank } from '../core/bank.js?v=52950e85';
+import { YEAR_MS } from '../core/gametime.js?v=52950e85';
+import { fmtMoney } from '../core/format.js?v=52950e85';
+import { SECRETARIES } from '../config/secretaries.js?v=52950e85';
+import { now } from '../core/clock.js?v=52950e85';
+import { game } from '../game.js?v=52950e85';
+import { toast } from './dom.js?v=52950e85';
+import { hintLater } from './guide2.js?v=52950e85';
 
 const row = (k, v, cls = '') => `<div class="fn-row ${cls}"><span>${k}</span><b>${typeof v === 'number' ? fmtMoney(v) : v}</b></div>`;
 const RARE = { unique: '<em class="fn-rare u">孤品</em>', limited: '<em class="fn-rare l">限量</em>' };
@@ -41,7 +41,7 @@ function overviewMore(el, s) {
   const box = document.createElement('div');
   box.innerHTML = `<div class="sd-rec-title">员工满意度</div><div class="fn-card">${row('满意度', `<span class="${sat < 40 ? 'neg' : sat >= 65 ? 'pos' : ''}">${sat} / 100</span>　<small>流失率 × ${FI.turnoverMult(sat).toFixed(2)}</small>`)}
       <div class="fn-row"><span>员工福利（每人每月）</span><b class="fn-seg">${S.welfareName.map((n, i) => `<button class="${i === lv ? 'on' : ''}" data-wf="${i}">${n}${S.welfareCost[i] ? ` ${S.welfareCost[i]}元` : ''}</button>`).join('')}</b></div>
-      <small class="fn-note">年终奖、福利拉高满意度，拖欠工资拉低；店长管理强也加一点。销售和置业顾问另拿提成（科技 3%、地产 0.3%）。</small></div>
+      <small class="fn-note">年终奖、福利拉高满意度，拖欠工资拉低；总经理管理强也加一点。销售和置业顾问另拿提成（科技 3%、地产 0.3%）。</small></div>
     ${inp && inp.total ? `<div class="sd-rec-title">本月进项抵扣（一般纳税人）</div><div class="fn-card">${row('房租（9%）', inp.rent)}${row('水电杂费（6%）', inp.other)}${row('装修设备（13%）', inp.capex)}${row('合计', inp.total, 'sum')}</div>` : ''}
     ${s.company < 0 || A.streak ? `<div class="tr-gain neg">欠税：公司账户 ${fmtMoney(s.company)}，按日 0.05% 收滞纳金，已连续 ${A.streak} 个月；征信 ${CREDIT[bank(s).credit] || bank(s).credit}</div>` : ''}`;
   el.append(box);   // 设计128：家族办公室那块去掉（设计118）
@@ -67,12 +67,12 @@ export function extendFinance(TABS, DRAW) {
 }
 
 // ---------- 第 3-06 项：「集团」页（架构、节税、合并报表） ----------
-import * as GR from '../core/group.js?v=374936af';
-import { CAPITAL_SECTIONS } from './capital.js?v=374936af';
-import * as TKC from '../core/takeover.js?v=374936af';
-import { allRows as _allRows } from '../core/finance.js?v=374936af';
-import { fmtDuration } from '../core/format.js?v=374936af';
-import * as DL3 from '../core/daily.js?v=374936af';
+import * as GR from '../core/group.js?v=52950e85';
+import { CAPITAL_SECTIONS } from './capital.js?v=52950e85';
+import * as TKC from '../core/takeover.js?v=52950e85';
+import { allRows as _allRows } from '../core/finance.js?v=52950e85';
+import { fmtDuration } from '../core/format.js?v=52950e85';
+import * as DL3 from '../core/daily.js?v=52950e85';
 const tick36 = (s) => { for (const x of GR.tick(s, now())) toast(x, 2600); };
 game.addTicker(tick36);
 function groupData(s, from, t) {
@@ -93,7 +93,7 @@ function groupView(el, s, from, t, mode) {
   const st = (x) => (x ? (x.ready ? '<b class="pos">已成立</b>' : `办理中，还要 ${fmtDur(x.at - t)}`) : '<span class="neg">没有</span>');
   const subs = Object.keys(s.inds || {}).filter((id) => GR.entityName(s, id).includes('有限公司'));
   const tree = `<div class="grp-tree"><div class="grp-node boss">${s.bossName || '老板'}</div>
-    <div class="grp-row"><div class="grp-node ${hold ? 'on' : 'off'}">${GR.holdingName(s)}<small>${hold ? '控股公司' : '还没成立'}</small></div>${g.platform ? `<div class="grp-node ${g.platform.ready ? 'on' : 'off'}">${GR.baseName(s)}${C.platform.name}<small>激励池</small></div>` : ''}</div>
+    <div class="grp-row"><div class="grp-node ${hold ? 'on' : 'off'}">${GR.holdingName(s)}<small>${hold ? '控股公司' : '还没成立'}</small></div></div>
     ${hold ? `<div class="grp-subs">${subs.map((id) => `<div class="grp-node sub">${GR.entityName(s, id).replace(/有限公司$/, '')}${id === 'tech' && hi ? '<em>高新 15%</em>' : ''}</div>`).join('')}${s.landmark && Object.keys(s.landmark.own || {}).length ? `<div class="grp-node sub">${GR.entityName(s, 'landmark').replace(/有限公司$/, '')}</div>` : ''}</div>` : ''}
     ${TKC.controlled(s).length ? `<div class="grp-subs">${TKC.controlled(s).map((x) => `<div class="grp-node sub on">${x.name}<em>控股 ${(x.pct * 100).toFixed(1)}%（上市）</em></div>`).join('')}</div>` : ''}
     <div class="grp-row off-shore">${C.redchip.steps.map((x) => `<div class="grp-node ${R.done.includes(x.key) ? 'on' : R.step === x.key ? 'doing' : 'off'}">${x.name.replace(/（.*）/, '')}</div>`).join('<i>→</i>')}</div></div>`;
@@ -104,14 +104,13 @@ function groupView(el, s, from, t, mode) {
   const hc = GR.hitechCheck(s, t); const nx = GR.nextRedStep(s);
   const acts = `<div class="sd-rec-title">架构</div><div class="fn-card">
     ${row('控股公司', st(g.holding))}<small class="fn-note">每条产业线一家子公司，企业所得税各算（各自判断小型微利），子公司分到控股公司的分红免企业所得税；代价是每家每年代账审计 ${fmtMoney(C.holding.subYearly)}。成立：${fmtMoney(GR.holdingCost(s))}，等 1 个游戏月。</small>${g.holding ? '' : `<button class="btn sm gold g-hold" ${GR.whyNotHolding(s) ? 'disabled' : ''}>成立控股公司</button>${GR.whyNotHolding(s) ? `<small class="fn-note neg">${GR.whyNotHolding(s)}</small>` : ''}`}
-    ${row('员工持股平台', st(g.platform))}${g.platform ? '' : `<button class="btn sm g-plat" ${GR.whyNotPlatform(s) ? 'disabled' : ''}>设持股平台（${fmtMoney(C.platform.fee)}）</button>`}
     ${row('高新技术企业', hi ? `<b class="pos">有效</b>（${fmtDur(g.hitech.until - t)}后重新认定）` : st(g.hitech && !g.hitech.ready ? g.hitech : null))}<small class="fn-note">研发占科技收入 ${(hc.rndRatio * 100).toFixed(1)}%（要 ≥ 5%）${hc.scope === 'company' ? `，科技收入占全公司 ${(hc.techShare * 100).toFixed(1)}%（没有控股架构要 ≥ 60%）` : '，科技子公司单独认定'}；企业所得税 15%</small>${hi || (g.hitech && !g.hitech.ready) ? '' : `<button class="btn sm g-hi" ${GR.whyNotHitech(s, t) ? 'disabled' : ''}>申请认定（${fmtMoney(C.hitech.fee)}）</button>${GR.whyNotHitech(s, t) ? `<small class="fn-note neg">${GR.whyNotHitech(s, t)}</small>` : ''}`}
     ${row('红筹架构', GR.redchipDone(s) ? '<b class="pos">搭好了</b>' : `${C.redchip.steps.filter((x) => R.done.includes(x.key)).length} / ${C.redchip.steps.length}${R.step ? `，办理中 ${fmtDur(R.at - t)}` : ''}`)}<small class="fn-note">搭好以后分红：子公司 → 开曼（预提 5%）→ 你的个人现金（个税 20%）。上港股、纳斯达克不用搭这个。</small>
     ${nx ? `<button class="btn sm g-red" ${GR.whyNotRed(s) ? 'disabled' : ''}>下一步：${nx.name}（${fmtMoney(nx.fee)}）</button>${GR.whyNotRed(s) ? `<small class="fn-note neg">${GR.whyNotRed(s)}</small>` : ''}` : ''}
     ${GR.redchipDone(s) ? '<div class="ind-btns"><button class="btn sm g-div" data-a="10000000">红筹分红 1000 万</button><button class="btn sm g-div" data-a="100000000">红筹分红 1 亿</button></div>' : ''}</div>`;
   el.innerHTML = mode === 'acts' ? tree + acts : rep + '<div class="tr-gain">控股公司、持股平台、高新、红筹这些操作在「财富 → 资本 → 集团架构」。</div>';
   const on = (sel, fn) => el.querySelectorAll(sel).forEach((b) => (b.onclick = () => ok(fn(b), '')));
-  on('.g-hold', () => GR.startHolding(s, now())); on('.g-plat', () => GR.startPlatform(s, now())); on('.g-hi', () => GR.applyHitech(s, now())); on('.g-red', () => GR.startRed(s, now()));
+  on('.g-hold', () => GR.startHolding(s, now())); on('.g-hi', () => GR.applyHitech(s, now())); on('.g-red', () => GR.startRed(s, now()));
   el.querySelectorAll('.g-div').forEach((b) => (b.onclick = () => { const r = GR.redDividend(s, +b.dataset.a, now()); if (!r.ok) { toast(r.why); return; } toast(`到你个人现金 ${fmtMoney(r.toYou)}（预提 ${fmtMoney(r.wht)}、个税 ${fmtMoney(r.tax)}）`, 3000); game.changed(); game.save(); }));
 }
 const fmtDur = (ms) => fmtDuration(Math.max(0, ms / 1000));

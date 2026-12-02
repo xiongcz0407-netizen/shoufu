@@ -1,15 +1,16 @@
 // 设计83 第四节 私密约会：恋人（爱慕 ≥ 80）+ 有符合条件的座驾才出现；不收钱；设计86：精力 ≥ E_COST.privMin（100）才能开始，结束精力清空，不限次数
 // 算一次约会：次数 +1、爱慕 +10、好感 +20（照设计56 门规则，能跨门）
-import { E_COST, energy, doEnergy } from './manage.js?v=374936af';
-import { recordDate } from './dates.js?v=374936af';
-import { isTraining } from './training.js?v=374936af';
-import { privRideId, rideItem, nameOf } from './ride.js?v=374936af';
-import { homeInfo } from './home.js?v=374936af';   // 设计95 住哪套（设计94）
-import { hasPrivPlace, pickPriv, stageOf } from './datelib.js?v=374936af';
-import { stockingsOf } from './styles.js?v=374936af';
-import { STOCKING_GIFT } from '../config/story/index.js?v=374936af';
-import { localDay } from './afterlines.js?v=374936af';
-import { addLoadFix } from './loadfix.js?v=374936af';
+import { E_COST, energy, doEnergy } from './manage.js?v=52950e85';
+import { recordDate } from './dates.js?v=52950e85';
+import { isTraining } from './training.js?v=52950e85';
+import { privRideId, rideItem, nameOf } from './ride.js?v=52950e85';
+import { homeInfo } from './home.js?v=52950e85';   // 设计95 住哪套（设计94）
+import { hasPrivPlace, pickPriv, stageOf } from './datelib.js?v=52950e85';
+import { stockingsOf } from './styles.js?v=52950e85';
+import { STOCKING_GIFT } from '../config/story/index.js?v=52950e85';
+import { localDay } from './afterlines.js?v=52950e85';
+import { addLoadFix } from './loadfix.js?v=52950e85';
+import { markUsed } from './rentbusy.js?v=52950e85';
 
 export const PRIV_MIN_LOVE = 80, PRIV_LOVE = 10, PRIV_FAVOR = 20;
 /** key → 座驾哪一类、地点名、背景（第一张没图用第二张） */
@@ -52,6 +53,7 @@ export function goPriv(s, id, key, t, rnd = Math.random, outfit = null) {
   const why = whyNotPriv(s, id, key, t); if (why) return { ok: false, why };
   const P = PRIV_PLACES[key]; const ride = privRide(s, key); const stage = stageOf(s.secs[id].love);
   const pk = pickPriv(s, id, key, stage, ride.cabin, rnd); if (!pk) return { ok: false, why: '还没有这里的剧情' };
+  if (ride && ride.id) markUsed(s, ride.id, t);   // 设计137：私密约会用的那件这个月不收租
   doEnergy(s, energy(s, t), t);   // 结束精力变 0（先扣掉，中途退出也一样）
   const r = recordDate(s, id, t, `私密约会 · ${P.name}`, PRIV_LOVE, PRIV_FAVOR);
   // 设计87：私密约会次数；她穿的那套有丝袜就送你（挑一段跟上次不同的）；设计89：记下哪天、送没送（第二天的台词）

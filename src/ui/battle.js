@@ -1,44 +1,44 @@
 // 商战：对手列表 → 选项目、带人 → 开战结果；赢满 3 次发起收购
-import * as RG from '../core/rivalgrow.js?v=374936af'; // P-00 对手也在长大
-import * as EQ from '../core/equity.js?v=374936af';
-import * as BK from '../core/bank.js?v=374936af';
-import { gameDate, dateText } from '../core/gametime.js?v=374936af';
-import { turfText } from '../core/rivalry.js?v=374936af';
-import { RIVALS, RIVAL_BY_ID, PROJECTS, TEAM_MAX, WINS_TO_ACQUIRE, ACQ_DISC } from '../config/rivals.js?v=374936af';
-import { needsBoard } from '../core/capital.js?v=374936af';   // 设计64：协议上写董事会决议
-import * as MG from '../core/manage.js?v=374936af'; // 设计39 精力
-import { SEC_BY_ID, ATTRS } from '../config/secretaries.js?v=374936af';
-import { LINES } from '../config/lines.js?v=374936af';
-import { lineOf } from '../core/storylib.js?v=374936af'; // V3-04 台词扩充（开发2）
-import { BOSS_LINES } from '../config/battle-lines.js?v=374936af';
-import * as B from '../core/battle.js?v=374936af';
-import * as W from '../core/war.js?v=374936af'; // V2-05 商战三回合
-import { openNegotiate } from './negotiate.js?v=374936af'; // V2-07 谈判（开发2）
-import * as LT from '../core/late.js?v=374936af'; // V3-01 对手进攻
-import * as INB from './inbox.js?v=374936af';
-import { isTraining as isTraining0 } from '../core/training.js?v=374936af';
-import { isScouting } from '../core/busy.js?v=374936af';
+import * as RG from '../core/rivalgrow.js?v=52950e85'; // P-00 对手也在长大
+import * as EQ from '../core/equity.js?v=52950e85';
+import * as BK from '../core/bank.js?v=52950e85';
+import { gameDate, dateText } from '../core/gametime.js?v=52950e85';
+import { turfText } from '../core/rivalry.js?v=52950e85';
+import { RIVALS, RIVAL_BY_ID, PROJECTS, TEAM_MAX, WINS_TO_ACQUIRE, ACQ_DISC } from '../config/rivals.js?v=52950e85';
+import { needsBoard } from '../core/capital.js?v=52950e85';   // 设计64：协议上写董事会决议
+import * as MG from '../core/manage.js?v=52950e85'; // 设计39 精力
+import { SEC_BY_ID, ATTRS } from '../config/secretaries.js?v=52950e85';
+import { LINES } from '../config/lines.js?v=52950e85';
+import { lineOf } from '../core/storylib.js?v=52950e85'; // V3-04 台词扩充（开发2）
+import { BOSS_LINES } from '../config/battle-lines.js?v=52950e85';
+import * as B from '../core/battle.js?v=52950e85';
+import * as W from '../core/war.js?v=52950e85'; // V2-05 商战三回合
+import { openNegotiate } from './negotiate.js?v=52950e85'; // V2-07 谈判（开发2）
+import * as LT from '../core/late.js?v=52950e85'; // V3-01 对手进攻
+import * as INB from './inbox.js?v=52950e85';
+import { isTraining as isTraining0 } from '../core/training.js?v=52950e85';
+import { isScouting } from '../core/busy.js?v=52950e85';
 const isTraining = (s, id) => isTraining0(s, id) || isScouting(s, id); // V2-08：踩点的也不能带（开发2）
-import { fmtMoney } from '../core/format.js?v=374936af';
-import { now } from '../core/clock.js?v=374936af';
-import { asset, hasAsset } from '../platform/assets.js?v=374936af';
-import { game } from '../game.js?v=374936af';
-import { h, openPanel, toast } from './dom.js?v=374936af';
-import { say } from './main-screen.js?v=374936af';
-import { playStory, bgOf } from './story.js?v=374936af';
-import { openContract } from './contract.js?v=374936af';
-import { openTab } from './shell.js?v=374936af';
-import { nextContractNo } from '../core/contracts.js?v=374936af';
-import { TAX } from '../core/companytax.js?v=374936af';
-import { LOCK_WHY } from '../core/cashflow.js?v=374936af';   // 设计112 收购首付也走工资提醒
-import { lockState } from '../core/ledger.js?v=374936af';
-import { okToSpend } from './company.js?v=374936af';
-import { IND_BY_ID } from '../config/industries.js?v=374936af';
-import { auraBattle } from '../core/boss.js?v=374936af';
-import { hintLater } from './guide2.js?v=374936af';
-import * as TKO from '../core/takeover.js?v=374936af';
-import { listed as listedNow } from '../core/listing.js?v=374936af';
-import { ticketHtml, bindTicket, potionHtml, bindPotion } from './coupon.js?v=374936af'; // 设计39 商战券、精力药水（开发2）
+import { fmtMoney } from '../core/format.js?v=52950e85';
+import { now } from '../core/clock.js?v=52950e85';
+import { asset, hasAsset } from '../platform/assets.js?v=52950e85';
+import { game } from '../game.js?v=52950e85';
+import { h, openPanel, toast } from './dom.js?v=52950e85';
+import { say } from './main-screen.js?v=52950e85';
+import { playStory, bgOf } from './story.js?v=52950e85';
+import { openContract } from './contract.js?v=52950e85';
+import { openTab } from './shell.js?v=52950e85';
+import { nextContractNo } from '../core/contracts.js?v=52950e85';
+import { TAX } from '../core/companytax.js?v=52950e85';
+import { LOCK_WHY } from '../core/cashflow.js?v=52950e85';   // 设计112 收购首付也走工资提醒
+import { lockState } from '../core/ledger.js?v=52950e85';
+import { okToSpend } from './company.js?v=52950e85';
+import { IND_BY_ID } from '../config/industries.js?v=52950e85';
+import { auraBattle } from '../core/boss.js?v=52950e85';
+import { hintLater } from './guide2.js?v=52950e85';
+import * as TKO from '../core/takeover.js?v=52950e85';
+import { listed as listedNow } from '../core/listing.js?v=52950e85';
+import { ticketHtml, bindTicket, potionHtml, bindPotion } from './coupon.js?v=52950e85'; // 设计39 商战券、精力药水（开发2）
 
 const AN = Object.fromEntries(ATTRS.map((a) => [a.key, a.name]));
 const mergeText = (r) => { const e = r.effect || {}; return [...Object.entries(r.merge || {}).map(([k, n]) => `${IND_BY_ID[k].name} ${n} 家（连员工）`), e.fleetUnits && `货车 ${Math.ceil(e.fleetUnits / 3)} 辆`, (e.reProjects || []).map((x) => (x.stage === 'build' ? '在建项目 1 个' : '储备地 1 块')).join('、'), e.techProduct && '上线产品 1 个', e.levelUp && Object.entries(e.levelUp).map(([k, n]) => `${IND_BY_ID[k].name}团队（+${n} 级）`).join('、'), e.rights && `片库版权（授权费 ${fmtMoney(e.rights)}）`, e.boost && Object.entries(e.boost).map(([k, v]) => `${IND_BY_ID[k].name}收入 +${v * 100}%`).join('、'), e.early && e.early.map((k) => `提前开${IND_BY_ID[k].name}`).join('、')].filter(Boolean).join('、') || '—'; };
@@ -248,7 +248,7 @@ export function openAcqContract(rivalId, c, done = () => {}, wageOk = false) {
         playStory([
           { who: 'narr', text: `${r.name}签下了股权转让协议（${res.contract.no}）。` },
           { who: 'narr', text: `${r.boss}：「${BOSS_LINES[rivalId].sold}」` },
-          ...(m ? [{ who: 'narr', text: `${m}连同员工一起并了进来。记得去「公司 → 职位」给它们安排店长。` }] : []),
+          ...(m ? [{ who: 'narr', text: `${m}连同员工一起并了进来。记得去「公司 → 职位」给它们安排总经理。` }] : []),
           { who, text: LINES[who].happy },
         ], { sec: who, outfit: s.secs[who].outfit, title: `收购 · ${r.name}`, bg: bgOf('bg_meeting') });   // 设计78
         done();

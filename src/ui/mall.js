@@ -1,12 +1,12 @@
 // 商场（首页右侧浮动；秘书详情「送礼」直达）：礼物 | 衣服，都按秘书分页，走个人现金
-import { SECRETARIES, SEC_BY_ID } from '../config/secretaries.js?v=374936af';
-import { fmtMoney } from '../core/format.js?v=374936af';
-import { game } from '../game.js?v=374936af';
-import { h } from './dom.js?v=374936af';
-import { asset, hasAsset } from '../platform/assets.js?v=374936af';
-import { openFull } from './shell.js?v=374936af';
-import { openGift, openLux } from './gift.js?v=374936af';   // 设计56：礼物 / 奢侈品
-import { openShop } from './outfit.js?v=374936af';
+import { SECRETARIES, SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
+import { fmtMoney } from '../core/format.js?v=52950e85';
+import { game } from '../game.js?v=52950e85';
+import { h } from './dom.js?v=52950e85';
+import { asset, hasAsset } from '../platform/assets.js?v=52950e85';
+import { openFull } from './shell.js?v=52950e85';
+import { openGift, openLux } from './gift.js?v=52950e85';   // 设计56：礼物 / 奢侈品
+import { openShop } from './outfit.js?v=52950e85';
 
 export function openMall(secId, seg = 'gift') {
   const s = game.state;

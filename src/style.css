@@ -1336,3 +1336,8 @@ body.has-goal .floats { top: calc(var(--safe-t) + 136px); }
 
 /* 设计135 长持页顶上合计三格 */
 .sum-card.lg-sum { grid-template-columns: repeat(3, 1fr); }
+/* 设计141：图片长按不弹「拷贝 / 存储图片」、不能拖出来（输入框照常） */
+html, body { -webkit-touch-callout: none; }
+img { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+input, textarea, [contenteditable] { -webkit-touch-callout: default; user-select: text; -webkit-user-select: text; } /* 设计141：输入框照常能选字、粘贴 */
+.tabs.tabs-wrap { flex-wrap: wrap; overflow-x: visible; } /* 设计142：投资页签、股票板块筛选放不下换行 */

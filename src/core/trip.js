@@ -1,21 +1,22 @@
 // V3-03 出差（设计33 第四之三节）：日程里的「去 X 签约 / 看地 / 见投资人 / 考察」，占 1～3 个游戏日
 // 出发前选带谁 → 交通（私人飞机 / 头等舱）、住（自己的房子 / 地标酒店 / 按档次订一间套房）→ 白天办事（她的属性 + 你的选择）→ 晚上 → 过夜剧情（按爱慕阶段拼片段）→ 早上收尾
 // 存档 s.trip = { rec: { 秘书id: { n, cities: [] } }, n }；片段用过的记 s.storyUsed（core/storylib.js）
-import C from '../config/trips.json?v=374936af' with { type: 'json' };
-import { SEC_BY_ID } from '../config/secretaries.js?v=374936af';
-import { ITEM } from './assets.js?v=374936af';
-import { rideId, nameOf } from './ride.js?v=374936af'; // 设计71 座驾
-import { LM, mine as lmMine } from './landmark.js?v=374936af';
-import { attrs } from './posts.js?v=374936af';
-import { ensureSec, loveStage } from './secretary.js?v=374936af';
-import { addFavor, addLove } from './affection.js?v=374936af';
-import { pay } from './ledger.js?v=374936af';
-import { addFx, isShop } from './manage.js?v=374936af';
-import { isTraining } from './training.js?v=374936af';
-import { isScouting } from './busy.js?v=374936af';
-import * as AG from './agenda.js?v=374936af';
-import * as SL from './storylib.js?v=374936af';
-import * as STY from './styles.js?v=374936af'; // V3-05 出差按场合换衣服
+import C from '../config/trips.json?v=52950e85' with { type: 'json' };
+import { SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
+import { ITEM } from './assets.js?v=52950e85';
+import { rideId, nameOf } from './ride.js?v=52950e85'; // 设计71 座驾
+import { LM, mine as lmMine } from './landmark.js?v=52950e85';
+import { attrs } from './posts.js?v=52950e85';
+import { ensureSec, loveStage } from './secretary.js?v=52950e85';
+import { addFavor, addLove } from './affection.js?v=52950e85';
+import { pay } from './ledger.js?v=52950e85';
+import { markUsed } from './rentbusy.js?v=52950e85';
+import { addFx, isShop } from './manage.js?v=52950e85';
+import { isTraining } from './training.js?v=52950e85';
+import { isScouting } from './busy.js?v=52950e85';
+import * as AG from './agenda.js?v=52950e85';
+import * as SL from './storylib.js?v=52950e85';
+import * as STY from './styles.js?v=52950e85'; // V3-05 出差按场合换衣服
 export { C as TRIP_CFG };
 
 const pick = (a, r) => a[Math.floor(r() * a.length)];
@@ -39,13 +40,14 @@ export function plan(s, it) {
   const nights = it.days || 1; const flight = plane ? 0 : 2 * (c.abroad ? C.flight.abroad : C.flight.home) * 2; // 两个人、来回
   const room = lmHotel || home ? 0 : ht.night * nights;
   const planeName = plane ? nameOf('plane', rideId(s, 'plane')) : '';   // 设计71：坐座驾飞机
-  return { city: c.name, view: c.view, plane, planeName, home: !!home, ownHotel: !!lmHotel, hotel, room: ht.name, flight, roomCost: room, cost: flight + room, nights };
+  return { city: c.name, view: c.view, plane, planeName, home: !!home, homeId: home || null, ownHotel: !!lmHotel, hotel, room: ht.name, flight, roomCost: room, cost: flight + room, nights };
 }
 /** 出发：带 secId；choice = 白天那一步选了第几个（0 最好）。返回要播的剧情 + 结果 */
 export function go(s, id, secId, choice, t, rnd = Math.random) {
   const it = AG.byId(s, id); const why = AG.whyAttend(s, it, t); if (why) return { ok: false, why };
   if (!canBring(s, secId)) return { ok: false, why: '她现在走不开' };
   const P = plan(s, it); const sec = SEC_BY_ID[secId]; const name = sec.name; const pu = C.purposes[it.purpose];
+  if (P.plane) markUsed(s, rideId(s, 'plane'), t); if (P.homeId) markUsed(s, P.homeId, t); // 设计137：出差坐的飞机、住的房子这个月不收租
   if (P.cost > 0) pay(s, { wallet: 'personal', cat: 'trip', amount: P.cost, force: true, party: P.plane ? P.hotel : '航空公司 / 酒店', note: `去${P.city}${pu.name}（${P.plane ? '' : '头等舱 ×2 来回'}${P.roomCost ? `${P.plane ? '' : '、'}${P.hotel}${P.room} ${P.nights} 晚` : ''}）` }, t);
   const wear = { day: STY.pick(s, secId, 'tripDay'), eve: STY.pick(s, secId, STY.SEA.includes(P.city) ? 'tripEveSea' : 'tripEve'), hotel: STY.hotelOutfit(s, secId, rnd) };
   const cloth = STY.nameOf(secId, wear.hotel.o);

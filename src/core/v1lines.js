@@ -1,7 +1,7 @@
 // 人物03（V1.0.0）新台词取用（开发2 放共用处）：设计/剧情/V1台词.json → src/config/story/v1_lines.json（story_sync 的 V1_LINES）
 // 每项 { <秘书id>: [句子…] }，几句里随机挑一句；没有这个 id（以后的新秘书）就用调用方给的 fallback（按 8 种性格写的草稿）。
 // 占位：{股票} {判断} {项目} {网红}。开发2 用：大股东、赌石（看石 / 好绿 / 裂 / 帝王绿）；开发1 挂钩用：航天（发射成功 / 发射失败 / 首次回收 / 研发完成）、顶流。
-import { V1_LINES } from '../config/story/index.js?v=374936af';
+import { V1_LINES } from '../config/story/index.js?v=52950e85';
 
 export const V1 = V1_LINES || {};
 /** 这一类这位秘书的全部句子：cat 大股东 / 顶流，或 cat + sub（赌石.看石、航天.发射成功…）；没有 → [] */
@@ -18,4 +18,4 @@ export function v1Seq(cat, sub, who, vars = {}, fallback = null) {
   const a = v1List(cat, sub, who); if (a.length) return a.map((x) => fill(x, vars));
   return fallback == null ? [] : [fill(fallback, vars)];
 }
-// 开发1 用法（航天 / 顶流）：v1Line('航天', '发射成功', 店长id, {}, 草稿)；v1Line('航天', '研发完成', id, { 项目: '重型火箭首飞' }, 草稿)；v1Line('顶流', null, id, { 网红: name }, 草稿)
+// 开发1 用法（航天 / 顶流）：v1Line('航天', '发射成功', 总经理id, {}, 草稿)；v1Line('航天', '研发完成', id, { 项目: '重型火箭首飞' }, 草稿)；v1Line('顶流', null, id, { 网红: name }, 草稿)

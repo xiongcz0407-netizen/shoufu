@@ -3,27 +3,27 @@
 // 每件三个按钮：去参加（小场景，ui/agenda.js；宴会、慈善、讲座、私人场合选车 / 表 / 西装 / 女伴）/ 派人代去（效果一半，马上结算）/ 推掉；没有「答应」、没有失约
 // 出差也在邀请箱里，点「出发」起占 N 个游戏日（这期间别的只能派人代去）；外部事件（大项目节点、对手进攻、地产、经营会）用 pushEvent 放进日程
 // 存档 s.agenda = { day 补到第几天, seq, items: [{ id, at, kind, title, tier, host, line, sec, status: invite / done / declined, ext, ref, days, city, purpose, from }], away 出差 { id, until }, net 人脉, gov 政府关系, log, fresh 刚来的（界面提示）, offNew 离线来的几个 }
-import { capAdd } from './cap.js?v=374936af';   // 设计79：有上限的列表（config/caps.js）
-import C from '../config/agenda.json?v=374936af' with { type: 'json' };
-import { IND_BY_ID } from '../config/industries.js?v=374936af';
-import { SEC_BY_ID } from '../config/secretaries.js?v=374936af';
-import { RIVALS } from '../config/rivals.js?v=374936af';
-import { DAY_MS, dayIndex, addFx, addRep, isShop, dayRev } from './manage.js?v=374936af';
-import { postOfSec, attrs } from './posts.js?v=374936af';
-import { isTraining } from './training.js?v=374936af';
-import { isScouting } from './busy.js?v=374936af';
-import { addAttrHook } from './boss.js?v=374936af';
-import { addFavor, addLove } from './affection.js?v=374936af';
-import { afterDate } from './love.js?v=374936af';   // 设计56
-import { addMsg } from './inbox.js?v=374936af';
-import { pay } from './ledger.js?v=374936af';
-import { netWorth } from './economy.js?v=374936af';
-import { rivalState } from './battle.js?v=374936af';
-import { ITEM } from './assets.js?v=374936af';
-import { rideId } from './ride.js?v=374936af'; // 设计71 座驾
-import * as LX from './luxury.js?v=374936af';
-import * as STY from './styles.js?v=374936af'; // V3-05 女伴按款式
-import * as LT from './late.js?v=374936af'; // 开发1 V3-01：大项目节点、对手进攻、地产决策的消息
+import { capAdd } from './cap.js?v=52950e85';   // 设计79：有上限的列表（config/caps.js）
+import C from '../config/agenda.json?v=52950e85' with { type: 'json' };
+import { IND_BY_ID } from '../config/industries.js?v=52950e85';
+import { SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
+import { RIVALS } from '../config/rivals.js?v=52950e85';
+import { DAY_MS, dayIndex, addFx, addRep, isShop, dayRev } from './manage.js?v=52950e85';
+import { postOfSec, attrs } from './posts.js?v=52950e85';
+import { isTraining } from './training.js?v=52950e85';
+import { isScouting } from './busy.js?v=52950e85';
+import { addAttrHook } from './boss.js?v=52950e85';
+import { addFavor, addLove } from './affection.js?v=52950e85';
+import { afterDate } from './love.js?v=52950e85';   // 设计56
+import { addMsg } from './inbox.js?v=52950e85';
+import { pay } from './ledger.js?v=52950e85';
+import { netWorth } from './economy.js?v=52950e85';
+import { rivalState } from './battle.js?v=52950e85';
+import { ITEM } from './assets.js?v=52950e85';
+import { rideId } from './ride.js?v=52950e85'; // 设计71 座驾
+import * as LX from './luxury.js?v=52950e85';
+import * as STY from './styles.js?v=52950e85'; // V3-05 女伴按款式
+import * as LT from './late.js?v=52950e85'; // 开发1 V3-01：大项目节点、对手进攻、地产决策的消息
 export { C as AGENDA_CFG, DAY_MS };
 
 

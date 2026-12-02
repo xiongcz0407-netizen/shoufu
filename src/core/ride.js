@@ -1,8 +1,8 @@
 // 设计71 座驾：s.ride = { car, plane, yacht }（资产 id）。没设过 / 设过的那台卖掉了 = 用这一类里最贵的那台（跟以前一样）
 // 设计83 私密约会：座驾不符合条件（敞篷车、直升机 / 2 座以下）→ 这一类里符合条件的最贵那台；一台都没有 → null
-import { ITEM, bestCar } from './assets.js?v=374936af';
-import * as YT from './yacht.js?v=374936af';
-import { isRented } from './postwork.js?v=374936af';
+import { ITEM, bestCar } from './assets.js?v=52950e85';
+import * as YT from './yacht.js?v=52950e85';
+import { isRented } from './postwork.js?v=52950e85';
 
 export const KINDS = ['car', 'plane', 'yacht'];
 export const KIND_NAME = { car: '车', plane: '飞机', yacht: '游艇' };
@@ -43,7 +43,7 @@ export const PRIV_OK = {
   yacht: () => true,                                    // 自己的（租的不算）
 };
 export function privRideId(s, kind) {
-  const ok = (id) => PRIV_OK[kind](item(kind, id)) && !(kind === 'yacht' && isRented(s, id));
+  const ok = (id) => PRIV_OK[kind](item(kind, id)); // 设计137：包租的游艇也能拿去，那个月不收租
   const cur = rideId(s, kind); if (cur && ok(cur)) return cur;
   return owned(s, kind).find(ok) || null;
 }

@@ -1,9 +1,9 @@
 // 设计122 首富结局（开发1）：升到「首富」（全球财富榜第一）那一刻播通用结局（#黑屏 前发射观礼台、后总裁办公室），
 // 接着日程秘书（没有就爱慕最高的）播她的首富台词；其他已解锁的秘书之后第一次点开她时各播一次（s.flags.richSeen 记）
 // 剧情：设计/剧情/首富结局.json（人物03）→ config/ending122.json
-import END from '../config/ending122.json?v=374936af' with { type: 'json' };
-import { TITLES } from '../config/titles.js?v=374936af';
-import { scheduler } from './agenda.js?v=374936af';
+import END from '../config/ending122.json?v=52950e85' with { type: 'json' };
+import { TITLES } from '../config/titles.js?v=52950e85';
+import { scheduler } from './agenda.js?v=52950e85';
 export { END as ENDING };
 
 export const RICH_TITLE = TITLES.findIndex((x) => x.cond === 'globalTop');

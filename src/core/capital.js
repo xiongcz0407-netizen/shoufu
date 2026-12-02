@@ -1,18 +1,18 @@
 // 阶段三 3-02：投资人融资 + 对赌 + 股东名册 + 董事会 + 施压（设计23 第一、二节）
 // 估值、持股在 core/economy.js（earningsValue / companyEquity / stakeOf），身价 = 公司估值 × 你的持股
-import { credit } from './credit.js?v=374936af'; // V3-01 亲自拍板攒投入度
-import CAP from '../config/capital.json?v=374936af' with { type: 'json' };
-import { companyEquity, stakeOf, profit12, earningsValue, lineNetMonth } from './economy.js?v=374936af';
-import { ensureSec } from './secretary.js?v=374936af';
-import { isTraining } from './training.js?v=374936af';
-import { receive, pay, canPay } from './ledger.js?v=374936af';
-import { bank } from './bank.js?v=374936af';
-import { addContract } from './contracts.js?v=374936af';
-import { addMsg } from './inbox.js?v=374936af';
-import { gm, profitMul } from './calib.js?v=374936af';
-import { MONTH_MS, YEAR_MS, monthIndex } from './gametime.js?v=374936af';
-import { holder, isSec, power, POSTS_CFG as P } from './posts.js?v=374936af';
-import { addFavor } from './affection.js?v=374936af';
+import { credit } from './credit.js?v=52950e85'; // V3-01 亲自拍板攒投入度
+import CAP from '../config/capital.json?v=52950e85' with { type: 'json' };
+import { companyEquity, stakeOf, profit12, earningsValue, lineNetMonth } from './economy.js?v=52950e85';
+import { ensureSec } from './secretary.js?v=52950e85';
+import { isTraining } from './training.js?v=52950e85';
+import { receive, pay, canPay } from './ledger.js?v=52950e85';
+import { bank } from './bank.js?v=52950e85';
+import { addContract } from './contracts.js?v=52950e85';
+import { addMsg } from './inbox.js?v=52950e85';
+import { gm, profitMul } from './calib.js?v=52950e85';
+import { MONTH_MS, YEAR_MS, monthIndex } from './gametime.js?v=52950e85';
+import { holder, isSec, power, POSTS_CFG as P } from './posts.js?v=52950e85';
+import { addFavor } from './affection.js?v=52950e85';
 export { CAP };
 
 const r2 = (x) => Math.round(x * 100) / 100;
@@ -40,9 +40,9 @@ export function whyNotRound(s, r, t = Date.now()) {
 export const shareholders = (s) => [{ name: '你', pct: stakeOf(s), me: true }, ...cap(s).holders.filter((h) => h.pct > 1e-9)];
 
 /** 投资人主动约（每秒 / 离线检查）：估值到了、没在约，就发一条「XX 约您喝咖啡」，30 分钟内回 */
-/** 设计117：融资轮次去掉（投资人约谈、对赌、董事会施压都没了）；激励池保留。老存档的投资人股份并回老板 */
+/** 设计117：融资轮次去掉（投资人约谈、对赌、董事会施压都没了）；设计136 激励池也去掉。老存档的投资人股份并回老板 */
 export function tickCapital(s) {
-  const C = cap(s); if (C.holders.some((h) => !h.pool && h.pct > 0)) { for (const h of C.holders) if (!h.pool) { C.stake += h.pct; h.pct = 0; } C.holders = C.holders.filter((h) => h.pool); }
+  const C = cap(s); if (C.holders.some((h) => h.pct > 0)) { for (const h of C.holders) { C.stake += h.pct; h.pct = 0; } C.holders = []; } /* 设计136：激励池也去掉 */
   C.invite = null; C.closing = null; C.vams = []; return [];
 }
 export const roundsGone = true;
@@ -162,58 +162,23 @@ function pressure(s, t) {
 /** 投融资总监的本事（0～1.x）：交际 + 智慧 / 100 × 效率；外包 FA 按 0.3；没人 0。开发2 的上市（问询少、减持提醒）也用它 */
 export const ipoPower = () => 0; // 设计117：投融资总监去掉
 
-// ---------- 秘书股权激励（3-03）----------
-const PL = CAP.pool;
-export const pool = (s) => cap(s).holders.find((h) => h.pool) || null;
-/** 激励池：从你的股份里划（最多公司 10%）；之后融资跟大家一起被稀释 */
-export function whyNotPool(s, size) { if (pool(s)) return '已经有激励池了'; if (!(size > 0) || size > PL.max + 1e-9) return `激励池最多 ${PL.max * 100}%`; if (stakeOf(s) - size < 0.01) return '你的股份不够'; return null; }
-export function makePool(s, size, t) {
-  const why = whyNotPool(s, size); if (why) return { ok: false, why };
-  const C = cap(s); C.stake = stakeOf(s) - size; C.holders.push({ name: '秘书激励池', pool: true, pct: size, free: size, roundName: '激励池', t });
-  addContract(s, { prefix: 'JL', kind: 'invest', title: '股权激励计划', parties: [['公司', s.companyName || '我的公司'], ['创始人', s.bossName || '老板']], subject: `从创始人股份中划出 ${(size * 100).toFixed(1)}% 设立秘书激励池（有限合伙持股平台）`, rows: [['激励池', `${(size * 100).toFixed(1)}%`], ['归属', `${gm(PL.vestRealMonths).toFixed(1)} 个游戏月，按月归属`], ['行权价', `授予时公司估值 × ${PL.strikeOfValue * 100}%`]], total: 0, wallet: 'company' }, t);
-  return { ok: true };
+// ---------- 秘书股权激励（3-03）：设计136 去掉 ----------
+/** 设计136：老存档去掉激励池、秘书持股和期权：股份都加回老板，行权款不退；原来有期权的秘书定成顶薪（pay.tier = 2），发一条系统消息。返回定成顶薪的秘书 id */
+export function dropOptions(s, t = s._now || Date.now()) {
+  const C = s.cap; if (!C) return null;
+  const had = Object.keys(C.options || {}).filter((id) => s.secs && s.secs[id]);
+  const back = (C.holders || []).reduce((a, h) => a + (h.pct > 0 ? h.pct : 0), 0);
+  const inc = had.length || !!C.options || (C.holders || []).some((h) => h.pool || h.sec); // 有过激励池 / 秘书持股 / 期权才发消息
+  if (!inc && !back && !(C.holders || []).length) return null;
+  C.stake = Math.min(1, (C.stake ?? 1) + back); C.holders = []; delete C.options;
+  if (!inc) return null;
+  for (const id of had) { const r = s.secs[id]; r.pay = r.pay || {}; r.pay.tier = 2; }
+  const names = had.map((id) => (SEC_BY_ID[id] || {}).name || id);
+  addMsg(s, { kind: 'system', type: 'option_drop', title: '股权激励取消了', body: `股权激励取消了：激励池和秘书的股份都收回给你（现在 ${Math.round(C.stake * 100)}%）。${names.length ? `${names.join('、')}改成顶薪，效率照旧 ×1.1。` : ''}` }, t);
+  return had;
 }
-/** 给秘书期权：每次 1%（按公司总股本算；池子被稀释后按池子里剩的比例） */
-export function whyNotGrant(s, id, t = s._now || Date.now()) { const P0 = pool(s); if (!P0) return '先设激励池'; if (!s.secs[id]) return '没有这个秘书'; const g = opts(s)[id]; if (g && vestedFrac(g, t) < 1) return '她的期权还在归属中'; if (P0.free < PL.grant * (P0.dil || 1) * 0.5 - 1e-9) return '激励池分完了'; return null; }
-const opts = (s) => (cap(s).options = cap(s).options || {});
-export const grantOf = (s, id) => opts(s)[id] || null;
-const vestLen = () => gm(PL.vestRealMonths) * MONTH_MS;
-/** 已归属比例（按游戏月一格一格）：0～1 */
-export const vestedFrac = (g, t) => Math.min(1, Math.floor((t - g.t) / MONTH_MS) * MONTH_MS / vestLen());
-export function grant(s, id, t) {
-  const why = whyNotGrant(s, id, t); if (why) return { ok: false, why };
-  const P0 = pool(s); const pct = Math.min(PL.grant * (P0.dil || 1), P0.free); // 每次 1%（之后融资稀释了就按稀释后的）
-  P0.free -= pct; const strike = r2(companyEquity(s) * pct * PL.strikeOfValue);
-  const old = opts(s)[id]; opts(s)[id] = { pct: (old ? old.pct - (old.done || 0) : 0) + pct, strike: (old ? old.strike : 0) + strike, t, done: 0 };
-  addFavor(s, id, PL.favor);
-  return { ok: true, pct, strike, line: optionLine(s, id) };
-}
-/** 行权：已归属没行权的部分；她付行权价（进公司），差价按工资薪金交个税（财务总监代扣）；股份从激励池转到她名下 */
-export function exercise(s, id, t) {
-  const g = opts(s)[id]; if (!g) return { ok: false, why: '她没有期权' };
-  const can = g.pct * vestedFrac(g, t) - (g.done || 0); if (can <= 1e-9) return { ok: false, why: '还没有归属的期权' };
-  const strike = r2(g.strike * can / g.pct); const fmv = r2(companyEquity(s) * can); const gain = Math.max(0, fmv - strike);
-  const tax = r2(iitOnce(gain)); // 股权激励单独按年度综合所得税率表算（3%～45%）
-  receive(s, { wallet: 'company', cat: 'option_strike', amount: strike, party: id, note: `秘书行权缴款（${(can * 100).toFixed(2)}%）` }, t);
-  if (tax > 0) pay(s, { wallet: 'company', cat: 'iit_withheld', amount: tax, memo: true, party: '税务局', by: (s.positions || {}).cfo || '', note: `股权激励个税（差价 ${Math.round(gain)} 元，财务总监代扣，她自己出）` }, t);
-  g.done = (g.done || 0) + can; const P0 = pool(s); P0.pct -= can;
-  let mine = cap(s).holders.find((h) => h.sec === id); if (!mine) { mine = { name: (SEC_BY_ID[id] || {}).name || id, sec: id, pct: 0, roundName: '秘书持股' }; cap(s).holders.push(mine); } mine.pct += can;
-  return { ok: true, pct: can, strike, gain, tax };
-}
-/** 年度综合所得税率表（股权激励单独计税：应纳税所得额 × 税率 − 速算扣除） */
-function iitOnce(x) { const B = [[36000, 0.03, 0], [144000, 0.1, 2520], [300000, 0.2, 16920], [420000, 0.25, 31920], [660000, 0.3, 52920], [960000, 0.35, 85920], [1e18, 0.45, 181920]]; if (x <= 0) return 0; const [, r, q] = B.find(([u]) => x <= u); return Math.max(0, x * r - q); }
-export const iitOnOption = iitOnce;
-/** 她的身家：已行权股份 + 已归属没行权的期权（按公司估值 − 行权价） */
-export function secWorth(s, id, t = s._now || Date.now()) {
-  const v = companyEquity(s); const mine = cap(s).holders.find((h) => h.sec === id); const g = opts(s)[id];
-  const held = mine ? mine.pct * v : 0; let opt = 0, unvested = 0;
-  if (g) { const vf = vestedFrac(g, t); const can = g.pct * vf - (g.done || 0); opt = Math.max(0, can * v - g.strike * can / g.pct); unvested = g.pct * (1 - vf); }
-  return { held, opt, unvested, pct: (mine ? mine.pct : 0) + (g ? g.pct - (g.done || 0) : 0), total: held + opt };
-}
-/** 拿了期权的秘书：职位效率 × 1.1（posts.efficiency 挂这个） */
-export const optionEff = (s, id) => (s.cap && s.cap.options && s.cap.options[id] ? PL.eff : 1);
-const LINES = { 元气: '诶？这是……公司的股份？我会更拼命的！', 清冷: '……谢谢。我会好好保管。', 天然呆: '股份？……我查一下这是什么意思。……哦。谢谢。很多钱。', 妩媚: '送我股份？……老板，这是聘礼吗？我收下了。', 高冷: '……谢谢。我不会让它贬值。', 知性: '这是对我的信任。我会让公司值得这个价。', 绿茶: '老板只给我一个人的对吧？我就知道你最懂我～', 傲娇: '哼，给这么点……算了，看在你诚意的份上。' };
-import { SEC_BY_ID } from '../config/secretaries.js?v=374936af';
-import { bigBonus, useBig } from './manage.js?v=374936af';
+addLoadFix((s, t) => { dropOptions(s, t); });
+import { SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
+import { bigBonus, useBig } from './manage.js?v=52950e85';
+import { addLoadFix } from './loadfix.js?v=52950e85';
 const fmtGm = (ms) => `${Math.max(0.1, ms / MONTH_MS).toFixed(1)} 个游戏月`;
-export const optionLine = (s, id) => LINES[(SEC_BY_ID[id] || {}).type] || '谢谢老板。';

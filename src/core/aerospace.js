@@ -1,17 +1,17 @@
 // 设计120 星穹航天（开发1）：自动发射（会失败，成功率随经验涨）、发射节奏三选一、首次回收后成本 −30%、15 / 40 级前的大研发项目；
-// 基础净利按设计119 阶梯（满级 300 亿 / 年），economy 挂 LINE_BASE.aerospace；秘书汇报用人物03 V1台词「航天」（说话的是航天店长）
+// 基础净利按设计119 阶梯（满级 300 亿 / 年），economy 挂 LINE_BASE.aerospace；秘书汇报用人物03 V1台词「航天」（说话的是航天总经理）
 // 不 import economy
-import A from '../config/aerospace.json?v=374936af' with { type: 'json' };
-import * as LD from './ladder.js?v=374936af';
-import { pay } from './ledger.js?v=374936af';
-import { addMsg } from './inbox.js?v=374936af';
-import { holder, isSec, attrs } from './posts.js?v=374936af';
-import { MONTH_MS } from './gametime.js?v=374936af';
-import { credit } from './credit.js?v=374936af';
-import { capAdd } from './cap.js?v=374936af';
-import { v1Line } from './v1lines.js?v=374936af';
-import { SEC_BY_ID } from '../config/secretaries.js?v=374936af';
-import { IND_BY_ID } from '../config/industries.js?v=374936af';
+import A from '../config/aerospace.json?v=52950e85' with { type: 'json' };
+import * as LD from './ladder.js?v=52950e85';
+import { pay } from './ledger.js?v=52950e85';
+import { addMsg } from './inbox.js?v=52950e85';
+import { holder, isSec, attrs } from './posts.js?v=52950e85';
+import { MONTH_MS } from './gametime.js?v=52950e85';
+import { credit } from './credit.js?v=52950e85';
+import { capAdd } from './cap.js?v=52950e85';
+import { v1Line } from './v1lines.js?v=52950e85';
+import { SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
+import { IND_BY_ID } from '../config/industries.js?v=52950e85';
 export { A as AERO_CFG };
 
 const r2 = (x) => Math.round(x * 100) / 100;
@@ -21,7 +21,7 @@ const lookAt = (level) => IND_BY_ID.aerospace.looks.filter((v) => level >= v).le
 export const mgr = (s) => { const m = holder(s, 'manager_aerospace'); return isSec(m) && s.secs && s.secs[m] ? m : null; };
 /** 每个游戏月发几次（按等级 1 → 14，乘节奏） */
 export const perMonth = (s) => { const L = lv(s); const [a, b] = A.perMonth; return Math.max(0.5, (a + (b - a) * (L - 1) / 59) * A.pace[aero(s).pace].n); };
-/** 成功率：起点（首飞 60%、换样子 70%）往 99% 爬；经验 = 这一代火箭发了几次；店长智慧 + 管理越高爬得越快 */
+/** 成功率：起点（首飞 60%、换样子 70%）往 99% 爬；经验 = 这一代火箭发了几次；总经理智慧 + 管理越高爬得越快 */
 export function successRate(s) {
   const X = aero(s); const look = lookAt(lv(s)); const m = mgr(s); const k = m ? ((attrs(s, m).wit || 0) + (attrs(s, m).manage || 0)) / 200 : 0;
   const tau = A.tau / (1 + k * A.tauMgrK); const p0 = A.p0[look] ?? 0.7; const e = X.look === look ? X.exp : 0;
@@ -36,7 +36,7 @@ export function aeroBase(s, t = s._now || Date.now()) {
 }
 export const setPace = (s, k) => { if (A.pace[k]) aero(s).pace = k; };
 
-// ---------- 秘书汇报（人物03 V1台词「航天」，说话的是航天店长；没有她的按 8 种性格草稿） ----------
+// ---------- 秘书汇报（人物03 V1台词「航天」，说话的是航天总经理；没有她的按 8 种性格草稿） ----------
 const DRAFT = {
   发射成功: { 元气: '老板！发射成功啦！', 知性: '发射成功，入轨正常。', 高冷: '成功。', 绿茶: '发射成功了呢，老板～', 傲娇: '哼，成功了，当然的。', 清冷: '入轨正常。', 天然呆: '欸？成功了！火箭飞上去了！', 妩媚: '成功了呢，老板要怎么奖励人家？' },
   发射失败: { 元气: '老板……这一发没成功，停飞调查两个小时，我们下次一定行！', 知性: '这一发失利了。停飞调查两小时，客户的钱已经退了。', 高冷: '失败了。停飞两小时。', 绿茶: '老板……没成功，您别难过，人家陪着您。停飞两小时哦。', 傲娇: '失、失败了……停飞两小时。不许难过！', 清冷: '失利。停飞调查两小时。', 天然呆: '呜……火箭没飞好，要停两个小时检查。', 妩媚: '失利了呢……停飞两小时，正好陪陪人家。' },

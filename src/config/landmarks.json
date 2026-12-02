@@ -40,6 +40,7 @@
   "npcSpan": 0.2
  },
  "approvals": {
+  "_说明": "设计138：人脉是 0～100 分；审批率 = base + networkMax × 人脉分 ÷ 100（100 分拉满，perNetwork 不再用）",
   "cfius": {
    "name": "美国外资投资委员会审查（CFIUS）",
    "min": 30,

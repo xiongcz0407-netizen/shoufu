@@ -3,12 +3,12 @@
 // 凭证：买卖合同 + 进口货物报关单 + 船舶登记证书；税：关税 10%、消费税 10%（8～90 米）、进口增值税 13%、登记检验费
 // 持有：每年维护、船员、泊位托管约船价 10%（资产管家打折）；交给资产管家包租，每游戏月收租（代扣 20% 个税）
 // 老板属性：气场 + 人脉；约会「游艇」去自己的（不花钱，按档次加成）
-import CFG from '../config/yacht.json?v=374936af' with { type: 'json' };
-import { pay, receive, accrue } from './ledger.js?v=374936af';
-import { YEAR_MS, monthIndex } from './gametime.js?v=374936af';
-import { addContract } from './contracts.js?v=374936af';
-import { stewardSellRate, stewardUpkeepMult, stewardQueueMult, holder, isSec } from './posts.js?v=374936af';
-import { isRented, setRent } from './postwork.js?v=374936af';
+import CFG from '../config/yacht.json?v=52950e85' with { type: 'json' };
+import { pay, receive, accrue } from './ledger.js?v=52950e85';
+import { YEAR_MS, monthIndex } from './gametime.js?v=52950e85';
+import { addContract } from './contracts.js?v=52950e85';
+import { stewardSellRate, stewardUpkeepMult, stewardQueueMult, holder, isSec } from './posts.js?v=52950e85';
+import { isRented, rentedInMonth, setRent, setYachtIds, setYachtRows } from './postwork.js?v=52950e85';
 
 export const YCFG = CFG;
 export const YACHTS = CFG.yachts.map((y) => ({ ...y, kind: 'yacht' }));
@@ -110,7 +110,6 @@ export function cancelOrder(s, id) { s.yachtOrders = (s.yachtOrders || []).filte
 export const sellPrice = (s, id) => Math.round(((g(s).meta[id] || {}).price || Y[id].price) * stewardSellRate(s));
 export function sell(s, id, t = Date.now()) {
   const y = Y[id]; if (!owns(s, id)) return { ok: false, why: '没有这艘' };
-  if (isRented(s, id)) return { ok: false, why: '包租中，先收回' };
   const amt = sellPrice(s, id); const m = g(s).meta[id] || {};
   g(s).yachts = g(s).yachts.filter((x) => x !== id); delete g(s).meta[id];
   receive(s, { wallet: 'personal', cat: 'sell', amount: amt, ref: m.contract || '', note: `卖回 ${label(y)}（不交税）` }, t);
@@ -135,11 +134,12 @@ export function tick(s, t) {
   if (s.yachtMonth == null) s.yachtMonth = mi;
   if (mi > s.yachtMonth) {
     const months = mi - s.yachtMonth; s.yachtMonth = mi;
-    const who = holder(s, 'steward'); const rented = ids.filter((id) => isRented(s, id));
+    const who = holder(s, 'steward'); const n = (id) => { let k = 0; for (let m = mi - months; m < mi; m++) if (rentedInMonth(s, id, m)) k++; return k; }; // 设计137：按月算，那个月约会用过的不收
+    const rented = ids.filter((id) => n(id) > 0);
     if (rented.length && isSec(who)) {
       let rent = 0;
       for (const id of rented) {
-        const amt = charterYear(s, id) / 12 * months; rent += amt; const tax = amt * 0.2;
+        const amt = charterYear(s, id) / 12 * n(id); rent += amt; const tax = amt * 0.2;
         taxRec(s, { kind: '财产租赁所得个税', base: amt, rate: 0.2, amount: tax, t });
         receive(s, { wallet: 'personal', cat: 'rent_income', amount: amt - tax, tax, by: who, party: '游艇包租公司', note: `${label(Y[id])}包租（代扣 20% 个税）` }, t);
       }
@@ -160,22 +160,23 @@ export function attrs(s) {
 }
 /** 约会用的游艇：没包租出去的里面档次最高、同档最贵 */
 export function dateYacht(s) {
-  { const r = s.ride && s.ride.yacht; if (r && Y[r] && owns(s, r) && !isRented(s, r)) return Y[r]; }   // 设计71：座驾游艇（没包租出去）优先
-  const list = mine(s).filter((id) => !isRented(s, id)).map((id) => Y[id]).sort((a, b) => b.tier - a.tier || b.price - a.price);
+  { const r = s.ride && s.ride.yacht; if (r && Y[r] && owns(s, r)) return Y[r]; }   // 设计71：座驾游艇优先（设计137：包租的也能拿去约会，那个月不收租）
+  const list = mine(s).map((id) => Y[id]).sort((a, b) => b.tier - a.tier || b.price - a.price);
   return list[0] || null;
 }
 export function dateAdj(s) {
   const y = dateYacht(s); if (!y) return null;
-  return { price: 0, love: CFG.date.love[y.tier] || 0, favor: CFG.date.favor[y.tier] || 0, name: label(y), note: `开自己的${label(y)}` };
+  return { price: 0, love: CFG.date.love[y.tier] || 0, favor: CFG.date.favor[y.tier] || 0, name: label(y), note: `开自己的${label(y)}`, useId: y.id };
 }
 
 // ---------- 挂进资产、老板属性、约会（这几个文件只开了挂钩，游艇的东西都在这里） ----------
-import { addAssetHook, recalc, ITEM } from './assets.js?v=374936af';
-import { addAttrHook, bossAttrs } from './boss.js?v=374936af';
-import { addPlaceAdj } from './dates.js?v=374936af';
-import { taxRec, payerOfPost } from './fiscal.js?v=374936af';
+import { addAssetHook, recalc, ITEM } from './assets.js?v=52950e85';
+import { addAttrHook, bossAttrs } from './boss.js?v=52950e85';
+import { addPlaceAdj } from './dates.js?v=52950e85';
+import { taxRec, payerOfPost } from './fiscal.js?v=52950e85';
 addAssetHook({ value, upkeep: upkeepYearAll, count: (s) => mine(s).length });
 addAttrHook(attrs);
 setNetworkFn((s) => bossAttrs(s).network);
 addPlaceAdj((s, placeId) => (placeId === 'yacht' ? dateAdj(s) : null));
+setYachtIds(mine); setYachtRows((s) => mine(s).map((id) => ({ id, it: Y[id], kind: 'yacht', name: label(Y[id]), year: charterYear(s, id) }))); // 设计137 资产管家自动出租
 export { recalc };

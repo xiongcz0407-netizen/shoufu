@@ -1,11 +1,11 @@
 // V0.2.3 资金链预警（设计35 第二节 3）：首页红条 + 财务总监急报，4 个选项直达
-import * as CF from '../core/cashflow.js?v=374936af';
-import { available } from '../core/accrual.js?v=374936af';
-import { fmtMoney } from '../core/format.js?v=374936af';
-import { game } from '../game.js?v=374936af';
-import { openPanel, h } from './dom.js?v=374936af';
-import { openTab } from './shell.js?v=374936af';
-import * as INB from './inbox.js?v=374936af';
+import * as CF from '../core/cashflow.js?v=52950e85';
+import { available } from '../core/accrual.js?v=52950e85';
+import { fmtMoney } from '../core/format.js?v=52950e85';
+import { game } from '../game.js?v=52950e85';
+import { openPanel, h } from './dom.js?v=52950e85';
+import { openTab } from './shell.js?v=52950e85';
+import * as INB from './inbox.js?v=52950e85';
 
 /** 直达：注资 → 资金页签；经营贷 → 银行；卖股票 / 资产 → 投资；裁员 → 人事 */
 export function goFund(key) {

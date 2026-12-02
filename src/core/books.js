@@ -9,9 +9,9 @@
    }
    键 = 类别，报表要分的再带一段：营收 / 进货 / 土地 / 建安按产业名（「revenue|便利店」）、秘书工资分「sec」和「perf」（店长绩效），备忘行加「|m」
    报表要「某段时间的流水」时，用 rowsSince 把格子变成几条「假流水」（字段跟明细一样，note 写产业名 / 秘书工资），原来的报表代码照算 */
-import { MONTH_MS, YEAR_MS } from './gametime.js?v=374936af';
-import { INDUSTRIES } from '../config/industries.js?v=374936af';
-import { SEC_BY_ID } from '../config/secretaries.js?v=374936af';
+import { MONTH_MS, YEAR_MS } from './gametime.js?v=52950e85';
+import { INDUSTRIES } from '../config/industries.js?v=52950e85';
+import { SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
 
 const r2 = (x) => Math.round(x * 100) / 100;
 export const KEEP_MONTHS = 24;
@@ -31,7 +31,7 @@ export function keyOf(r) {
   return r.cat + (sub ? '|' + sub : '') + (r.memo ? '|m' : '');
 }
 /** 键 → 假流水的 note（报表按 note 分产业、分秘书工资） */
-const noteOfKey = (sub) => (sub === 'sec' ? '秘书工资' : sub === 'perf' ? '店长绩效' : sub || '');
+const noteOfKey = (sub) => (sub === 'sec' ? '秘书工资' : sub === 'perf' ? '总经理绩效' : sub || '');
 
 export function books(s) {
   const B = (s.books = s.books || { v: 3, month: {}, year: {}, total: {}, day: { d: -1, w: {} }, sec: {}, tax: { month: {}, year: {}, total: {}, day: { d: -1, k: {} } } });

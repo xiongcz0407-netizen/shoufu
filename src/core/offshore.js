@@ -1,13 +1,13 @@
 // 香港和海外房产（第 2-14 项，设计20 第五节、设计19 第三节）
 // 设计30（11-22）：取消境外账户、个人购汇、ODI；游戏里只有一种钱。称号到「老板」就能买，跟国内一样用个人现金；
 // 各地对外国买家的税费照旧（按游戏里的钱算）；新加坡、澳洲、瑞士的当地审批照旧。旧档的境外余额在存档迁移里转回个人现金（core/migrate.js）
-import CFG from '../config/offshore.json?v=374936af' with { type: 'json' };
-import { pay, accrue } from './ledger.js?v=374936af';
-import { addContract } from './contracts.js?v=374936af';
-import { ITEM, recalc, freeCash } from './assets.js?v=374936af';
-import { addAttrHook, bossAttrs } from './boss.js?v=374936af';
-import { YEAR_MS } from './gametime.js?v=374936af';
-import { taxRec } from './fiscal.js?v=374936af';
+import CFG from '../config/offshore.json?v=52950e85' with { type: 'json' };
+import { pay, accrue } from './ledger.js?v=52950e85';
+import { addContract } from './contracts.js?v=52950e85';
+import { ITEM, recalc, freeCash } from './assets.js?v=52950e85';
+import { addAttrHook, bossAttrs, bossEff } from './boss.js?v=52950e85';
+import { YEAR_MS } from './gametime.js?v=52950e85';
+import { taxRec } from './fiscal.js?v=52950e85';
 
 export const OCFG = CFG;
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -45,7 +45,7 @@ export function applyApproval(s, id, t, rnd = Math.random) {
   const c = houseCfg(id); if (!c.approval) return { ok: false, why: '这处不用审批' };
   if ((s.title || 0) < CFG.minTitle) return { ok: false, why: `要「${TITLE_NAME[CFG.minTitle]}」才能买海外房产` };
   const a = ab(s).appr[id]; if (a && (t < a.at || a.ok)) return { ok: false, why: a.ok ? '已经批了' : '审批中' };
-  const ok = c.approval.chance ? rnd() < Math.min(0.9, Math.max(0.1, bossAttrs(s).network / 100)) : true;
+  const ok = c.approval.chance ? rnd() < Math.min(0.9, Math.max(0.1, bossEff(s).network / 100)) : true;
   ab(s).appr[id] = { at: t + c.approval.waitMin * 60e3, ok, told: false };
   return { ok: true, at: ab(s).appr[id].at };
 }

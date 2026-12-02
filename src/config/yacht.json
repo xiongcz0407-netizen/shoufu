@@ -55,7 +55,7 @@
    "tier": 4,
    "channel": "invite",
    "own": 1,
-   "network": 40,
+   "network": 45,
    "wait": 20,
    "limit": 12
   },
@@ -69,7 +69,7 @@
    "tier": 4,
    "channel": "invite",
    "own": 2,
-   "network": 50,
+   "network": 56,
    "wait": 25,
    "limit": 6
   },
@@ -82,7 +82,7 @@
    "price": 900000000,
    "tier": 5,
    "channel": "custom",
-   "network": 60,
+   "network": 67,
    "wait": 30,
    "limit": 1
   },
@@ -96,7 +96,7 @@
    "tier": 5,
    "channel": "custom",
    "own": 2,
-   "network": 70,
+   "network": 78,
    "wait": 30,
    "limit": 1
   },
@@ -110,7 +110,7 @@
    "tier": 5,
    "channel": "custom",
    "own": 3,
-   "network": 75,
+   "network": 84,
    "wait": 30,
    "limit": 1
   },
@@ -124,7 +124,7 @@
    "tier": 5,
    "channel": "custom",
    "own": 3,
-   "network": 80,
+   "network": 89,
    "wait": 30,
    "limit": 1
   },
@@ -138,7 +138,7 @@
    "tier": 5,
    "channel": "custom",
    "needId": "yacht_10",
-   "network": 90,
+   "network": 100,
    "wait": 30,
    "limit": 1
   },

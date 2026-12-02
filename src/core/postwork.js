@@ -1,24 +1,26 @@
 // 职位上的人每天干的活（设计16 第二节）：店长自动招人 + 托管（升级 / 开分店）+ 经营月报 + 小事故；
 // 财务总监自动申报 / 算错 / 小微企业提醒 / 现金流预警 / 分红建议；资产管家出租（豪宅、飞机托管包机）+ 资产月报；
 // 外包；授权额度和请示；秘书绩效 / 提成
-import * as CF from './cashflow.js?v=374936af'; // V0.2.3
-import P from '../config/posts.json?v=374936af' with { type: 'json' };
-import { IND_BY_ID } from '../config/industries.js?v=374936af';
-import { SEC_BY_ID } from '../config/secretaries.js?v=374936af';
-import { HOUSES } from '../config/estates.js?v=374936af';
-import { PLANES } from '../config/vehicles.js?v=374936af';
-import * as PO from './posts.js?v=374936af';
-import * as ST from './staff.js?v=374936af';
-import * as E from './economy.js?v=374936af';
-import * as CB from './calib.js?v=374936af';
-import * as CT from './companytax.js?v=374936af';
-import * as AC from './accrual.js?v=374936af';
-import { pay, receive } from './ledger.js?v=374936af';
-import { addMsg, onAction } from './inbox.js?v=374936af';
-import { addFavor } from './affection.js?v=374936af';
-import { MONTH_MS } from './gametime.js?v=374936af';
-import { fmtMoney } from './format.js?v=374936af';
-import { taxRec, payerOfPost } from './fiscal.js?v=374936af';
+import * as CF from './cashflow.js?v=52950e85'; // V0.2.3
+import P from '../config/posts.json?v=52950e85' with { type: 'json' };
+import { IND_BY_ID } from '../config/industries.js?v=52950e85';
+import { SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
+import { HOUSES } from '../config/estates.js?v=52950e85';
+import { PLANES } from '../config/vehicles.js?v=52950e85';
+import * as PO from './posts.js?v=52950e85';
+import * as ST from './staff.js?v=52950e85';
+import * as E from './economy.js?v=52950e85';
+import * as CB from './calib.js?v=52950e85';
+import * as CT from './companytax.js?v=52950e85';
+import * as AC from './accrual.js?v=52950e85';
+import { pay, receive } from './ledger.js?v=52950e85';
+import { addMsg, onAction } from './inbox.js?v=52950e85';
+import { addFavor } from './affection.js?v=52950e85';
+import { MONTH_MS, monthIndex } from './gametime.js?v=52950e85';
+import { usedIn } from './rentbusy.js?v=52950e85'; // 设计137
+import { homeId } from './home.js?v=52950e85'; // 设计137：住的那套不出租
+import { fmtMoney } from './format.js?v=52950e85';
+import { taxRec, payerOfPost } from './fiscal.js?v=52950e85';
 
 const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
 const nameOf = (who) => (PO.isSec(who) ? SEC_BY_ID[who].name : who === PO.OUT ? '外包' : '');
@@ -29,8 +31,8 @@ let rndFn = Math.random;
 CT.setFiler((s, item, t) => {
   const who = PO.holder(s, 'cfo'); if (!who) return null; // 没人管：进消息中心等你申报
   const by = byOf(who);
-  if (!PO.isSec(who)) { PO.stat(s, 'cfo').filed += 1; return { by }; }
-  PO.stat(s, 'cfo').filed += 1;
+  const S0 = PO.stat(s, 'cfo'); S0.filed += 1; S0.filedAmt += item.amount || 0; // 设计137：报税笔数和金额
+  if (!PO.isSec(who)) return { by };
   const wit = PO.attrs(s, who).wit;
   if (wit < P.cfo.errBelow && rndFn() < P.cfo.errP) {
     return { by, extra: (s2, it, t2) => { // 算错了：补税 + 滞纳金（真实世界也会这样）
@@ -41,6 +43,7 @@ CT.setFiler((s, item, t) => {
   }
   return { by };
 });
+CT.setOnLate((s, late) => { if (PO.holder(s, 'cfo')) PO.stat(s, 'cfo').late += late; }); // 设计137：滞纳金写在职位卡上
 CT.setOnDue((s, item, t) => {
   addMsg(s, { kind: 'request', type: 'tax_file', title: `待申报：${item.kind} ${fmtMoney(item.amount)}`, body: `${item.label}，${CT.TAX.fileDays} 个游戏日内申报（过期每天万分之五滞纳金）。没有财务总监，要你自己报；在「公司 → 职位」安排财务总监或代账公司就会自动申报。`, data: { id: item.id }, actions: [{ key: 'approve', label: '申报缴纳' }] }, t);
 });
@@ -58,7 +61,7 @@ onAction('post_spend', (s, m, a, t) => {
   if (d.act === 'hire') { const ch = ['manager', 'super', 'hq'].includes(d.role) ? 'web' : 'door'; const r = ST.hire(s, PO.indOf(d.key), d.role, d.n, ch, t, rndFn, byOf(PO.holder(s, d.key))); return r.ok; }
   return doSpend(s, d.key, d.act, t, true) !== false;
 });
-onAction('raise', (s, m, a, t) => { PO.answerRaise(s, m.from, a === 'approve', m.data.to, t, addFavor); return true; });
+onAction('raise', () => true); // 设计136：谈加薪去掉，老请示点了也不做事
 
 // ---------- 店长 ----------
 /** 升一级 / 开一家能多赚多少（每小时，扣进货、人工、房租） */
@@ -129,12 +132,30 @@ export const RENTABLE = () => [...HOUSES.map((x) => ({ ...x, kind: 'house' })), 
 /** 年租金（游戏年）= 真实租金回报（设计121，V1.0.0：不再 × profitMul，豪宅 1.5～3.5%、公务机 5%；物业费、维护费照真实） */
 export function rentYear(s, it) { return it.kind === 'house' ? it.price * (P.steward.houseYield[it.city] || 0.02) : it.price * P.steward.planeCharter; }
 export const canRent = (s) => PO.isSec(PO.holder(s, 'steward'));
-export function setRent(s, id, on) {
-  if (on && !canRent(s)) return { ok: false, why: '要有资产管家（秘书）才能帮你出租' };
-  s.rented = s.rented || {}; if (on) s.rented[id] = true; else delete s.rented[id];
-  return { ok: true };
+/** 设计137：有资产管家（秘书）就自动出租，不用一件件点；留着给老代码调，不改什么 */
+export function setRent(s, id, on) { return { ok: false, why: canRent(s) ? '资产管家会自动出租闲置的豪宅、飞机、游艇' : '要有资产管家（秘书）才能帮你出租' }; }
+let yachtIds = () => []; export const setYachtIds = (fn) => { yachtIds = fn; };
+const ownsRentable = (s, id) => { const g = s.garage || {}; return (g.houses || []).includes(id) || (g.planes || []).includes(id) || yachtIds(s).includes(id); };
+/** 设计137：出租中 = 有资产管家（秘书）、在手上、不是你住的那套、这个游戏月没拿去约会 / 出差 */
+export function isRented(s, id, t = s._t != null ? s._t : Date.now()) { return rentedInMonth(s, id, monthIndex(s, t)); }
+/** 第 mi 个游戏月出不出租（月底收租按刚过去的那个月看） */
+export function rentedInMonth(s, id, mi) {
+  if (!canRent(s) || !ownsRentable(s, id) || id === homeId(s)) return false;
+  return !usedIn(s, id, mi);
 }
-export const isRented = (s, id) => !!(s.rented && s.rented[id]);
+/** 资产管家出租列表：[{ id, it, kind, year 年租金, on 出租中, busy 约会占用, home 自住 }] */
+export function rentList(s, t = s._t != null ? s._t : Date.now()) {
+  const own = new Set([...((s.garage || {}).houses || []), ...((s.garage || {}).planes || [])]); const out = [];
+  for (const it of RENTABLE()) if (own.has(it.id)) out.push({ id: it.id, it, kind: it.kind, name: it.name || `${it.brand} ${it.model}`, year: rentYear(s, it), on: isRented(s, it.id, t), busy: usedIn(s, it.id, monthIndex(s, t)), home: it.id === homeId(s) });
+  for (const x of yachtRows(s)) out.push({ ...x, on: isRented(s, x.id, t), busy: usedIn(s, x.id, monthIndex(s, t)), home: false });
+  return out;
+}
+let yachtRows = () => []; export const setYachtRows = (fn) => { yachtRows = fn; };
+/** 本月预计租金（按已经过的天数折算） */
+export function rentSoFar(s, t = s._t != null ? s._t : Date.now()) {
+  const year = rentList(s, t).filter((x) => x.on).reduce((a, x) => a + x.year, 0);
+  const into = ((t - s.createdAt) % MONTH_MS) / MONTH_MS; return { month: year / 12, soFar: year / 12 * into, n: rentList(s, t).filter((x) => x.on).length };
+}
 
 // ---------- 每秒 ----------
 export function tickPosts(s, t, rnd = Math.random) {
@@ -190,7 +211,7 @@ export function monthPosts(s, m, end, rnd = Math.random) {
         accident = lp.profit * (P.manager.accidentMin + rnd() * (P.manager.accidentMax - P.manager.accidentMin));
         cost(accident, { cat: 'loss', by: who, note: `${IND_BY_ID[id].name}小事故（进货积压 / 员工闹离职）` });
       }
-      if (PO.isSec(who) && lp.profit > 0) cost(lp.profit * P.posts.manager.perfRate, { cat: 'sec_salary', party: who, by: who, note: `店长绩效（${IND_BY_ID[id].name}利润 1%）` });
+      if (PO.isSec(who) && lp.profit > 0) cost(lp.profit * P.posts.manager.perfRate, { cat: 'sec_salary', party: who, by: who, note: `总经理绩效（${IND_BY_ID[id].name}利润 1%）` });
       if (who === PO.OUT && lp.profit > 0) cost(lp.profit * P.outsource.manager.profitRate, { cat: 'outsource', party: P.outsource.manager.name, note: `职业经理人提成（${IND_BY_ID[id].name}利润 10%）` });
       if (who) {
         const last = meta.lastProfit; const d = meta.done || { up: 0, br: 0 };
@@ -207,7 +228,7 @@ export function monthPosts(s, m, end, rnd = Math.random) {
     if (kind === 'collector' && who === PO.OUT) cost(P.outsource.collector.fee, { cat: 'outsource', party: P.outsource.collector.name, note: '古玩行掌眼师傅（第 2-13 项）' });
     if (kind === 'steward' && PO.isSec(who)) {
       let rent = 0;
-      for (const it of RENTABLE()) if (isRented(s, it.id)) {
+      for (const it of RENTABLE()) if (rentedInMonth(s, it.id, m)) { // 设计137：按刚过去的那个月算（那个月约会用过的不收）
         const amt = rentYear(s, it) / 12; rent += amt;
         const tax = amt * P.steward.rentTax;
         taxRec(s, { kind: '财产租赁所得个税', base: amt, rate: P.steward.rentTax, amount: tax, t: end });
@@ -216,13 +237,13 @@ export function monthPosts(s, m, end, rnd = Math.random) {
       if (rent && payerOfPost(s, 'steward') === 'personal') pay(s, { wallet: 'personal', cat: 'family_office', amount: rent * P.posts.steward.rentRate, force: true, party: who, by: who, note: '资产管家出租提成 5%（家族办公室）' }, end);
       else if (rent) cost(rent * P.posts.steward.rentRate, { cat: 'sec_salary', party: who, by: who, note: '资产管家出租提成 5%' });
       st.rent = rent;
-      addMsg(s, { kind: 'report', type: 'post_report', from: who, title: `${label}资产月报`, body: PO.say(who, 'report', `租金收了 ${fmtMoney(rent)}（到手 ${fmtMoney(rent * (1 - P.steward.rentTax))}），出租中 ${Object.keys(s.rented || {}).length} 件；维护费打 ${Math.round(PO.stewardUpkeepMult(s) * 100)} 折`), data: { key, rent } }, end);
+      addMsg(s, { kind: 'report', type: 'post_report', from: who, title: `${label}资产月报`, body: PO.say(who, 'report', `租金收了 ${fmtMoney(rent)}（到手 ${fmtMoney(rent * (1 - P.steward.rentTax))}），出租中 ${RENTABLE().filter((it) => rentedInMonth(s, it.id, m)).length} 件；维护费打 ${Math.round(PO.stewardUpkeepMult(s) * 100)} 折`), data: { key, rent } }, end);
     }
-    s.postStats[key] = { gain: 0, save: 0, rent: 0, filed: 0 };
+    s.postStats[key] = PO.STAT0();
   }
   // 没申报的税过期一个月：强制扣 + 滞纳金
   for (const d of [...(s.taxDue || [])]) if (end - d.dueT > MONTH_MS / 2) CT.fileDue(s, d.id, end, '');
   // 工资拖欠：秘书好感 −
   if (s.payroll && s.payroll.arrears) for (const id of Object.keys(s.secs)) addFavor(s, id, -5);
-  PO.checkRaises(s, end);
+  PO.closeRaises(s);
 }

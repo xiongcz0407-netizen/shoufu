@@ -1,27 +1,27 @@
-import { collRowHtml } from './jade.js?v=374936af';   // 设计126 翡翠收藏
-import { avatarKey } from './main-screen.js?v=374936af';
-import * as MG from '../core/manage.js?v=374936af'; // P-05 精力
-import { asset, hasAsset } from '../platform/assets.js?v=374936af';
+import { collRowHtml } from './jade.js?v=52950e85';   // 设计126 翡翠收藏
+import { avatarKey } from './main-screen.js?v=52950e85';
+import * as MG from '../core/manage.js?v=52950e85'; // P-05 精力
+import { asset, hasAsset } from '../platform/assets.js?v=52950e85';
 // 老板页：名字和公司、老板属性、称号进度、穿戴、统计、设置（存档、重新开始在「设置」里，设计22）
-import { TITLES } from '../config/titles.js?v=374936af';
-import { RIVALS } from '../config/rivals.js?v=374936af';
-import * as E from '../core/economy.js?v=374936af';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=374936af';
-import { versionText } from '../version.js?v=374936af';
-import { now } from '../core/clock.js?v=374936af';
-import { game } from '../game.js?v=374936af';
-import { h, toast, openPanel } from './dom.js?v=374936af';
-import { openFull } from './shell.js?v=374936af';
-import { lxPic, openLuxShop } from './luxury.js?v=374936af';
-import { openShop } from './assets.js?v=374936af';
-import * as LX from '../core/luxury.js?v=374936af';
-import * as AS from '../core/assets.js?v=374936af';
-import * as HM from '../core/home.js?v=374936af';
-import { isRented } from '../core/postwork.js?v=374936af';
-import { appendCloudSettings } from './cloudset.js?v=374936af';
-import { inputBox } from './confirm.js?v=374936af'; // 设计37 第一节：游戏样式输入框
-import * as RD from '../core/ride.js?v=374936af';
-import * as RL from '../core/richlist.js?v=374936af'; // 设计98 // 设计71 座驾
+import { TITLES } from '../config/titles.js?v=52950e85';
+import { RIVALS } from '../config/rivals.js?v=52950e85';
+import * as E from '../core/economy.js?v=52950e85';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=52950e85';
+import { versionText } from '../version.js?v=52950e85';
+import { now } from '../core/clock.js?v=52950e85';
+import { game } from '../game.js?v=52950e85';
+import { h, toast, openPanel } from './dom.js?v=52950e85';
+import { openFull } from './shell.js?v=52950e85';
+import { lxPic, openLuxShop } from './luxury.js?v=52950e85';
+import { openShop } from './assets.js?v=52950e85';
+import * as LX from '../core/luxury.js?v=52950e85';
+import * as AS from '../core/assets.js?v=52950e85';
+import * as HM from '../core/home.js?v=52950e85';
+import { isRented } from '../core/postwork.js?v=52950e85';
+import { appendCloudSettings } from './cloudset.js?v=52950e85';
+import { inputBox } from './confirm.js?v=52950e85'; // 设计37 第一节：游戏样式输入框
+import * as RD from '../core/ride.js?v=52950e85';
+import * as RL from '../core/richlist.js?v=52950e85'; // 设计98 // 设计71 座驾
 
 // 老板属性（设计09 第一节）由第 12 项提供：返回 [{ name, value, from }]
 let bossAttrs = () => [];
@@ -104,7 +104,7 @@ function pickMine(k, after) {
   const s = game.state; const { list, cur } = mineOf(s, k);
   const p = openPanel(k === 'house' ? '住哪套' : `换${MK[k].n}`);
   for (const id of list) {
-    const rent = k === 'house' && isRented(s, id);
+    const rent = false; void isRented; // 设计137：住进哪套那套就不出租（资产管家自动出租别的）
     const row = h('button', `tr-course ch ride-pick mine-pick${id === cur ? ' on' : ''}${rent ? ' off' : ''}`, `<div class="ride-thumb">${mImg(k, id)}</div><div class="ride-info"><b>${mName(k, id)}</b><small>${k === 'house' ? AS.ITEM[id].city + ' · ' : ''}${fmtMoney(mPrice(k, id))}${rent ? ' · 出租中' : ''}</small></div>`);
     if (rent) row.disabled = true;
     row.onclick = () => { const r = setMine(game.state, k, id); p.close(); if (!r.ok) { toast(r.why); return; } toast(r.text); game.changed(); game.save(); after(); };

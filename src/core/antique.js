@@ -3,17 +3,17 @@
 // 拍卖：跟车同一个拍卖会（core/auction.js）；这里算古董成交的佣金和海外进口税、收藏顾问代拍提成
 // 私洽：达·芬奇 救世主只给大藏家（人脉 90 + 藏品 10 件），名额 1，等 30 分钟
 // 估价每小时随机走；再拍卖卖出扣 10% 佣金，赚了交 20%；算身价（估价），加眼光 + 人脉；不送人
-import { YEAR_MS } from './gametime.js?v=374936af'; // V0.2.10
-import { profitMul } from './calib.js?v=374936af'; // 设计38
-import CFG from '../config/antique.json?v=374936af' with { type: 'json' };
-import { pay, receive } from './ledger.js?v=374936af';
-import { addContract } from './contracts.js?v=374936af';
-import { premium, addAssetHook } from './assets.js?v=374936af';
-import { addAttrHook, bossAttrs } from './boss.js?v=374936af';
-import { holder, isSec, attrs as secAttrs, OUT } from './posts.js?v=374936af';
-import { SEC_BY_ID } from '../config/secretaries.js?v=374936af';
-import { taxRec } from './fiscal.js?v=374936af';
-import { payerOfPost } from './fiscal.js?v=374936af';
+import { YEAR_MS } from './gametime.js?v=52950e85'; // V0.2.10
+import { profitMul } from './calib.js?v=52950e85'; // 设计38
+import CFG from '../config/antique.json?v=52950e85' with { type: 'json' };
+import { pay, receive } from './ledger.js?v=52950e85';
+import { addContract } from './contracts.js?v=52950e85';
+import { premium, addAssetHook } from './assets.js?v=52950e85';
+import { addAttrHook, bossAttrs, bossEff } from './boss.js?v=52950e85';
+import { holder, isSec, attrs as secAttrs, OUT } from './posts.js?v=52950e85';
+import { SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
+import { taxRec } from './fiscal.js?v=52950e85';
+import { payerOfPost } from './fiscal.js?v=52950e85';
 
 export const ACFG = CFG;
 export const ITEMS = CFG.items.map((x) => ({ ...x, kind: 'antique' }));
@@ -33,7 +33,7 @@ export const pieces = (s) => aq(s).items;
 export const realPieces = (s) => aq(s).items.filter((x) => !x.fake);
 export const ownsUnique = (s, id) => aq(s).items.some((x) => x.id === id) && AQ[id].limit === 1;
 let networkOf = (s) => bossAttrs(s).network; export const setNetworkFn = (fn) => { networkOf = fn; };
-let visionOf = (s) => bossAttrs(s).vision; export const setVisionFn = (fn) => { visionOf = fn; };
+let visionOf = (s) => bossEff(s).vision; /* 设计138：掌眼按原始值 */ export const setVisionFn = (fn) => { visionOf = fn; };
 
 // ---------- 收藏顾问 ----------
 export const advisor = (s) => { const w = holder(s, 'collector'); return isSec(w) ? w : null; };
