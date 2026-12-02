@@ -4,20 +4,20 @@
 // 设计62：只能用投资账户的钱买（个人现金先转进投资账户）；佣金、过户费、卖出印花税、大单滑点；交割单进档案柜；分红按持有时间扣个税
 // 设计124（V1.0.0）：每只最多持有总股本 3%（capN / roomN / capInfo），买满秘书来说「大股东」（addBigHook）；分红每个游戏月一次进个人账户；举牌去掉
 // 投资经理（秘书职位）：你划一笔钱 + 风格（稳健 / 平衡 / 进取）+ 止损线，按大盘走 + 她的超额（智慧）；新闻前一跳有概率提前给判断
-import { capAdd } from './cap.js?v=3b8c3bb8';   // 设计79：有上限的列表（config/caps.js）
-import CFG from '../config/stocks.json?v=3b8c3bb8' with { type: 'json' };
-import { pay, receive } from './ledger.js?v=3b8c3bb8';
-import { addContract } from './contracts.js?v=3b8c3bb8';
-import { addAssetHook } from './assets.js?v=3b8c3bb8';
-import { shortWhy } from './invest.js?v=3b8c3bb8';   // 设计62 投资账户（身价挂钩、钱不够的说法）
-import { holder, isSec, attrs as secAttrs, efficiency, OUT } from './posts.js?v=3b8c3bb8';
-import { MONTH_MS, YEAR_MS } from './gametime.js?v=3b8c3bb8';
+import { capAdd } from './cap.js?v=374936af';   // 设计79：有上限的列表（config/caps.js）
+import CFG from '../config/stocks.json?v=374936af' with { type: 'json' };
+import { pay, receive } from './ledger.js?v=374936af';
+import { addContract } from './contracts.js?v=374936af';
+import { addAssetHook } from './assets.js?v=374936af';
+import { shortWhy } from './invest.js?v=374936af';   // 设计62 投资账户（身价挂钩、钱不够的说法）
+import { holder, isSec, attrs as secAttrs, efficiency, OUT } from './posts.js?v=374936af';
+import { MONTH_MS, YEAR_MS } from './gametime.js?v=374936af';
 const YEAR_H = YEAR_MS / 3600e3; // 游戏一年 = 现实多少小时（V0.2.10：144）
-import { taxRec, payerOfPost } from './fiscal.js?v=3b8c3bb8';
-import { profitMul } from './calib.js?v=3b8c3bb8';
-import { TITLES } from '../config/titles.js?v=3b8c3bb8';
-import { now as clockNow } from './clock.js?v=3b8c3bb8';   // 设计90：手动买卖按「现在」的显示价
-import { addMsg } from './inbox.js?v=3b8c3bb8';   // 设计124：月分红消息
+import { taxRec, payerOfPost } from './fiscal.js?v=374936af';
+import { profitMul } from './calib.js?v=374936af';
+import { TITLES } from '../config/titles.js?v=374936af';
+import { now as clockNow } from './clock.js?v=374936af';   // 设计90：手动买卖按「现在」的显示价
+import { addMsg } from './inbox.js?v=374936af';   // 设计124：月分红消息
 
 export const SCFG = CFG;
 export const STOCKS = CFG.stocks;
@@ -271,6 +271,8 @@ export const usedN = (s, code) => heldN(s, code) + pendingBuyOf(s, code);
 export const roomN = (s, code) => Math.max(0, capN(code) - usedN(s, code));
 /** 个股页：{ cap 最多几股, held 已持有, pend 挂单, used, room, pct 已持有 ÷ 上限, full } */
 export function capInfo(s, code) { const cap = capN(code); const held = heldN(s, code); const pend = pendingBuyOf(s, code); const used = held + pend; return { cap, held, pend, used, room: Math.max(0, cap - used), pct: cap > 0 ? Math.min(1, held / cap) : 0, full: used >= cap }; }
+/** 设计135：买满 3% 的算长持（我的股数含卖单里的 ≥ 上限；不存标记，每次按股数判断） */
+export const isLongHeld = (s, code) => { const c = capN(code); return c > 0 && ((myShares(s)[code] || { n: 0 }).n) >= c; };
 export const fullWhy = (s, code) => { const r = roomN(s, code); return r > 0 ? `最多还能买 ${r.toLocaleString()} 股（每只最多持有总股本 ${HOLD.maxPct * 100}%）` : `已买满（每只最多持有总股本 ${HOLD.maxPct * 100}%）`; };
 /** 买满时（一只只说一次，卖掉再买满不再说）：fn(s, code, t) —— core/bigholder.js 挂进来（秘书弹框 + 消息） */
 const BIG_HOOKS = []; export const addBigHook = (fn) => { BIG_HOOKS.push(fn); };

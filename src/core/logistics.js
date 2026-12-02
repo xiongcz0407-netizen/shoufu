@@ -1,16 +1,16 @@
 // 物流（设计20 第二节 2）：规模制产业 + 车队（公司资产、购置税、4 年折旧）+ 双十一 + 联动（便利店、服装进货 −2%）
 // 不 import economy（economy 用这里的收入、车队价值）
-import L from '../config/logistics.json?v=3b8c3bb8' with { type: 'json' };
-import { ECO, SOCIAL } from './calib.js?v=3b8c3bb8';
-import PAY from '../config/payroll.json?v=3b8c3bb8' with { type: 'json' };
-import { IND_BY_ID } from '../config/industries.js?v=3b8c3bb8';
-import { pay } from './ledger.js?v=3b8c3bb8';
-import { payTaxItem } from './companytax.js?v=3b8c3bb8';
-import { estTotal, onDuty, onDutyRole, wage, lookOf, establishment } from './staff.js?v=3b8c3bb8';
-import { addLoadFix } from './loadfix.js?v=3b8c3bb8'; // V1.0.1 老存档物流降到 60 级
-import { MONTH_MS, YEAR_MS, monthIndex, gameDate } from './gametime.js?v=3b8c3bb8';
-import { addMsg } from './inbox.js?v=3b8c3bb8';
-import * as LD from './ladder.js?v=3b8c3bb8'; // 设计119 / 115
+import L from '../config/logistics.json?v=374936af' with { type: 'json' };
+import { ECO, SOCIAL } from './calib.js?v=374936af';
+import PAY from '../config/payroll.json?v=374936af' with { type: 'json' };
+import { IND_BY_ID } from '../config/industries.js?v=374936af';
+import { pay } from './ledger.js?v=374936af';
+import { payTaxItem } from './companytax.js?v=374936af';
+import { estTotal, onDuty, onDutyRole, wage, lookOf, establishment } from './staff.js?v=374936af';
+import { addLoadFix } from './loadfix.js?v=374936af'; // V1.0.1 老存档物流降到 60 级
+import { MONTH_MS, YEAR_MS, monthIndex, gameDate } from './gametime.js?v=374936af';
+import { addMsg } from './inbox.js?v=374936af';
+import * as LD from './ladder.js?v=374936af'; // 设计119 / 115
 export { L as LOGI_CFG };
 
 const r2 = (x) => Math.round(x * 100) / 100;

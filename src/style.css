@@ -1333,3 +1333,6 @@ body.has-goal .floats { top: calc(var(--safe-t) + 136px); }
 .as-card.lm-own .lm-sell { margin-top: auto; }
 .as-card.lm-hl { outline: 2px solid #e8c27a; box-shadow: 0 0 0 4px rgba(232, 194, 122, .35); transition: box-shadow .3s; }
 .ind-card.lm-held { width: 100%; text-align: left; }
+
+/* 设计135 长持页顶上合计三格 */
+.sum-card.lg-sum { grid-template-columns: repeat(3, 1fr); }

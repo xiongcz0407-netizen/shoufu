@@ -1,12 +1,12 @@
 // 设计41 秘书看盘给价（开发2）：价钱算法（bestRun / priceRow / lookRows / tipPlan）、她的战绩、设计46 仓位、设计45 持仓页数据。
 // 设计47 起：秘书主动的新闻提醒、一次性「看盘」都去掉了，看盘改成时间段（core/ws.js 用这里的算法发消息）
 // 看盘：lookNow 用 SK.future 把接下来 240 跳先算出来（跟真实走的一样），挑真实会到的低点 L、之后的高点 H 定价，一定能成交
-import * as SK from './stocks.js?v=3b8c3bb8';
-import * as TR from './trade.js?v=3b8c3bb8';
-import { addMsg } from './inbox.js?v=3b8c3bb8';
-import { attrs as secAttrs } from './posts.js?v=3b8c3bb8';
-import { whyEnergy, doEnergy } from './manage.js?v=3b8c3bb8';
-import { SEC_BY_ID } from '../config/secretaries.js?v=3b8c3bb8';
+import * as SK from './stocks.js?v=374936af';
+import * as TR from './trade.js?v=374936af';
+import { addMsg } from './inbox.js?v=374936af';
+import { attrs as secAttrs } from './posts.js?v=374936af';
+import { whyEnergy, doEnergy } from './manage.js?v=374936af';
+import { SEC_BY_ID } from '../config/secretaries.js?v=374936af';
 
 const W = SK.SCFG.watch; const TICK = SK.SCFG.tickSec * 1000;
 const up2 = (v) => Math.ceil(v * 100 - 1e-7) / 100;     // 买入价往上取整到分
@@ -107,8 +107,10 @@ TR.addTickHook((s, t) => purge(s, t));
 const SRC_NAME = { watch: '看盘', tip: '看盘' };   // 设计47：「提醒」并进「看盘」
 const endOf = (o) => o.exp || o.at + SK.SCFG.orders.expireDays * TR.DAY;
 /** 持仓页要的数据（纯计算）：{ buys: [{ code, px, rows: [{ id, X, n, tp, sl, gain, src, left }] }], cash, hold: [{ code, n, free, cost, px, value, pnl, pct, sells: [{ ids, tp, sl, n, cost, gain, pct, src, left }] }] } */
+/** 设计135：页签数字——买满 3% 的算长持，其余算持仓（各数各的） */
+export function holdCnt(s) { const c = Object.keys(SK.myShares(s)); const l = c.filter((x) => SK.isLongHeld(s, x)).length; return { hold: c.length - l, long: l }; }
 export function holdView(s, t = Date.now()) {
-  const m = s.mkt; const out = { buys: [], cash: 0, hold: [] }; if (!m) return out; const orders = m.orders || []; const grps = m.grps || {};
+  const m = s.mkt; const out = { buys: [], cash: 0, hold: [], long: [] }; if (!m) return out; /* 设计135：long = 买满 3% 的（只在「长持」页签） */ const orders = m.orders || []; const grps = m.grps || {};
   const srcOf = (o) => SRC_NAME[(grps[o.grp] || {}).src] || '自己挂';
   // 等着买入
   const byCode = new Map();
@@ -135,14 +137,14 @@ export function holdView(s, t = Date.now()) {
     let n = h.n, c = h.cost * h.n; for (const b of bs) { n += b.n; c += (b.cost != null ? b.cost : h.cost) * b.n; }
     const cost = n ? c / n : 0; const pnl = Math.round((px - cost) * n * 100) / 100;
     const sells = bs.map((b) => { const bc = b.cost != null ? b.cost : cost; return { ids: b.ids, tp: b.tp, sl: b.sl, n: b.n, cost: bc, gain: b.tp != null ? Math.round((b.tp - bc) * b.n * 100) / 100 : null, pct: b.tp != null && bc ? b.tp / bc - 1 : null, slGain: b.sl != null ? Math.round((b.sl - bc) * b.n * 100) / 100 : null, slPct: b.sl != null && bc ? b.sl / bc - 1 : null, src: b.src, end: b.end, left: Math.max(0, b.end - t), quick: !!b.quick, eta: b.eta || null }; });
-    out.hold.push({ code, n, free: TR.sellable(s, code), cost, px, value: Math.round(px * n * 100) / 100, pnl, pct: cost ? px / cost - 1 : 0, sells });
+    (SK.isLongHeld(s, code) ? out.long : out.hold).push({ code, n, free: TR.sellable(s, code), cost, px, value: Math.round(px * n * 100) / 100, pnl, pct: cost ? px / cost - 1 : 0, sells });
   }
-  out.hold.sort((a, b) => b.value - a.value);
+  out.hold.sort((a, b) => b.value - a.value); out.long.sort((a, b) => b.value - a.value);
   return out;
 }
 /** 设计60 看盘单的预计时间（毫秒，现实时间）：{ kind: buy / sell, at（预计到低点买入 / 预计卖出）, by（最晚按现价卖）}；自己挂的、投资经理的没有 */
 function etaView(g, kind) { const T = SK.SCFG.tickSec * 1000; if (!g || g.etaBuy == null || g.sellBy == null) return null; return { kind, at: (kind === 'buy' ? g.etaBuy : g.etaSell) * T, by: g.sellBy * T }; }
 /** 撤一组卖单（同组的止盈止损一起撤，股票回到持仓） */
 export function cancelSell(s, ids, t = Date.now()) { let n = 0; for (const id of ids) { const o = (s.mkt.orders || []).find((x) => x.id === id); if (TR.cancelOrder(s, id, false, t)) n = Math.max(n, (o && o.backN) || 0); } return n; }
-import './ws.js?v=3b8c3bb8'; // 设计47：看盘改成时间段（挂进 stocks.js advance）
-import './mgr.js?v=3b8c3bb8'; // 设计44：投资经理每天 4 轮（挂进 stocks.js advance）
+import './ws.js?v=374936af'; // 设计47：看盘改成时间段（挂进 stocks.js advance）
+import './mgr.js?v=374936af'; // 设计44：投资经理每天 4 轮（挂进 stocks.js advance）

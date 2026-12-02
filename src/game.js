@@ -1,9 +1,9 @@
 // 游戏总控：持有存档、每秒走一次逻辑、自动存档、后台停
-import { storage } from './platform/storage.js?v=3b8c3bb8';
-import { loadGame, saveGame } from './core/save.js?v=3b8c3bb8';
-import { now } from './core/clock.js?v=3b8c3bb8';
-import { processPeriods } from './core/gametime.js?v=3b8c3bb8';
-import { flushAccruals, lockState } from './core/ledger.js?v=3b8c3bb8';
+import { storage } from './platform/storage.js?v=374936af';
+import { loadGame, saveGame } from './core/save.js?v=374936af';
+import { now } from './core/clock.js?v=374936af';
+import { processPeriods } from './core/gametime.js?v=374936af';
+import { flushAccruals, lockState } from './core/ledger.js?v=374936af';
 
 const listeners = new Set();
 const tickers = [];        // 每秒逻辑：fn(state, dtSec, t)

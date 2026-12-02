@@ -1,21 +1,21 @@
 // 设计41 / 46 / 47 看盘界面（开发2）：看盘那一块（开始 / 结束；设计63 去掉了「现在看一眼」）、看盘消息弹框（10 股 / 半仓 / 全仓，设计90）、照她说的挂单（条件单表）、消息「重要」里的按钮
-import { earnAt } from './earn.js?v=3b8c3bb8';   // 设计65：挂单写百分比
-import { whyToast } from './invest.js?v=3b8c3bb8';   // 设计62：钱不够一键从个人账户转入
-import * as SK from '../core/stocks.js?v=3b8c3bb8';
-import * as TR from '../core/trade.js?v=3b8c3bb8';
-import * as LK from '../core/look.js?v=3b8c3bb8';
-import * as I from '../core/inbox.js?v=3b8c3bb8';
-import { SEC_BY_ID } from '../config/secretaries.js?v=3b8c3bb8';
-import { fmtMoney } from '../core/format.js?v=3b8c3bb8';
-import { asset, hasAsset } from '../platform/assets.js?v=3b8c3bb8';
-import { game } from '../game.js?v=3b8c3bb8';
-import { now } from '../core/clock.js?v=3b8c3bb8';
-import { h, openPanel, toast } from './dom.js?v=3b8c3bb8';
-import { addActionUi } from './inbox.js?v=3b8c3bb8';
-import * as WSM from '../core/ws.js?v=3b8c3bb8';   // 设计47
-import { attrs as secAttrs } from '../core/posts.js?v=3b8c3bb8';
-import { isTraining } from '../core/training.js?v=3b8c3bb8';
-import { itemIcon, goBuyHtml, bindGoBuy } from './coupon.js?v=3b8c3bb8';   // 设计53 投资券
+import { earnAt } from './earn.js?v=374936af';   // 设计65：挂单写百分比
+import { whyToast } from './invest.js?v=374936af';   // 设计62：钱不够一键从个人账户转入
+import * as SK from '../core/stocks.js?v=374936af';
+import * as TR from '../core/trade.js?v=374936af';
+import * as LK from '../core/look.js?v=374936af';
+import * as I from '../core/inbox.js?v=374936af';
+import { SEC_BY_ID } from '../config/secretaries.js?v=374936af';
+import { fmtMoney } from '../core/format.js?v=374936af';
+import { asset, hasAsset } from '../platform/assets.js?v=374936af';
+import { game } from '../game.js?v=374936af';
+import { now } from '../core/clock.js?v=374936af';
+import { h, openPanel, toast } from './dom.js?v=374936af';
+import { addActionUi } from './inbox.js?v=374936af';
+import * as WSM from '../core/ws.js?v=374936af';   // 设计47
+import { attrs as secAttrs } from '../core/posts.js?v=374936af';
+import { isTraining } from '../core/training.js?v=374936af';
+import { itemIcon, goBuyHtml, bindGoBuy } from './coupon.js?v=374936af';   // 设计53 投资券
 
 const W = SK.SCFG.watch; const WSC = W.ws;
 const SCAN_MIN = WSC.scanTicks * SK.SCFG.tickSec / 60;   // 设计67：每 2.5 分钟自动看一次（不取整）
@@ -94,7 +94,7 @@ export function watchBlock(s, redraw) {
 }
 /** 设计48：看盘卡片下面「XX给的 N 条」：每条两行，整行点开弹挂单弹框；没有提示时（看盘中）灰字 */
 function tipList(s, w, t, redraw) {
-  const L = WSM.tips(s); if (!L.length && !w) return null;
+  const L = WSM.shownTips(s); if (!L.length && !w) return null;
   const box = h('div', 'ws-tips');
   const fs = WSM.followState(s, t);   // 设计53：今天还能免费跟几单 / 投资券还有几张
   const fl = fs.free > 0 ? `今天还能免费跟 <b>${fs.free}</b> 单` : `今天免费的用完了 · ${itemIcon('invest', 'cp-mini ws-inv-ic')}投资券还有 <b>${fs.coupons}</b> 张`;
@@ -102,7 +102,7 @@ function tipList(s, w, t, redraw) {
   const by = w ? w.who : L[0].from;
   box.innerHTML = `<div class="ws-follow ${fs.free > 0 ? '' : 'out'}">${fl}</div><div class="ws-tips-t">${secName(by)}给的 ${L.length} 条</div>` + L.map((x) => { const d = x.data; const nm = SK.BY[d.code].name;
     let l1, l2;
-    if (d.kind === 'long') { l1 = `<b>${nm}</b>　低于合理价 ${Math.round(-d.g * 100)}%`; l2 = `现价 ${yuan(d.X)} · 合理价 ${yuan(d.fv)} · 可以全仓买，拿着就行`; }   // 设计131
+    if (d.kind === 'long') { l1 = `<b>${nm}</b>　低于合理价 ${Math.round(-d.g * 100)}%`; l2 = `现价 ${yuan(d.X)} · 合理价 ${yuan(d.fv)} · 买满 3% 要 ${fmtMoney(d.need || WSM.longNeed(s, d.code))}`; }   // 设计131 / 135
     else if (d.kind === 'fall') { l1 = `<b>${nm}</b>　要跌 · 你手里 ${TR.sellable(s, d.code).toLocaleString()} 股`; l2 = `现在卖 <span class="down">${yuan(d.X)}</span> · 不卖还要跌 ${Math.abs(d.g * 100).toFixed(1)}%`; }
     else { l1 = `${d.kind === 'lu' ? '🔥 ' : ''}<b>${nm}</b>　${KIND_T[d.kind].replace('🔥 ', '')} · +${(d.g * 100).toFixed(1)}%`; l2 = `${yuan(d.X)} 买 → <span class="${TR.toneOf(d.Y, d.X, 'tp')}">${yuan(d.Y)}</span> 卖<small class="ws-low">${cdSpan(d)} · 约 ${d.mins} 分钟内完成 · 止损 <span class="${TR.toneOf(d.Z, d.X, 'sl')}">${yuan(d.Z)}</span></small>`; }   // 设计59
     return `<button class="ws-tip-row" data-t="${x.id}" data-c="${d.code}"><div><div class="l1">${l1}${x.seen ? '' : '<i class="ws-new">新</i>'}</div><div class="l2">${l2}</div></div><i>›</i></button>`; }).join('');
@@ -144,7 +144,7 @@ const KIND_T = { lu: `🔥 ${Math.ceil(WSC.win / 2)} 分钟内封涨停`, news: 
 /** 设计80：个股页最上面的「看盘提示」卡（原来 openWsMsg 小面板的内容）：买的 10 股 / 半仓 / 全仓，要跌的 卖 10 股 / 一半 / 全部（设计90）；
     这只没有没过期的提示就不出；点进来那条过了写灰字「这条已经过了，等下一条」；挂完变「已挂单 ✓」；预告写灰字、能买了按钮自己出来。
     返回 { el, stop }：el 放在个股页最上面；每跳（价钱变）自己刷新，个股页关了自己停 */
-export const tipOf = (s, code) => WSM.tips(s).find((x) => x.data.code === code) || null;
+export const tipOf = (s, code) => WSM.shownTips(s).find((x) => x.data.code === code) || null;
 export function wsCard(code, tipId = null, onChange = null) {   // onChange：挂了单 / 收起了，个股页跟着刷新（投资账户、挂单）
   const s = game.state; const el = h('div', 'ws-card'); let placed = '', gone = false, iv = null;
   const mark = () => { let ch = false; for (const x of WSM.tips(s)) if (x.data.code === code && WSM.seeTip(s, x.id)) ch = true; if (ch) game.changed(); };   // 设计48：打开就算看过（红点减）
@@ -160,10 +160,10 @@ export function wsCard(code, tipId = null, onChange = null) {   // onChange：�
     if (d.kind === 'long') {   // 设计131 长持买点：按现价马上买、不挂止盈止损
       el.innerHTML = `${top}<div class="lk-look"><div class="lk-l1"><b>${SK.BY[code].name}</b><em>低于合理价 ${Math.round(-d.g * 100)}%</em></div>
         <div class="lk-l2"><span>「${d.line}」</span><span>现价 <b>${yuan(d.X)}</b>　合理价 <b>${yuan(d.fv)}</b></span></div>
-        ${posBtns(s, code, SK.livePx(s, code), 0, false, false, null)}</div>
-        <div class="tr-gain">按现价马上买进，不算滑点、不挂止盈止损，买了拿着收分红就行（不算跟单次数）。</div>
+        <div class="lk-pos"><button class="btn gold lk-full" data-q="all">买满 3%（${fmtMoney(WSM.longNeed(s, code))}）<small>${SK.roomN(s, code).toLocaleString()} 股</small></button></div></div>
+        <div class="tr-gain">按现价把这只买到总股本 3%，不算滑点、不挂止盈止损，买了放进「长持」收分红（不算跟单次数）。</div>
         <button class="lk-no">不用了</button>`;
-      el.querySelectorAll('[data-q]').forEach((b) => (b.onclick = () => { const r = WSM.placeLong(s, msg, b.dataset.q, now()); if (!r.ok) { whyToast(r.why); draw(); return; } placed = `${r.pos} ${r.n.toLocaleString()} 股 · 现价买进，拿着`; draw(); if (onChange) onChange(); done(`买好了：${SK.BY[code].name} ${r.pos} ${r.n.toLocaleString()} 股`); }));
+      el.querySelectorAll('[data-q]').forEach((b) => (b.onclick = () => { const r = WSM.placeLong(s, msg, 'all', now()); if (!r.ok) { whyToast(r.why); draw(); if (r.gone) game.changed(); return; } placed = `${r.pos} ${r.n.toLocaleString()} 股 · 现价买进，放进「长持」`; draw(); if (onChange) onChange(); done(`买好了：${SK.BY[code].name} ${r.pos} ${r.n.toLocaleString()} 股`); }));
     } else if (d.kind === 'fall') {
       const have = TR.sellable(s, code);
       el.innerHTML = `${top}<div class="lk-look"><div class="lk-l1"><b>${SK.BY[code].name}</b><em class="down">要跌</em></div>

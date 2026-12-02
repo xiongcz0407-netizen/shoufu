@@ -1,8 +1,8 @@
 // 财务报表（第 13 项，设计15 第三节 + 设计17 第三节）：从流水算利润表、个人收支、纳税、资产清单
-import * as BK from './books.js?v=3b8c3bb8';   // 设计79 第三版：报表数字从累加器拿
-import { CATS } from './ledger.js?v=3b8c3bb8';
-import { MONTH_MS, YEAR_MS } from './gametime.js?v=3b8c3bb8';
-import { INDUSTRIES } from '../config/industries.js?v=3b8c3bb8';
+import * as BK from './books.js?v=374936af';   // 设计79 第三版：报表数字从累加器拿
+import { CATS } from './ledger.js?v=374936af';
+import { MONTH_MS, YEAR_MS } from './gametime.js?v=374936af';
+import { INDUSTRIES } from '../config/industries.js?v=374936af';
 
 export const PERIODS = [['day', '今天'], ['month', '本月'], ['year', '本年'], ['all', '全部']];
 /** 时间段起点（游戏日 / 月 / 年，从开局算） */
@@ -30,8 +30,8 @@ const byCat = (rows, cats) => rows.filter((r) => !r.memo && cats.includes(r.cat)
 /** 公司利润表 */
 export const companyPL = (s, from, t) => plOf(periodRows(s, from, t));
 /** 利润表：在 core/pl.js（设计93：月底算月度利润也要用，拆出来免得循环引用） */
-export { plOf } from './pl.js?v=3b8c3bb8';
-import { plOf } from './pl.js?v=3b8c3bb8';
+export { plOf } from './pl.js?v=374936af';
+import { plOf } from './pl.js?v=374936af';
 /** 个人收支 */
 export const personal = (s, from, t) => personalOf(periodRows(s, from, t));
 export function personalOf(all) {
@@ -59,23 +59,23 @@ export function ledgerView(s, { wallet, cat, by, from }, t) {
 }
 
 // ---------- 第 2-15 项：资产负债表、资产清单 ----------
-import * as EC from './economy.js?v=3b8c3bb8';
-import { depositTotal, loanDebt } from './bank.js?v=3b8c3bb8';
-import { debt as bridgeDebt } from './rivalry.js?v=3b8c3bb8';
-import { equityOwed } from './equity.js?v=3b8c3bb8';
-import { payables } from './accrual.js?v=3b8c3bb8';
-import { fleetValue } from './logistics.js?v=3b8c3bb8';
-import { reValue } from './realestate.js?v=3b8c3bb8';
-import * as AS from './assets.js?v=3b8c3bb8';
-import * as YT from './yacht.js?v=3b8c3bb8';
-import * as LX from './luxury.js?v=3b8c3bb8';
-import * as AQ from './antique.js?v=3b8c3bb8';
-import * as OF from './offshore.js?v=3b8c3bb8';
-import * as SK from './stocks.js?v=3b8c3bb8';
-import * as TR from './trade.js?v=3b8c3bb8'; // 设计43 第二版：挂单中
-import { SEC_BY_ID } from '../config/secretaries.js?v=3b8c3bb8';
-import * as LMK from './landmark.js?v=3b8c3bb8';
-import { paidIn as paidInOf } from './companytax.js?v=3b8c3bb8';
+import * as EC from './economy.js?v=374936af';
+import { depositTotal, loanDebt } from './bank.js?v=374936af';
+import { debt as bridgeDebt } from './rivalry.js?v=374936af';
+import { equityOwed } from './equity.js?v=374936af';
+import { payables } from './accrual.js?v=374936af';
+import { fleetValue } from './logistics.js?v=374936af';
+import { reValue } from './realestate.js?v=374936af';
+import * as AS from './assets.js?v=374936af';
+import * as YT from './yacht.js?v=374936af';
+import * as LX from './luxury.js?v=374936af';
+import * as AQ from './antique.js?v=374936af';
+import * as OF from './offshore.js?v=374936af';
+import * as SK from './stocks.js?v=374936af';
+import * as TR from './trade.js?v=374936af'; // 设计43 第二版：挂单中
+import { SEC_BY_ID } from '../config/secretaries.js?v=374936af';
+import * as LMK from './landmark.js?v=374936af';
+import { paidIn as paidInOf } from './companytax.js?v=374936af';
 
 const r2b = (v) => Math.round(v * 100) / 100;
 const tot = (rows) => r2b(rows.reduce((a, r) => a + r[1], 0));

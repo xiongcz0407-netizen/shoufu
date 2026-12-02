@@ -1,11 +1,11 @@
 // 第 P-06 项：主页顶上「当前目标」条 + 整条链面板 + 做完的剧情（设计25 第四节）
-import * as G from '../core/goals.js?v=3b8c3bb8';
-import { fmtMoney } from '../core/format.js?v=3b8c3bb8';
-import { game } from '../game.js?v=3b8c3bb8';
-import { now } from '../core/clock.js?v=3b8c3bb8';
-import { onTap } from '../platform/input.js?v=3b8c3bb8';
-import { h, openPanel, toast } from './dom.js?v=3b8c3bb8';
-import { playStory, isStoryPlaying } from './story.js?v=3b8c3bb8';
+import * as G from '../core/goals.js?v=374936af';
+import { fmtMoney } from '../core/format.js?v=374936af';
+import { game } from '../game.js?v=374936af';
+import { now } from '../core/clock.js?v=374936af';
+import { onTap } from '../platform/input.js?v=374936af';
+import { h, openPanel, toast } from './dom.js?v=374936af';
+import { playStory, isStoryPlaying } from './story.js?v=374936af';
 
 const fmtN = (n) => (n >= 1e8 ? `${+(n / 1e8).toFixed(2)}亿` : n >= 1e4 ? `${+(n / 1e4).toFixed(1)}万` : `${Math.round(n)}`);
 function barHtml(s) {

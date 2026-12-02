@@ -1,18 +1,18 @@
 // 地标建筑（第 3-07 项，设计19 第四节 + 设计23 第八节）：公司买（公司账户 + 并购贷款）
 // 流程：仲梁联行牵线 → 尽职调查 15 分钟 → 谈判报价 / 竞标 → 签意向、付 10% 定金 → 审批（海外：当地审查（设计30 去掉了 ODI），可能被否，被否定金退回）→ 签资产买卖合同付尾款
 // 持有：每个游戏月收租（买价 × 真实回报率，设计121 不 × profitMul），运营成本、房产税照真实；人脉、眼光加；身价按买价（公司资产），租金不进估值用的利润
-import CFG from '../config/landmarks.json?v=3b8c3bb8' with { type: 'json' };
-import { pay, receive } from './ledger.js?v=3b8c3bb8';
-import { addContract } from './contracts.js?v=3b8c3bb8';
-import { MONTH_MS, monthIndex } from './gametime.js?v=3b8c3bb8';
-import { payTaxItem } from './companytax.js?v=3b8c3bb8';
-import { taxRec } from './fiscal.js?v=3b8c3bb8';
-import { profitMul } from './calib.js?v=3b8c3bb8';
-import { addMsg } from './inbox.js?v=3b8c3bb8';
-import { holder, isSec } from './posts.js?v=3b8c3bb8';
-import { addAttrHook, bossAttrs } from './boss.js?v=3b8c3bb8';
-import { netWorth, addCompanyAssetHook, addProfitExclusionHook } from './economy.js?v=3b8c3bb8';
-import { maMax, whyNotMa, maLoan, repay as repayLoan } from './bank.js?v=3b8c3bb8';
+import CFG from '../config/landmarks.json?v=374936af' with { type: 'json' };
+import { pay, receive } from './ledger.js?v=374936af';
+import { addContract } from './contracts.js?v=374936af';
+import { MONTH_MS, monthIndex } from './gametime.js?v=374936af';
+import { payTaxItem } from './companytax.js?v=374936af';
+import { taxRec } from './fiscal.js?v=374936af';
+import { profitMul } from './calib.js?v=374936af';
+import { addMsg } from './inbox.js?v=374936af';
+import { holder, isSec } from './posts.js?v=374936af';
+import { addAttrHook, bossAttrs } from './boss.js?v=374936af';
+import { netWorth, addCompanyAssetHook, addProfitExclusionHook } from './economy.js?v=374936af';
+import { maMax, whyNotMa, maLoan, repay as repayLoan } from './bank.js?v=374936af';
 
 export const LCFG = CFG;
 export const LANDMARKS = CFG.landmarks;
@@ -198,7 +198,7 @@ addCompanyAssetHook((s) => value(s) + escrow(s));
 /** 设计113 / 121：地标租金净收入不进估值用的「过去 12 个月净利」（地标本身已经按资产算了，不再乘市盈率重复算） */
 addProfitExclusionHook((s) => { if (!s.landmark) return 0; const len = Math.min(12, (s.monthly || []).length); if (!len) return 0; const cur = (s.monthly || []).slice(-1)[0].m;
   return mine(s).reduce((a, id) => { const o = lm(s).own[id]; const owned = Math.max(0, cur - (o.rentMonth0 ?? o.rentMonth) + 1); return a + yearly(LM[id], valOf(o)).net * Math.min(owned, len) / len; }, 0); });   // 公司资产（按买入价），进公司估值 × 你的持股；并购贷款本金在 loanDebt 里已经算负债
-import { addPlaceGate } from './dates.js?v=3b8c3bb8';
+import { addPlaceGate } from './dates.js?v=374936af';
 addPlaceGate((s, pid) => (pid === 'rooftop' && !(s.landmark && mine(s).length) ? '要先有一座地标' : null));   // 楼顶约会（验收阶段三）
 addAttrHook((s) => { const n = s.landmark ? mine(s).length : 0; return { network: n * CFG.attr.network, vision: n * CFG.attr.vision }; });
 

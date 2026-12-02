@@ -3,18 +3,18 @@
 // 利好 / 利空新闻每跳检查、新闻前 30 跳就说（提前说 / 说准按「股票 + 新闻那一跳」定种子只掷一次，点几次都一样）。
 // 机会：要涨停 / 有利好 / 有一波 → 「重要」消息（10 股 / 半仓 / 全仓 一点就挂）；手里有的要跌 → 「¥X 以下先卖掉」（卖 10 股 / 一半 / 全部）。
 // 设计48：提示不进消息，放在 s.mkt.wsTips（股票页看盘卡片下面列）；同一只不重复、最多 3 条；买入点过了收起；「不用了」这次看盘这只不再说。离线不补发：回来还在看盘时间里马上扫一次。结束弹战绩。不看盘就没有任何股票提示（规矩 9）。
-import { capAdd } from './cap.js?v=3b8c3bb8';   // 设计79：有上限的列表（config/caps.js）
-import * as SK from './stocks.js?v=3b8c3bb8';
-import * as TR from './trade.js?v=3b8c3bb8';
-import { attrs as secAttrs } from './posts.js?v=3b8c3bb8';
-import { whyEnergy, doEnergy } from './manage.js?v=3b8c3bb8';
-import { isTraining } from './training.js?v=3b8c3bb8';
-import { SEC_BY_ID } from '../config/secretaries.js?v=3b8c3bb8';
-import { posShares, POS_BY, nFor, sellShares } from './look.js?v=3b8c3bb8';
-import { have as haveItem, useItem } from './coupon.js?v=3b8c3bb8';   // 设计53 投资券
-import { addLoadFix } from './loadfix.js?v=3b8c3bb8';
-import { addMsg } from './inbox.js?v=3b8c3bb8';   // 设计131 买点提醒也进消息
-import { holder, isSec } from './posts.js?v=3b8c3bb8';
+import { capAdd } from './cap.js?v=374936af';   // 设计79：有上限的列表（config/caps.js）
+import * as SK from './stocks.js?v=374936af';
+import * as TR from './trade.js?v=374936af';
+import { attrs as secAttrs } from './posts.js?v=374936af';
+import { whyEnergy, doEnergy } from './manage.js?v=374936af';
+import { isTraining } from './training.js?v=374936af';
+import { SEC_BY_ID } from '../config/secretaries.js?v=374936af';
+import { posShares, POS_BY, nFor, sellShares } from './look.js?v=374936af';
+import { have as haveItem, useItem } from './coupon.js?v=374936af';   // 设计53 投资券
+import { addLoadFix } from './loadfix.js?v=374936af';
+import { addMsg } from './inbox.js?v=374936af';   // 设计131 买点提醒也进消息
+import { holder, isSec } from './posts.js?v=374936af';
 
 const C = SK.SCFG; const W = C.watch; const WS = W.ws; const T = W.tip;
 const TICK = C.tickSec * 1000; const HOUR_TICKS = 3600e3 / TICK;
@@ -136,7 +136,7 @@ function send(s, w, d, t) {
   const tip = { id: (m.wsTipSeq = (m.wsTipSeq || 0) + 1), from: who, title: `${sec}：${nm(d.code)}${TITLE[d.kind]}`, data: { ...d, at: t }, at: t, seen: false };
   if (d.kind !== 'fall' && d.b != null) tip.data.lowTk = m.tick + 1 + d.b;   // 设计67：低点那一跳出提示时就定下来
   (m.wsTips = m.wsTips || []).push(tip);
-  w.sent += 1; w.toast.push({ who, code: d.code, kind: d.kind, id: tip.id, text: d.kind === 'long' ? `${nm(d.code)}比合理价低 ${Math.round(-d.g * 100)}%，可以全仓买` : d.kind === 'fall' ? `${nm(d.code)}要跌，去看看` : d.kind === 'news' ? `${nm(d.code)}有利好，现在能买了` : `${nm(d.code)}有机会，去看看` });
+  w.sent += 1; w.toast.push({ who, code: d.code, kind: d.kind, id: tip.id, text: d.kind === 'long' ? `${nm(d.code)}比合理价低 ${Math.round(-d.g * 100)}%，可以买满 3%` : d.kind === 'fall' ? `${nm(d.code)}要跌，去看看` : d.kind === 'news' ? `${nm(d.code)}有利好，现在能买了` : `${nm(d.code)}有机会，去看看` });
   const all = tips(s);   // 最多 3 条：从排在后面的挤掉，但涨幅 ≥ 3% 的能买提示至少留一条（设计52 保底）
   for (let i = all.length - 1; i >= 0 && msgs(s).length > WS.maxMsgs; i--) { if (isGood(all[i]) && msgs(s).filter(isGood).length <= 1) continue; delTip(s, all[i].id); }
   return msgs(s).includes(tip) ? tip : null;
@@ -224,7 +224,7 @@ export function scan(s, t = Date.now(), manual = false) {
     const x = send(s, w, d, t); if (x) { out.push(x); tally(w, !right); }
   }
   for (const code of Object.keys(m.hold || {})) {   // 手里有的要跌一波
-    const have = TR.sellable(s, code); if (have < 1) continue; let f = quickFall(m, code, F.path[code]); if (!f) continue;
+    const have = TR.sellable(s, code); if (have < 1 || SK.isLongHeld(s, code)) continue; let f = quickFall(m, code, F.path[code]); if (!f) continue;   // 设计135：长持的不劝卖
     if (msgs(s).some((x) => x.data.code === code) || (w.no && w.no[code])) continue;
     const right = isRight(s, code, m.tick, wv); const d = { kind: 'fall', code, X: f.X, have, g: f.drop };
     if (!right) {   // 设计53 说错：卖掉以后反而涨（造一只往上走的；挂着单的不碰）
@@ -243,28 +243,39 @@ export function scan(s, t = Date.now(), manual = false) {
 const LB = () => W.longBuy || { below: 0.05 };
 /** 这只现在算不算买点 */
 export const isLongBuy = (s, code) => { const m = s.mkt; const px = m.px[code], fv = m.fv && m.fv[code]; return px > 0 && fv > 0 && px <= fv * (1 - LB().below) + 1e-9 && SK.roomN(s, code) >= 1 && SK.onBoard(m, code) !== 'up'; };
-export const longLine = (code, px, fv) => `老板，${nm(code)}现在 ¥${px.toFixed(2)}，比合理价 ¥${fv.toFixed(2)} 低 ${Math.round((1 - px / fv) * 100)}%，可以全仓买，买了拿着就行。`;
+export const longLine = (code, px, fv) => `老板，${nm(code)}现在 ¥${px.toFixed(2)}，比合理价 ¥${fv.toFixed(2)} 低 ${Math.round((1 - px / fv) * 100)}%，可以买满 3%，买了拿着就行。`;
 /** 一次扫最多发一条（折价最大的）；同一只一次看盘只说一次（w.lb） */
 export function longCheck(s, w, t) {
   const m = s.mkt; w.lb = w.lb || {};
-  const L = SK.live(m).map((x) => x.code).filter((c) => !w.lb[c] && !(w.no && w.no[c]) && !msgs(s).some((x) => x.data.code === c) && isLongBuy(s, c)).sort((a, b) => m.px[a] / m.fv[a] - m.px[b] / m.fv[b]);
-  if (!L.length) return null; const c = L[0]; const px = m.px[c], fv = r2(m.fv[c]); w.lb[c] = 1;
-  const tip = send(s, w, { kind: 'long', code: c, X: px, fv, g: px / fv - 1, line: longLine(c, px, fv) }, t); if (!tip) return null;
+  const L = SK.live(m).map((x) => x.code).filter((c) => !w.lb[c] && !(w.no && w.no[c]) && !msgs(s).some((x) => x.data.code === c) && isLongBuy(s, c) && longCash(s, c, t)).sort((a, b) => m.px[a] / m.fv[a] - m.px[b] / m.fv[b]);
+  if (!L.length) return null; const c = L[0]; const px = m.px[c], fv = r2(m.fv[c]); w.lb[c] = 1;   // 设计134：钱不够的上面就筛掉了，不记 w.lb
+  const tip = send(s, w, { kind: 'long', code: c, X: px, fv, g: px / fv - 1, need: longNeed(s, c, t), line: longLine(c, px, fv) }, t); if (!tip) return null;
   addMsg(s, { kind: 'system', type: 'ws_long', from: w.who, title: `${SEC_BY_ID[w.who] ? SEC_BY_ID[w.who].name : ''}：${nm(c)}低于合理价`, body: tip.data.line }, t);
   return tip;
 }
-/** 买点下单：10 股 / 半仓 / 全仓，按现价（显示价）马上成交、不算滑点、不挂止盈止损、不算跟单次数 */
-export function placeLong(s, msg, k, t = Date.now()) {
-  const d = msg.data; const px = SK.livePx(s, d.code, t); const n = posShares(s, d.code, px, k, undefined, { noImpact: true }); if (n < 1) return { ok: false, why: SK.roomN(s, d.code) < 1 ? SK.fullWhy(s, d.code) : '不够 1 股' };
+// ---------- 设计134：投资账户的钱够把这只买到 3% 上限才提示（只看投资账户；现价 = 屏幕上的显示价，不算滑点） ----------
+/** 买到上限还要花多少（股价 + 佣金过户费） */
+export const longNeed = (s, code, t) => { const n = SK.roomN(s, code); const px = SK.livePx(s, code, t); return n > 0 && px > 0 ? TR.buyCost(s, code, px, n, { noImpact: true }) : 0; };
+export const longCash = (s, code, t) => SK.roomN(s, code) >= 1 && TR.availCash(s) >= longNeed(s, code, t) - 1e-6;
+/** 钱不够了：收起，这只这次看盘还能再说（去掉 w.lb） */
+function dropLong(s, x) { delTip(s, x.id); const w = s.mkt && s.mkt.ws; if (w && w.lb) delete w.lb[x.data.code]; }
+/** 显示前再查一次：钱不够的买点提示收起；还在的把「买满要花」更新 */
+function longPurge(s, t) { const L = (s.mkt && s.mkt.wsTips) || []; for (const x of L.slice()) { if (x.data.kind !== 'long') continue; if (!longCash(s, x.data.code, t)) dropLong(s, x); else x.data.need = longNeed(s, x.data.code, t); } }
+/** 界面显示用的提示：先把钱不够的买点提示收起（设计134「显示时再查」） */
+export const shownTips = (s, t) => { longPurge(s, t); return tips(s); };
+/** 买点下单（设计135：只有「买满 3%」一个按钮）：按这一跳的现价买到上限，不算滑点、不挂止盈止损、不算跟单次数；钱不够就收起这条 */
+export function placeLong(s, msg, k = 'all', t = Date.now()) {
+  const d = msg.data; const n = SK.roomN(s, d.code); if (n < 1) { delTip(s, msg.id); return { ok: false, why: SK.fullWhy(s, d.code) }; }
+  if (!longCash(s, d.code, t)) { dropLong(s, msg); return { ok: false, why: '投资账户的钱不够买满 3%，这条先收起', gone: true }; }
   const r = SK.buy(s, d.code, n, t, { live: true, noImpact: true }); if (!r.ok) return r;
-  delTip(s, msg.id); const w = ws(s); if (w) w.placed += 1; return { ...r, n, pos: POS_BY[k].name };
+  delTip(s, msg.id); const w = ws(s); if (w) w.placed += 1; return { ...r, n, pos: '买满 3%' };
 }
 /** 新闻前 newsLead 跳（每跳查）：利好先记在 m.wsPre 里（设计90：不再发预告，能「现在买、5 分钟内卖」那一刻才按普通提示发）；利空、手里有 → 要跌 */
 function newsCheck(s, w, tk, t) {
   const nt = tk + WS.newsLead; if (w.said[nt]) return null; for (const k of Object.keys(w.said)) if (+k < tk) delete w.said[k]; const c = newsCall(s, w, nt); if (!c) return null; w.said[nt] = 1;
   if (!c.early) return null;
   if (c.up) { (s.mkt.wsPre = s.mkt.wsPre || []).push({ code: c.code, newsTick: nt, right: c.right, from: w.who }); return null; }   // 设计90
-  const have = TR.sellable(s, c.code); if (have < 1) return null; const f = quickFall(s.mkt, c.code, fut(s.mkt).path[c.code], true);
+  const have = TR.sellable(s, c.code); if (have < 1 || SK.isLongHeld(s, c.code)) return null; const f = quickFall(s.mkt, c.code, fut(s.mkt).path[c.code], true);   // 设计135
   const x = send(s, w, { kind: 'fall', code: c.code, X: f.X, have, g: c.J2, newsTick: nt, right: c.right, wrong: c.right ? 0 : 1 }, t); if (x) tally(w, !c.right); return x;
 }
 /** 利好看错了的那只：照样给价（前 lowIn 跳里的低点买、卖价门槛以上），其实新闻出来要跌 */
@@ -293,7 +304,8 @@ export function refresh(s) {
   const m = s.mkt; const L = msgs(s); if (!L.length) return; const tk = m.tick; const F = fut(m); const LU = luIn(m, F);
   for (const x of L.slice()) {
     const d = x.data; const wv = s.secs[x.from] ? Math.min(100, secAttrs(s, x.from).wit) : 50;
-    if (d.kind === 'long') { if (!isLongBuy(s, d.code)) { delTip(s, x.id); continue; } Object.assign(d, { X: m.px[d.code], fv: r2(m.fv[d.code]), g: m.px[d.code] / m.fv[d.code] - 1, line: longLine(d.code, m.px[d.code], m.fv[d.code]) }); continue; }   // 设计131
+    if (d.kind === 'long') { if (!isLongBuy(s, d.code)) { delTip(s, x.id); continue; } if (!longCash(s, d.code)) { dropLong(s, x); continue; } /* 设计134 钱不够收起 */ Object.assign(d, { X: m.px[d.code], fv: r2(m.fv[d.code]), g: m.px[d.code] / m.fv[d.code] - 1, line: longLine(d.code, m.px[d.code], m.fv[d.code]) }); continue; }   // 设计131
+    if (d.kind === 'fall' && SK.isLongHeld(s, d.code)) { delTip(s, x.id); continue; }   // 设计135：买满成了长持的不再劝卖
     if (d.kind === 'fall' && d.wrong && d.newsTick == null) {   // 设计53 说错的要跌：留 scanTicks 跳，价钱跟着变
       const have = TR.sellable(s, d.code); if (have < 1 || tk > d.until) { delTip(s, x.id); continue; } const f = quickFall(m, d.code, F.path[d.code], true); Object.assign(d, { X: f.X, have }); continue;
     }
