@@ -66,6 +66,18 @@
    "base": 30000,
    "unlockTitle": 1,
    "auth": 0
+  },
+  "f1": {
+   "name": "车队经理",
+   "icon": "icon_post_manager",
+   "attrs": [
+    "wit",
+    "manage"
+   ],
+   "base": 0,
+   "unlockTitle": 4,
+   "auth": 0,
+   "_说明": "设计139：F1 车队经理，组建车队后才有这个职位；看智慧 + 管理，升套件少花 本事 × 15%；没有外包"
   }
  },
  "assistantBase": 9000,
@@ -223,6 +235,9 @@
   ],
   "s13_bai": [
    "manager_media"
+  ],
+  "s14_song": [
+   "f1"
   ]
  },
  "bestBoost": 1.1,

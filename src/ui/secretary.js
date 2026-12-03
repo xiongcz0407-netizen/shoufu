@@ -1,47 +1,47 @@
 // 「秘书」页签（设计18 第四节 2）：上面一条培训位、两列卡片（没来的剪影 + 条件）；
-import { takeSecLines, bgKey, ENDING } from '../core/ending.js?v=9727f10f'; // 设计122
-import { playScene } from './scene.js?v=9727f10f';
+import { takeSecLines, bgKey, ENDING } from '../core/ending.js?v=9b53c882'; // 设计122
+import { playScene } from './scene.js?v=9b53c882';
 // 秘书详情全屏：上半立绘、下半面板（资料 | 培养 | 衣柜 | 职位工资），底部动作条（互动 · 送礼 · 约会 · 陪着我）
-import * as BK from '../core/books.js?v=9727f10f';   // 设计79 第三版
-import * as LV from '../core/love.js?v=9727f10f';   // 设计56
-import { tokenCard, jewelBoxHtml } from './gift.js?v=9727f10f';
-import { SECRETARIES, SEC_BY_ID, ATTRS } from '../config/secretaries.js?v=9727f10f';
-import { COURSE_BY_ID } from '../config/courses.js?v=9727f10f';
-import { outfitsOf, priceOf } from '../config/outfits.js?v=9727f10f';
-import { IND_BY_ID } from '../config/industries.js?v=9727f10f';
-import * as S from '../core/secretary.js?v=9727f10f';
-import * as T from '../core/training.js?v=9727f10f';
-import { isScouting } from '../core/busy.js?v=9727f10f'; // V2-08
-import * as STY from '../core/styles.js?v=9727f10f'; // 设计36 第 4 条：衣柜写衣服名字 + 款式
-import * as O from '../core/outfits.js?v=9727f10f';
-import * as A from '../core/affection.js?v=9727f10f';
-import { query } from '../core/ledger.js?v=9727f10f';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=9727f10f';
-import { asset } from '../platform/assets.js?v=9727f10f';
-import { now } from '../core/clock.js?v=9727f10f';
-import { game } from '../game.js?v=9727f10f';
-import { h, toast, liveRender } from './dom.js?v=9727f10f';
-import { openFull, closeTab, goHome } from './shell.js?v=9727f10f';
-import { switchSecretary, dressUp } from './main-screen.js?v=9727f10f';
-import { pickSec, renderCourses } from './training.js?v=9727f10f';
-import { openMall } from './mall.js?v=9727f10f';
-import { openDate } from './date.js?v=9727f10f';
-import { createPortrait } from './portrait.js?v=9727f10f';
-import { openSecFull } from './secfull.js?v=9727f10f';
-import * as DR from '../core/dress.js?v=9727f10f';   // 设计74   // 设计66 全屏看她
-import { bgKeyFor } from './main-screen.js?v=9727f10f';
-import * as PO from '../core/posts.js?v=9727f10f';
-import { tierBlock, workLines } from './posts.js?v=9727f10f'; // 设计136 工资三档、设计137 替你做了什么
-import { openTab } from './shell.js?v=9727f10f';
-import { addFavor } from '../core/affection.js?v=9727f10f';
-import { gameDate, dateText } from '../core/gametime.js?v=9727f10f'; // 送礼明细的日期
-import * as COUP from '../core/coupon.js?v=9727f10f'; // 设计39 再聊 5 次（开发2）
-import { privRecordRows } from '../core/privdate.js?v=9727f10f';   // 设计87 她的记录里私密约会、送你丝袜
-import { openWallet } from './coupon.js?v=9727f10f'; // 设计39 去卡包买互动券（开发2）
+import * as BK from '../core/books.js?v=9b53c882';   // 设计79 第三版
+import * as LV from '../core/love.js?v=9b53c882';   // 设计56
+import { tokenCard, jewelBoxHtml } from './gift.js?v=9b53c882';
+import { SECRETARIES, SEC_BY_ID, ATTRS } from '../config/secretaries.js?v=9b53c882';
+import { COURSE_BY_ID } from '../config/courses.js?v=9b53c882';
+import { outfitsOf, priceOf } from '../config/outfits.js?v=9b53c882';
+import { IND_BY_ID } from '../config/industries.js?v=9b53c882';
+import * as S from '../core/secretary.js?v=9b53c882';
+import * as T from '../core/training.js?v=9b53c882';
+import { isScouting } from '../core/busy.js?v=9b53c882'; // V2-08
+import * as STY from '../core/styles.js?v=9b53c882'; // 设计36 第 4 条：衣柜写衣服名字 + 款式
+import * as O from '../core/outfits.js?v=9b53c882';
+import * as A from '../core/affection.js?v=9b53c882';
+import { query } from '../core/ledger.js?v=9b53c882';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=9b53c882';
+import { asset } from '../platform/assets.js?v=9b53c882';
+import { now } from '../core/clock.js?v=9b53c882';
+import { game } from '../game.js?v=9b53c882';
+import { h, toast, liveRender } from './dom.js?v=9b53c882';
+import { openFull, closeTab, goHome } from './shell.js?v=9b53c882';
+import { switchSecretary, dressUp } from './main-screen.js?v=9b53c882';
+import { pickSec, renderCourses } from './training.js?v=9b53c882';
+import { openMall } from './mall.js?v=9b53c882';
+import { openDate } from './date.js?v=9b53c882';
+import { createPortrait } from './portrait.js?v=9b53c882';
+import { openSecFull } from './secfull.js?v=9b53c882';
+import * as DR from '../core/dress.js?v=9b53c882';   // 设计74   // 设计66 全屏看她
+import { bgKeyFor } from './main-screen.js?v=9b53c882';
+import * as PO from '../core/posts.js?v=9b53c882';
+import { tierBlock, workLines } from './posts.js?v=9b53c882'; // 设计136 工资三档、设计137 替你做了什么
+import { openTab } from './shell.js?v=9b53c882';
+import { addFavor } from '../core/affection.js?v=9b53c882';
+import { gameDate, dateText } from '../core/gametime.js?v=9b53c882'; // 送礼明细的日期
+import * as COUP from '../core/coupon.js?v=9b53c882'; // 设计39 再聊 5 次（开发2）
+import { privRecordRows } from '../core/privdate.js?v=9b53c882';   // 设计87 她的记录里私密约会、送你丝袜
+import { openWallet } from './coupon.js?v=9b53c882'; // 设计39 去卡包买互动券（开发2）
 
 const BEST_NAME = Object.fromEntries(ATTRS.map((a) => [a.key, a.name]));
 /** 人物02：新类型的标签颜色（天然呆 薄荷绿、妩媚 玫红）；别的类型照旧 */
-export const TYPE_COLOR = { 天然呆: '#5fd3b4', 妩媚: '#e8508e' };
+export const TYPE_COLOR = { 天然呆: '#5fd3b4', 妩媚: '#e8508e', 妹系: '#ff8fb1' }; // 设计139b：妹系 草莓粉
 export const typeTag = (type) => (TYPE_COLOR[type] ? `<i class="ty-tag" style="--ty:${TYPE_COLOR[type]}">${type}</i>` : type);
 /** 她现在的职位名：没有返回 '' */
 export function postOf(s, id) { const k = PO.postOfSec(s, id); return k ? PO.postName(k) : ''; }

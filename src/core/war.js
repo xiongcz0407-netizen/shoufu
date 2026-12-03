@@ -1,20 +1,20 @@
 // V2-05 商战三回合（设计29 第一节）：开战前看对手卡片；三回合每回合双方各出一张打法同时亮牌；克制的赢，同打法 / 不相克比带去的秘书对应属性
 // 三回合赢两回合算赢（提前分出胜负就结束）；每赢一回合你这条线当月营收 +2%、对手利润 −3%；结果落地走 battle.settleBattle
-import { capAdd } from './cap.js?v=9727f10f';   // 设计79：有上限的列表（config/caps.js）
-import { WAR, RIVAL_BY_ID } from '../config/rivals.js?v=9727f10f';
-import * as B from './battle.js?v=9727f10f';
-import { live, monthGrowth } from './rivalgrow.js?v=9727f10f';
-import { ensureSec } from './secretary.js?v=9727f10f';
-import { netWorth } from './economy.js?v=9727f10f';
-import * as E from './economy.js?v=9727f10f';
-import { auraBattle, visionBattle } from './boss.js?v=9727f10f';
-import { bizBattle } from './rivalry.js?v=9727f10f';
-import { bigBonus } from './manage.js?v=9727f10f';
-import { pay, canPay } from './ledger.js?v=9727f10f';
-import { wage } from './staff.js?v=9727f10f';
-import { DAY_MS, dayIndex } from './manage.js?v=9727f10f';
-import { addMsg } from './inbox.js?v=9727f10f';   // 设计64 商战自动打完留一条
-import { SEC_BY_ID } from '../config/secretaries.js?v=9727f10f';
+import { capAdd } from './cap.js?v=9b53c882';   // 设计79：有上限的列表（config/caps.js）
+import { WAR, RIVAL_BY_ID } from '../config/rivals.js?v=9b53c882';
+import * as B from './battle.js?v=9b53c882';
+import { live, monthGrowth } from './rivalgrow.js?v=9b53c882';
+import { ensureSec } from './secretary.js?v=9b53c882';
+import { netWorth } from './economy.js?v=9b53c882';
+import * as E from './economy.js?v=9b53c882';
+import { auraBattle, visionBattle } from './boss.js?v=9b53c882';
+import { bizBattle } from './rivalry.js?v=9b53c882';
+import { bigBonus } from './manage.js?v=9b53c882';
+import { pay, canPay } from './ledger.js?v=9b53c882';
+import { wage } from './staff.js?v=9b53c882';
+import { DAY_MS, dayIndex } from './manage.js?v=9b53c882';
+import { addMsg } from './inbox.js?v=9b53c882';   // 设计64 商战自动打完留一条
+import { SEC_BY_ID } from '../config/secretaries.js?v=9b53c882';
 
 const P = WAR.plays; export const PLAY_IDS = Object.keys(P); export { WAR };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));

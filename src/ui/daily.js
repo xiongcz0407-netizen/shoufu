@@ -1,12 +1,13 @@
 // 每日：签到 + 每日任务
-import * as DL from '../core/daily.js?v=9727f10f';
-import { totalIncome } from '../core/economy.js?v=9727f10f';
-import { SEC_BY_ID } from '../config/secretaries.js?v=9727f10f';
-import { fmtMoney } from '../core/format.js?v=9727f10f';
-import { now } from '../core/clock.js?v=9727f10f';
-import { game } from '../game.js?v=9727f10f';
-import { appendCloudSettings } from './cloudset.js?v=9727f10f';
-import { h, openPanel, toast } from './dom.js?v=9727f10f';
+import { F1_CREDIT } from '../config/f1tracks.js?v=9b53c882';   // 设计139 赛道数据致谢
+import * as DL from '../core/daily.js?v=9b53c882';
+import { totalIncome } from '../core/economy.js?v=9b53c882';
+import { SEC_BY_ID } from '../config/secretaries.js?v=9b53c882';
+import { fmtMoney } from '../core/format.js?v=9b53c882';
+import { now } from '../core/clock.js?v=9b53c882';
+import { game } from '../game.js?v=9b53c882';
+import { appendCloudSettings } from './cloudset.js?v=9b53c882';
+import { h, openPanel, toast } from './dom.js?v=9b53c882';
 
 export const hasDailyTodo = (s, t) => !DL.signInfo(s, t).signed || DL.doneCount(s, t) > 0;
 
@@ -48,4 +49,5 @@ export function openSettings() {
   p.body.append(row);
   { const r2 = h('div', 'tr-course', `<div><b>日程提醒</b><div class="tr-gain">新邀请到了在上方提醒一下（关了只剩日程图标的红点）</div></div><button class="btn"></button>`); const b2 = r2.querySelector('.btn'); const u2 = () => { b2.textContent = s.settings.agendaRem === false ? '关' : '开'; }; b2.onclick = () => { s.settings.agendaRem = s.settings.agendaRem === false; u2(); game.save(); }; u2(); p.body.append(r2); }   // 设计69
   appendCloudSettings(p.body); // 登录名、换名字、重新开始、手机里的素材（设计22）
+  p.body.append(h('div', 'tr-gain f1-credit', F1_CREDIT));   // 设计139：F1 赛道数据致谢（开发2）
 }

@@ -1,14 +1,14 @@
 // V2-14 财富榜界面（设计32 第七节）：财富页「榜单」分段；两个页签「华夏」「全球」；你那一行金边；点人看简介（挂股票的能点进股票）；最下面「你身边的人」
-import * as RL from '../core/richlist.js?v=9727f10f';
-import * as INB from './inbox.js?v=9727f10f';
-import { BY as STOCK_BY } from '../core/stocks.js?v=9727f10f';
-import { openStock } from './stocks.js?v=9727f10f';
-import { fmtMoney } from '../core/format.js?v=9727f10f';
-import { asset, hasAsset } from '../platform/assets.js?v=9727f10f';
-import { game } from '../game.js?v=9727f10f';
-import { now } from '../core/clock.js?v=9727f10f';
-import { h, openPanel, toast } from './dom.js?v=9727f10f';
-import { playStory, isStoryPlaying, bgOf } from './story.js?v=9727f10f';
+import * as RL from '../core/richlist.js?v=9b53c882';
+import * as INB from './inbox.js?v=9b53c882';
+import { BY as STOCK_BY } from '../core/stocks.js?v=9b53c882';
+import { openStock } from './stocks.js?v=9b53c882';
+import { fmtMoney } from '../core/format.js?v=9b53c882';
+import { asset, hasAsset } from '../platform/assets.js?v=9b53c882';
+import { game } from '../game.js?v=9b53c882';
+import { now } from '../core/clock.js?v=9b53c882';
+import { h, openPanel, toast } from './dom.js?v=9b53c882';
+import { playStory, isStoryPlaying, bgOf } from './story.js?v=9b53c882';
 
 const C = RL.RICH_CFG;
 let tab = 'cn';

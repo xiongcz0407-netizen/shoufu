@@ -1,13 +1,13 @@
 // 员工（设计17 第一节）：只是数字。按产业线 → 岗位记在岗人数；编制跟门店样子走
-import { capAdd } from './cap.js?v=9727f10f';   // 设计79：有上限的列表（config/caps.js）
-import PAY from '../config/payroll.json?v=9727f10f' with { type: 'json' };
-import ECO from '../config/economy.json?v=9727f10f' with { type: 'json' };
-import { IND_BY_ID } from '../config/industries.js?v=9727f10f';
-import { pay, canPay, canPayMust, post } from './ledger.js?v=9727f10f';
-import { YEAR_MS } from './gametime.js?v=9727f10f';
-import { salaryOf, isSec } from './posts.js?v=9727f10f';
-import { lineK } from './cities.js?v=9727f10f';
-import { payerOfSec } from './fiscal.js?v=9727f10f';
+import { capAdd } from './cap.js?v=9b53c882';   // 设计79：有上限的列表（config/caps.js）
+import PAY from '../config/payroll.json?v=9b53c882' with { type: 'json' };
+import ECO from '../config/economy.json?v=9b53c882' with { type: 'json' };
+import { IND_BY_ID } from '../config/industries.js?v=9b53c882';
+import { pay, canPay, canPayMust, post } from './ledger.js?v=9b53c882';
+import { YEAR_MS } from './gametime.js?v=9b53c882';
+import { salaryOf, isSec } from './posts.js?v=9b53c882';
+import { lineK } from './cities.js?v=9b53c882';
+import { payerOfSec } from './fiscal.js?v=9b53c882';
 export { PAY };
 
 const look = (ind) => { const c = IND_BY_ID[ind.id]; let i = 0; c.looks.forEach((lv, k) => { if (ind.level >= lv) i = k; }); return i; };

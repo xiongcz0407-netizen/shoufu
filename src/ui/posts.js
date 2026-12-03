@@ -1,23 +1,24 @@
 // 「公司 → 职位」（设计16 第六节、设计18 第四节 1）：组织架构图（你在最上，下面一排职位卡：头像 / 空缺 / 外包），
 // 点职位卡 → 底部抽屉：选人（最适合的打星）、外包、撤职、授权额度、店长托管（月预算 + 回本期）、资产管家出租、看她的月报
-import * as ADS from '../core/ads.js?v=9727f10f'; // V0.2.5 自动升级广告
-import { SECRETARIES, SEC_BY_ID, ATTRS } from '../config/secretaries.js?v=9727f10f';
-import { IND_BY_ID } from '../config/industries.js?v=9727f10f';
-import * as PO from '../core/posts.js?v=9727f10f';
-import * as MG from '../core/manage.js?v=9727f10f';
-import { noteUp } from '../core/upnote.js?v=9727f10f'; // V0.2.5 升级框
-import * as PW from '../core/postwork.js?v=9727f10f';
-import * as T from '../core/training.js?v=9727f10f';
-import { fmtMoney } from '../core/format.js?v=9727f10f';
-import { asset, hasAsset } from '../platform/assets.js?v=9727f10f';
-import { now } from '../core/clock.js?v=9727f10f';
-import { game } from '../game.js?v=9727f10f';
-import { h, openPanel, toast, liveRender } from './dom.js?v=9727f10f';
-import { avatarKey } from './main-screen.js?v=9727f10f';
-import { okToSpend } from './company.js?v=9727f10f'; // 设计136 加档先看可用余额
-import { bizBattle } from '../core/rivalry.js?v=9727f10f'; // 设计137 职位卡
-import { quotaMult } from '../core/luxury.js?v=9727f10f';
-import { ability as jadeAbility } from '../core/jade.js?v=9727f10f';
+import * as ADS from '../core/ads.js?v=9b53c882'; // V0.2.5 自动升级广告
+import { SECRETARIES, SEC_BY_ID, ATTRS } from '../config/secretaries.js?v=9b53c882';
+import { IND_BY_ID } from '../config/industries.js?v=9b53c882';
+import * as PO from '../core/posts.js?v=9b53c882';
+import * as MG from '../core/manage.js?v=9b53c882';
+import { noteUp } from '../core/upnote.js?v=9b53c882'; // V0.2.5 升级框
+import * as PW from '../core/postwork.js?v=9b53c882';
+import * as T from '../core/training.js?v=9b53c882';
+import { fmtMoney } from '../core/format.js?v=9b53c882';
+import { asset, hasAsset } from '../platform/assets.js?v=9b53c882';
+import { now } from '../core/clock.js?v=9b53c882';
+import { game } from '../game.js?v=9b53c882';
+import { h, openPanel, toast, liveRender } from './dom.js?v=9b53c882';
+import { avatarKey } from './main-screen.js?v=9b53c882';
+import { okToSpend } from './company.js?v=9b53c882'; // 设计136 加档先看可用余额
+import { bizBattle } from '../core/rivalry.js?v=9b53c882'; // 设计137 职位卡
+import { quotaMult } from '../core/luxury.js?v=9b53c882';
+import { ability as jadeAbility } from '../core/jade.js?v=9b53c882';
+import * as F1 from '../core/f1.js?v=9b53c882'; // 设计139 车队经理
 
 const AN = Object.fromEntries(ATTRS.map((a) => [a.key, a.name]));
 const icon = (k, cls = 'pc-ic') => (hasAsset(`assets/ui/${k}.webp`) ? `<img class="${cls}" src="${asset(`assets/ui/${k}.webp`)}" alt="">` : '');
@@ -57,6 +58,7 @@ export function workLines(s, key, t = now()) {
   if (kind === 'steward') { const r = PW.rentSoFar(s, t); return [`出租 ${r.n} 件`, `本月预计租金 ${fmtMoney(r.month)}`]; }
   if (kind === 'invest') { const v = (s.mkt && s.mkt.mgr && s.mkt.mgr.value) || 0; return [`本月看盘提示 ${st.hints} 条`, v > 0 ? `投资账户代管 ${fmtMoney(v)}` : '没有代管']; }
   if (kind === 'collector') { const a = Math.round(jadeAbility(s)); return [`看石能力 ${a}`, ...(a >= 100 ? ['一眼看出真实价钱'] : [])]; }
+  if (kind === 'f1') { const S = F1.season(s); return [`升套件少花 ${pc(F1.discount(s, t))}`, S ? `本赛季升了 ${S.upPts} 点、花了 ${fmtMoney(S.spent)}` : '还没开赛季']; } // 设计139
   if (kind === 'biz') return [`商战胜率 +${pc(bizBattle(s))}`, `配货额度 ×${(Math.round(quotaMult(s) * 100) / 100).toFixed(2)}`];
   return [];
 }
@@ -103,7 +105,7 @@ export function openPost(key) {
   const render = () => {
     const s = game.state; const who = PO.holder(s, key); const m = PO.postMeta(s, key); const cfg = PO.POSTS_CFG.posts[kind];
     p.body.innerHTML = '';
-    p.body.appendChild(h('div', 'tr-gain', ({ manager: `管这条线：总经理加成 = 本事 × 100%（本事 = ${attrText(key)} ÷ 100 × 效率，坐对口职位再 ×1.1），加在这条线的利润上；拉熟客护口碑；打开托管后按预算和回本期自己升级、开分店；每月经营月报。管理低于 30 每月可能出小事故。`, cfo: '自动申报纳税（没人管要你自己点申报，过期有滞纳金）；现金流预警；分红建议；智慧 ≥ 40 提醒小型微利企业线；智慧低于 30 申报偶尔算错要补税。', biz: '商务总监：带去商战胜率最多 +6%、谈收购价最多便宜 3%（看交际 + 魅力）；对手挖人、抢地时一半以上能提前稳住；找银行贷款利率低一点；名表 / 名包配货额度攒得快（交际 100 → ×1.3）。', steward: '有她在（秘书），闲置的豪宅、飞机、游艇自动出租：你住的那套、这个月拿去约会 / 出差的那件不租；租金月底进个人现金、代扣 20% 个税，她拿 5% 提成；维护费打折；卖东西议价到最高 80%；代办验资排队；每月资产月报。外包物业托管不出租。', invest: '投资经理：看盘（低于合理价提醒买满 3%、要跌提醒）；把钱交给她代管，按轮次买卖，赚了拿提成。看智慧，越高看得越多、越准。', collector: '收藏顾问：赌石看原石（看石能力 = 智慧，对口 ×1.1，100 一眼看出真实价钱）；古董掌眼、代拍。'})[kind] + `<br>看「${attrText(key)}」；月薪 = 市场价（跟称号、属性走）× 工资档`));
+    p.body.appendChild(h('div', 'tr-gain', ({ manager: `管这条线：总经理加成 = 本事 × 100%（本事 = ${attrText(key)} ÷ 100 × 效率，坐对口职位再 ×1.1），加在这条线的利润上；拉熟客护口碑；打开托管后按预算和回本期自己升级、开分店；每月经营月报。管理低于 30 每月可能出小事故。`, cfo: '自动申报纳税（没人管要你自己点申报，过期有滞纳金）；现金流预警；分红建议；智慧 ≥ 40 提醒小型微利企业线；智慧低于 30 申报偶尔算错要补税。', biz: '商务总监：带去商战胜率最多 +6%、谈收购价最多便宜 3%（看交际 + 魅力）；对手挖人、抢地时一半以上能提前稳住；找银行贷款利率低一点；名表 / 名包配货额度攒得快（交际 100 → ×1.3）。', steward: '有她在（秘书），闲置的豪宅、飞机、游艇自动出租：你住的那套、这个月拿去约会 / 出差的那件不租；租金月底进个人现金、代扣 20% 个税，她拿 5% 提成；维护费打折；卖东西议价到最高 80%；代办验资排队；每月资产月报。外包物业托管不出租。', invest: '投资经理：看盘（低于合理价提醒买满 3%、要跌提醒）；把钱交给她代管，按轮次买卖，赚了拿提成。看智慧，越高看得越多、越准。', collector: '收藏顾问：赌石看原石（看石能力 = 智慧，对口 ×1.1，100 一眼看出真实价钱）；古董掌眼、代拍。', f1: '车队经理：看智慧 + 管理，谁都能坐（宋糖糖对口 ×1.1）。有预算就按冠军线把 6 个套件均衡升（先补离冠军线最远的），升同样点数少花 本事 × 15%（满分 15%）；空着就自己一个个点，原价。没有外包。'})[kind] + `<br>看「${attrText(key)}」；月薪 = 市场价（跟称号、属性走）× 工资档`));
     // 选人
     p.body.appendChild(h('div', 'sd-rec-title', '谁来当'));
     const list = h('div', 'pick-list');
@@ -115,9 +117,11 @@ export function openPost(key) {
       list.appendChild(b);
     }
     const out = PO.POSTS_CFG.outsource[kind];
-    const ob = h('button', 'pick' + (who === PO.OUT ? ' on' : ''), `${icon('icon_outsource', 'ic')}<div><b>外包：${out.name}</b><small>${kind === 'cfo' ? `每月 ${fmtMoney(out.fee)}，只报税不节税` : kind === 'biz' || kind === 'ipo' ? `每月 ${fmtMoney(out.fee)}，按本事 30 算` : kind === 'manager' ? '按管理 50 算，每月拿这条线利润的 10%' : kind === 'collector' ? `每月 ${fmtMoney(out.fee)}，掌眼按 50 算，不代拍` : kind === 'invest' ? `每月 ${fmtMoney(out.fee)}，按智慧 50 算，不看盘提醒` : '维护费不打折、不帮你出租'}</small></div>`);
-    ob.onclick = () => { const b0 = effSnap(s, key); PO.assign(s, key, PO.OUT, now()); noteUp(s, effNote(s, key, PO.OUT, b0), now()); game.changed(); game.save(); render(); };
-    list.appendChild(ob);
+    if (out) { // 设计139：车队经理没有外包
+      const ob = h('button', 'pick' + (who === PO.OUT ? ' on' : ''), `${icon('icon_outsource', 'ic')}<div><b>外包：${out.name}</b><small>${kind === 'cfo' ? `每月 ${fmtMoney(out.fee)}，只报税不节税` : kind === 'biz' || kind === 'ipo' ? `每月 ${fmtMoney(out.fee)}，按本事 30 算` : kind === 'manager' ? '按管理 50 算，每月拿这条线利润的 10%' : kind === 'collector' ? `每月 ${fmtMoney(out.fee)}，掌眼按 50 算，不代拍` : kind === 'invest' ? `每月 ${fmtMoney(out.fee)}，按智慧 50 算，不看盘提醒` : '维护费不打折、不帮你出租'}</small></div>`);
+      ob.onclick = () => { const b0 = effSnap(s, key); PO.assign(s, key, PO.OUT, now()); noteUp(s, effNote(s, key, PO.OUT, b0), now()); game.changed(); game.save(); render(); };
+      list.appendChild(ob);
+    }
     { const lk = PO.postLocked(s, key); if (lk) { list.querySelectorAll('button').forEach((b) => { b.disabled = true; b.classList.add('locked'); }); list.before(h('div', 'tr-gain neg', `${lk}：${kind === 'manager' ? '开了第一家店才能派总经理' : '现在还不能安排'}`)); } } /* 设计58：还没开店，选人框灰掉 */
     p.body.appendChild(list);
     if (PO.isSec(who)) p.body.appendChild(tierBlock(s, who, render)); // 设计136

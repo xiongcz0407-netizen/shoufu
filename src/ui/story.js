@@ -1,10 +1,10 @@
 // 剧情播放：全屏、立绘淡入、点一下下一句；多段排队
-import { SEC_BY_ID } from '../config/secretaries.js?v=9727f10f';
-import { h } from './dom.js?v=9727f10f';
-import { storyPortrait } from './portrait.js?v=9727f10f';   // 设计66：立绘跟主页同一个 layout
-import { asset, hasAsset } from '../platform/assets.js?v=9727f10f';
-import { TITLES } from '../config/titles.js?v=9727f10f';
-import { game } from '../game.js?v=9727f10f';
+import { SEC_BY_ID } from '../config/secretaries.js?v=9b53c882';
+import { h } from './dom.js?v=9b53c882';
+import { storyPortrait } from './portrait.js?v=9b53c882';   // 设计66：立绘跟主页同一个 layout
+import { asset, hasAsset } from '../platform/assets.js?v=9b53c882';
+import { TITLES } from '../config/titles.js?v=9b53c882';
+import { game } from '../game.js?v=9b53c882';
 /** 设计78：背景图地址（assets/bg/<key>.webp 有就给，没有 null） */
 export const bgOf = (key) => (key && hasAsset(`assets/bg/${key}.webp`) ? asset(`assets/bg/${key}.webp`) : null);
 /** 设计78：某个称号的办公室背景（没图的往前找最近一张有图的，跟主页一样） */

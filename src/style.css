@@ -1342,3 +1342,76 @@ img { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; -
 input, textarea, [contenteditable] { -webkit-touch-callout: default; user-select: text; -webkit-user-select: text; } /* 设计141：输入框照常能选字、粘贴 */
 .tabs.tabs-wrap { flex-wrap: wrap; overflow-x: visible; } /* 设计142：投资页签、股票板块筛选放不下换行 */
 .ind-card.line.dim { opacity: .55; } /* 设计143：起拍价都付不起的地，灰掉 */
+
+/* ---------- 设计139 F1 车队（开发2） ---------- */
+.f1-intro-t { font-size: 18px; font-weight: 700; color: #f2c14e; margin-bottom: 6px; }
+.f1-intro .f1-form { width: 100%; margin-top: 10px; }
+.f1-intro .f1-form small { display: block; font-size: 11px; opacity: .8; }
+.f1-head { display: flex; align-items: center; gap: 8px; margin: 8px 2px; }
+.f1-head b { font-size: 17px; } .f1-head span { margin-left: auto; font-size: 12px; opacity: .7; }
+.f1-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 3px solid #f2c14e; flex: none; }
+.f1-next { text-align: center; }
+.f1-next-t { font-size: 13px; opacity: .85; }
+.f1-big { font-size: 15px; margin: 6px 0; } .f1-big b { display: block; font-size: 34px; letter-spacing: 1px; color: #f2c14e; font-variant-numeric: tabular-nums; }
+.f1-big.live { font-size: 22px; color: #ff5c5c; font-weight: 700; } .f1-big.live small { display: block; font-size: 13px; color: #ddd; font-weight: 400; }
+.f1-next .btn { width: 100%; margin-top: 6px; } .f1-sec-btn small { display: block; }
+.f1-std-row { display: grid; grid-template-columns: 22px 6px 1fr auto; gap: 8px; align-items: center; padding: 3px 4px; font-size: 13px; border-radius: 6px; }
+.f1-std-row em { font-style: normal; opacity: .6; text-align: right; } .f1-std-row i { width: 5px; height: 16px; border-radius: 2px; }
+.f1-std-row.me { background: rgba(242, 193, 78, .15); font-weight: 700; } .f1-std-row small { opacity: .6; font-size: 11px; }
+.f1-kits small { font-weight: 400; font-size: 11px; opacity: .7; margin-left: 6px; }
+.f1-kit { display: grid; grid-template-columns: 62px 1fr 86px; gap: 8px; align-items: center; font-size: 12px; margin: 5px 0; }
+.f1-kit b { text-align: right; font-variant-numeric: tabular-nums; } .f1-kit.ok b { color: #6fd38f; }
+.f1-bar { height: 8px; border-radius: 4px; background: #24314d; overflow: hidden; } .f1-bar i { display: block; height: 100%; border-radius: 4px; }
+.f1-brow { display: flex; justify-content: space-between; font-size: 13px; margin: 4px 0; }
+.f1-budget .btn { width: 100%; margin: 6px 0; }
+.f1-hrow { display: grid; grid-template-columns: 22px 60px 1fr auto; gap: 6px; align-items: center; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid #2c3a56; color: inherit; padding: 6px 2px; font-size: 13px; }
+.f1-hrow em { font-style: normal; opacity: .6; } .f1-hrow small { opacity: .75; font-size: 11px; }
+.f1-cups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.f1-cupc { text-align: center; font-size: 12px; } .f1-cupc b { display: block; } .f1-cupc small { opacity: .7; font-size: 11px; }
+.f1-cup { width: 72px; height: 72px; object-fit: contain; display: block; margin: 0 auto 2px; }
+.f1-cup.big { width: 140px; height: 140px; }
+.f1-cup.ph { display: flex; align-items: center; justify-content: center; border-radius: 50%; font-style: normal; font-size: 13px; color: #222; background: #9aa0a6; }
+.f1-cup.ph.gold { background: #f2c14e; } .f1-cup.ph.silver { background: #d7dbe0; } .f1-cup.ph.bronze { background: #c98b4f; } .f1-cup.ph.plaque { background: #6b7b93; color: #fff; border-radius: 10px; }
+.f1-name { width: 100%; box-sizing: border-box; font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid #3a4a6a; background: #14203a; color: #fff; }
+.f1-colors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.f1-col { background: #1a2438; border: 1px solid #2c3a56; border-radius: 10px; padding: 6px 2px; color: inherit; } .f1-col.on { border-color: #f2c14e; box-shadow: 0 0 0 1px #f2c14e inset; }
+.f1-col i { display: block; width: 26px; height: 26px; border-radius: 50%; border: 4px solid; margin: 0 auto 3px; } .f1-col small { font-size: 10px; }
+.f1-preview { margin: 10px 0; padding: 12px; border-radius: 10px; background: linear-gradient(120deg, var(--c1) 70%, var(--c2) 70%); color: #fff; text-shadow: 0 1px 2px #000; }
+.f1-preview b { display: block; font-size: 18px; } .f1-preview span { font-size: 12px; }
+.f1-need { text-align: center; margin: 6px 0 10px; } .f1-need b { display: block; font-size: 30px; color: #f2c14e; } .f1-need small { display: block; font-size: 12px; opacity: .75; }
+.f1-full small { display: block; font-size: 11px; }
+.f1-secs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; } .f1-sec small { display: block; font-size: 11px; opacity: .7; }
+/* 直播 */
+.f1-live { padding: 0 !important; background: #0c1220; }
+.f1-top { display: flex; gap: 8px; align-items: center; padding: 6px 10px; font-size: 12px; background: #141c2e; }
+.f1-top .f1-lap { font-size: 14px; color: #f2c14e; } .f1-top em { margin-left: auto; font-style: normal; color: #ffb347; } .f1-top em.sc { color: #111; background: #f5d000; padding: 1px 6px; border-radius: 4px; }
+.f1-map { display: block; width: 100%; height: auto; background: #0f1a2e; }
+.f1-track { fill: none; stroke: #3c4a66; stroke-width: 3.2; stroke-linejoin: round; } .f1-track-in { fill: none; stroke: #1d2a44; stroke-width: 1.8; stroke-linejoin: round; }
+.f1-startline { stroke: #fff; stroke-width: 0.9; } .f1-arrow { fill: #f2c14e; }
+.f1-car { transition: transform .25s linear; } .f1-car.out { opacity: .25; }
+.f1-code { font-size: 2.6px; fill: #cfd6e4; font-weight: 600; } .f1-car.me .f1-code { fill: #f2c14e; font-size: 3.2px; }
+.f1-pre { text-align: center; padding: 6px; font-size: 14px; color: #f2c14e; }
+.f1-tbl-h, .f1-row { display: grid; grid-template-columns: 26px 1fr 52px 58px 34px 30px; gap: 4px; align-items: center; font-size: 12px; padding: 0 8px; }
+.f1-tbl-h { opacity: .6; font-size: 11px; padding-top: 4px; padding-bottom: 4px; }
+.f1-tbl { position: relative; }
+.f1-row { position: absolute; left: 0; right: 0; height: 26px; transition: transform .6s ease; border-bottom: 1px solid #1b2640; }
+.f1-row em { font-style: normal; text-align: right; opacity: .7; } .f1-row b { font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; }
+.f1-row span i { display: inline-block; width: 4px; height: 14px; background: var(--c); margin-right: 5px; vertical-align: -2px; border-radius: 2px; }
+.f1-row span small { opacity: .55; margin-left: 5px; font-size: 10px; }
+.f1-row.me { background: rgba(242, 193, 78, .14); font-weight: 700; } .f1-row.out { opacity: .4; }
+.f1-row .ty { text-align: center; border-radius: 8px; font-size: 10px; } .f1-row .ty.S { color: #ff5c5c; } .f1-row .ty.M { color: #f5d000; } .f1-row .ty.H { color: #fff; }
+/* 结果 / 颁奖 */
+.f1-res-d { display: flex; gap: 10px; align-items: center; margin: 6px 0 10px; }
+.f1-face { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex: none; } .f1-face.ph { display: flex; align-items: center; justify-content: center; background: #24314d; font-style: normal; }
+.f1-res-pos { font-size: 18px; font-weight: 700; } .f1-res-say { font-size: 13px; opacity: .85; margin-top: 2px; }
+.f1-res-all { max-height: 220px; overflow: auto; margin-bottom: 10px; }
+.f1-award { text-align: center; margin: 4px 0 10px; } .f1-award b { display: block; font-size: 20px; color: #f2c14e; } .f1-award small { opacity: .7; }
+.f1-tip .f1-dot { width: 12px; height: 12px; border-width: 2px; margin-right: 6px; }
+/* 设计139 联调（开发2）：真赛道线条、标签不盖弯道、没有车队经理时自己点 +1、致谢 */
+.f1-track { stroke: #4a5a7a; stroke-width: 2.6; } .f1-track-in { stroke: #16233b; stroke-width: 1.2; }
+.f1-startline { stroke-width: 0.7; } .f1-code { font-size: 1.9px; fill: rgba(207, 214, 228, .75); text-anchor: middle; font-weight: 600; paint-order: stroke; stroke: #0f1a2e; stroke-width: 0.35px; }
+.f1-car.me .f1-code { fill: #f2c14e; font-size: 2.8px; stroke-width: 0.5px; }
+.f1-kits.no-mgr .f1-kit { grid-template-columns: 56px 1fr 74px 58px; } .f1-kit .f1-up { padding: 2px 4px; font-size: 11px; } .f1-kit .f1-up small { display: block; font-size: 9px; }
+.f1-hprev { border-top: 1px solid #2c3a56; margin-top: 6px; padding-top: 4px; font-size: 12px; }
+.f1-credit { text-align: center; font-size: 11px; opacity: .55; margin: 8px 0 14px; }
+.f1-top .f1-wx { font-style: normal; }

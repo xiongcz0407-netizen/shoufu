@@ -1,13 +1,13 @@
 // 「资产 → 收藏」（第 2-13 项）：收藏室（我的藏品）| 古玩市场 | 拍卖会 | 私洽
-import * as AQ from '../core/antique.js?v=9727f10f';
-import * as INB from '../core/inbox.js?v=9727f10f';
-import { SEC_BY_ID } from '../config/secretaries.js?v=9727f10f';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=9727f10f';
-import { asset, hasAsset } from '../platform/assets.js?v=9727f10f';
-import { game } from '../game.js?v=9727f10f';
-import { now } from '../core/clock.js?v=9727f10f';
-import { h, openPanel, toast } from './dom.js?v=9727f10f';
-import { renderAuctionHouse } from './auction.js?v=9727f10f';
+import * as AQ from '../core/antique.js?v=9b53c882';
+import * as INB from '../core/inbox.js?v=9b53c882';
+import { SEC_BY_ID } from '../config/secretaries.js?v=9b53c882';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=9b53c882';
+import { asset, hasAsset } from '../platform/assets.js?v=9b53c882';
+import { game } from '../game.js?v=9b53c882';
+import { now } from '../core/clock.js?v=9b53c882';
+import { h, openPanel, toast } from './dom.js?v=9b53c882';
+import { renderAuctionHouse } from './auction.js?v=9b53c882';
 
 const pic = (x, cls = 'as-img') => (hasAsset(`assets/antique/${x.id}.webp`) ? `<img class="${cls}" src="${asset(`assets/antique/${x.id}.webp`)}" alt="">` : `<div class="${cls} as-ph">${x.name}<small>${AQ.CH_NAME[x.channel]}</small></div>`);
 const RAR = { limited: ['badge_limited', '限量'], unique: ['badge_unique', '孤品'] };

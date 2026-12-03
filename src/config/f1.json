@@ -1,0 +1,91 @@
+{
+ "_说明": "设计139 F1 车队（开发1）。钱都是元；亿 = 1e8。赛道名同音字，城市 / 国家真名。parts.cost = 这个套件原价从 100 升到「基础冠军线」要花的钱（K = 1 时），6 个合计 30 亿；冠军线随机 K 时升到冠军线 = cost × K（价钱曲线 g(u) = (u + u²) / 2，u = 已升点数 / 冠军线要升的点数，越往上每点越贵）",
+ "openTitle": 4,
+ "entryFee": 3200000000,
+ "defaultName": "华夏龙腾车队",
+ "defaultColor": "red_gold",
+ "colors": [
+  { "id": "red_gold", "name": "中国红 + 金", "main": "#C8102E", "accent": "#E6B422" },
+  { "id": "black_gold", "name": "玄黑 + 金", "main": "#151515", "accent": "#E6B422" },
+  { "id": "yellow_black", "name": "帝王黄 + 黑", "main": "#F5C400", "accent": "#151515" },
+  { "id": "jade_gold", "name": "翡翠绿 + 金", "main": "#00A86B", "accent": "#E6B422" },
+  { "id": "purple_gold", "name": "琉璃紫 + 金", "main": "#6B2FA0", "accent": "#E6B422" },
+  { "id": "teal_white", "name": "宝石青 + 白", "main": "#008B8B", "accent": "#FFFFFF" },
+  { "id": "amber_gold", "name": "琥珀棕 + 金", "main": "#8B4513", "accent": "#E6B422" },
+  { "id": "mint_black", "name": "薄荷绿 + 黑", "main": "#3EB489", "accent": "#151515" }
+ ],
+ "nameMax": 12,
+ "slots": ["08:00", "12:30", "19:00", "22:30"],
+ "lapRealSec": 20,
+ "durMin": 18,
+ "durMax": 22,
+ "points": [25, 18, 15, 12, 10, 8, 6, 4, 2, 1],
+ "lineK": [0.9, 1.2],
+ "parts": [
+  { "key": "pu", "name": "动力单元", "what": "直道速度、会不会退赛", "base": 400, "cost": 600000000 },
+  { "key": "fw", "name": "前翼", "what": "弯道速度", "base": 300, "cost": 400000000 },
+  { "key": "rw", "name": "尾翼", "what": "高速赛道", "base": 300, "cost": 400000000 },
+  { "key": "floor", "name": "底板", "what": "整体下压力（最贵、提升最大）", "base": 500, "cost": 800000000 },
+  { "key": "susp", "name": "悬挂", "what": "慢速弯、街道赛", "base": 300, "cost": 420000000 },
+  { "key": "brake", "name": "刹车", "what": "重刹车赛道、超车", "base": 250, "cost": 380000000 }
+ ],
+ "start": 100,
+ "mgrDiscount": 0.15,
+ "money": {
+  "prizeTop": 2520000000, "prizeLast": 1000000000,
+  "sponsorTop": 2000000000, "sponsorLast": 400000000,
+  "_赞助": "基础赞助 × (0.5 + 0.5 × (气场 + 人脉) / 200)，设计138 的 100 分制"
+ },
+ "sim": {
+  "_说明": "单站：每辆车赛道表现 = 这站看重的套件加权（看重的 ×2）÷ 冠军线；圈速 = 真实圈速 × (1 + gap × ln(K ÷ 表现))；随机：每辆车状态、每圈、进站、安全车、下雨、退赛（动力单元越高越少）",
+  "gap": 0.02, "form": 0.0035, "lapNoise": 0.0025, "driver": [0, 0.0012],
+  "pit": [21, 25], "rain": 0.15, "rainMul": 2, "sc": 0.35, "scLaps": [3, 5], "scGap": 0.6,
+  "dnf": 0.06, "dnfPuCut": 0.75, "dnfRain": 0.01,
+  "focusW": 2,
+  "rampP": [3, 5], "coefMin": 0.7, "coefJitter": 0.02, "swapP": 0.3,
+  "fixFrom": 22, "fixBoost": [0.97, 0.95, 0.92]
+ },
+ "tracks": [
+  { "n": 1, "country": "澳大利亚", "city": "墨尔本", "name": "阿尔波特公园赛道", "laps": 58, "lap": 80, "focus": ["fw", "brake"] },
+  { "n": 2, "country": "中国", "city": "上海", "name": "上海国际赛驰场", "laps": 56, "lap": 94, "focus": ["pu", "fw"] },
+  { "n": 3, "country": "日本", "city": "铃鹿", "name": "玲鹿赛道", "laps": 53, "lap": 90, "focus": ["fw", "floor"] },
+  { "n": 4, "country": "巴林", "city": "萨基尔", "name": "萨基儿国际赛道", "laps": 57, "lap": 92, "focus": ["brake", "pu"] },
+  { "n": 5, "country": "沙特阿拉伯", "city": "吉达", "name": "吉达彬海赛道", "laps": 50, "lap": 88, "focus": ["pu", "rw"] },
+  { "n": 6, "country": "美国", "city": "迈阿密", "name": "迈阿蜜国际赛道", "laps": 57, "lap": 90, "focus": ["brake", "susp"] },
+  { "n": 7, "country": "加拿大", "city": "蒙特利尔", "name": "吉尔·维伦钮夫赛道", "laps": 70, "lap": 73, "focus": ["brake", "pu"] },
+  { "n": 8, "country": "摩纳哥", "city": "摩纳哥", "name": "摩纳戈街道赛道", "laps": 78, "lap": 72, "focus": ["susp", "brake"] },
+  { "n": 9, "country": "西班牙", "city": "巴塞罗那", "name": "加泰萝尼亚赛道", "laps": 66, "lap": 78, "focus": ["fw", "floor"] },
+  { "n": 10, "country": "奥地利", "city": "斯皮尔伯格", "name": "鸿牛环赛道", "laps": 71, "lap": 66, "focus": ["pu", "brake"] },
+  { "n": 11, "country": "英国", "city": "银石", "name": "银实赛道", "laps": 52, "lap": 88, "focus": ["floor", "fw"] },
+  { "n": 12, "country": "比利时", "city": "斯帕", "name": "斯帕-佛朗科尔香赛道", "laps": 44, "lap": 105, "focus": ["pu", "rw"] },
+  { "n": 13, "country": "匈牙利", "city": "布达佩斯", "name": "亨格洛林赛道", "laps": 70, "lap": 78, "focus": ["susp", "fw"] },
+  { "n": 14, "country": "荷兰", "city": "赞德沃特", "name": "赞德沃得赛道", "laps": 72, "lap": 72, "focus": ["floor", "fw"] },
+  { "n": 15, "country": "意大利", "city": "蒙扎", "name": "蒙查赛道", "laps": 53, "lap": 82, "focus": ["pu", "rw"] },
+  { "n": 16, "country": "西班牙", "city": "马德里", "name": "马德灵赛道", "laps": 57, "lap": 92, "focus": ["susp", "brake"] },
+  { "n": 17, "country": "阿塞拜疆", "city": "巴库", "name": "巴酷城市赛道", "laps": 51, "lap": 103, "focus": ["pu", "brake"] },
+  { "n": 18, "country": "新加坡", "city": "新加坡", "name": "宾海湾街道赛道", "laps": 62, "lap": 93, "focus": ["susp", "brake"] },
+  { "n": 19, "country": "美国", "city": "奥斯汀", "name": "美州赛道", "laps": 56, "lap": 96, "focus": ["floor", "fw"] },
+  { "n": 20, "country": "墨西哥", "city": "墨西哥城", "name": "罗德里戈斯兄弟赛道", "laps": 71, "lap": 78, "focus": ["pu", "brake"] },
+  { "n": 21, "country": "巴西", "city": "圣保罗", "name": "英特拉戈斯赛道", "laps": 71, "lap": 71, "focus": ["floor", "susp"] },
+  { "n": 22, "country": "美国", "city": "拉斯维加斯", "name": "拉斯维嘉斯大道赛道", "laps": 50, "lap": 94, "focus": ["pu", "rw"] },
+  { "n": 23, "country": "卡塔尔", "city": "卢赛尔", "name": "卢塞尔国际赛道", "laps": 57, "lap": 83, "focus": ["fw", "floor"] },
+  { "n": 24, "country": "阿联酋", "city": "阿布扎比", "name": "亚斯玛头赛道", "laps": 58, "lap": 86, "focus": ["rw", "brake"] }
+ ],
+ "drivers": [
+  { "id": "lin", "name": "林骁", "code": "LIN", "no": 7, "skill": 0 },
+  { "id": "qin", "name": "秦朗", "code": "QIN", "no": 23, "skill": 1 }
+ ],
+ "rivals": [
+  { "id": "fld", "name": "法拉笛车队", "short": "法拉笛", "real": "法拉利", "color": "#A00000", "drivers": [["马可·贝内蒂", "BEN", 2], ["卢卡·维多", "VID", 8]] },
+  { "id": "msd", "name": "梅赛得斯车队", "short": "梅赛得斯", "real": "梅赛德斯", "color": "#C3CAD1", "drivers": [["奥利弗·哈特", "HAT", 9], ["本·斯通", "STO", 13]] },
+  { "id": "mkl", "name": "麦克拉伦车队", "short": "麦克拉伦", "real": "迈凯伦", "color": "#FF8000", "drivers": [["杰克·莫里斯", "MOR", 19], ["丹尼尔·奥斯", "OSS", 21]] },
+  { "id": "hn", "name": "宏牛车队", "short": "宏牛", "real": "红牛", "color": "#1E2A5A", "drivers": [["汉斯·德容", "DEJ", 24], ["亚历克·斯坦", "STN", 26]] },
+  { "id": "asd", "name": "阿斯登马汀车队", "short": "阿斯登马汀", "real": "阿斯顿·马丁", "color": "#0B5D4B", "drivers": [["费尔南·卡斯特罗", "CAS", 28], ["兰斯·奥布莱恩", "OBR", 29]] },
+  { "id": "alb", "name": "阿尔拜车队", "short": "阿尔拜", "real": "阿尔派", "color": "#FF87BC", "drivers": [["皮埃尔·勒布朗", "LEB", 32], ["让·杜邦", "DUP", 34]] },
+  { "id": "wlm", "name": "维廉姆斯车队", "short": "维廉姆斯", "real": "威廉姆斯", "color": "#37BEDD", "drivers": [["卡洛斯·门德斯", "MEN", 36], ["乔治·卡特", "CAR", 37]] },
+  { "id": "rsb", "name": "锐赛小牛车队", "short": "锐赛小牛", "real": "Racing Bulls", "color": "#6692FF", "drivers": [["诺亚·法布尔", "FAB", 39], ["雷欧·桑托斯", "SAN", 40]] },
+  { "id": "hs", "name": "哈思车队", "short": "哈思", "real": "哈斯", "color": "#F2F2F2", "drivers": [["凯文·拉森", "LAR", 42], ["埃里克·森", "SEN", 46]] },
+  { "id": "ad", "name": "奥笛车队", "short": "奥笛", "real": "奥迪", "color": "#7D868F", "drivers": [["尼科·韦恩", "WEN", 47], ["加布·席尔瓦", "SIL", 48]] }
+ ],
+ "contract": { "fia": "国际汽车连合会（国际汽连）", "fom": "壹级方程式集团（商业权利方）" }
+}

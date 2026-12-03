@@ -22,6 +22,8 @@ export const SECRETARIES = [
   // 人物02（11-27）：两位新秘书，立绘没到先用占位（tools/sec_placeholder.py），数据和剧情开发2 做
   { id: 's12_wen', name: '温语棠', type: '天然呆', outfits: 14, fullBody: true, attrs: [32, 46, 30, 38], best: 'wit', stage: 3, unlock: { type: 'flag', flag: 'techOpen1', minTitle: 3 }, text: '升「企业家」后开了科技线', favorites: ['机械键盘', '拼装积木'], dislikes: ['白玫瑰花束'], likeBrand: 'lv', likeLux: '钻石耳骨夹' },
   { id: 's13_bai', name: '白若溪', type: '妩媚', outfits: 14, fullBody: true, attrs: [46, 34, 38, 30], best: 'charm', stage: 3, unlock: { type: 'flag', flag: 'mediaOpen1', minTitle: 3 }, text: '升「企业家」后开了娱乐传媒线', favorites: ['奶茶', '胶片相机'], dislikes: ['口红礼盒'], likeBrand: 'dior', likeLux: '红宝石耳坠' },
+  // 设计139b：第 14 位宋糖糖（妹系，第 9 种类型），组建 F1 车队那一刻来应聘、自动坐车队经理；立绘没到先用占位（tools/sec_placeholder.py）；喜好、衣服款式表、妹系台词开发2 做（先空着）
+  { id: 's14_song', name: '宋糖糖', type: '妹系', outfits: 14, fullBody: true, attrs: [38, 46, 30, 44], best: 'wit', stage: 3, unlock: { type: 'flag', flag: 'f1Open', minTitle: 4 }, text: '组建 F1 车队时来应聘', favorites: ['赛车模型', '粉色发带'], dislikes: ['精品咖啡豆'], likeBrand: 'chanel', likeLux: '红宝石发夹' },   // 设计139b：剧情 / 衣服款式到了（开发2 去掉 wip）；喜好、牌子（chanel 原来 2 人）、奢侈品（新加 gift_45）开发2 暂定，等设计定
 ];
 export const SEC_BY_ID = Object.fromEntries(SECRETARIES.map((s) => [s.id, s]));
 export const OUTFIT_COUNT = 11;   // 默认几套（老的 9 个秘书）；设计66：每人可以写 outfits: N（夏芷晴 14），用 outfitCountOf(id)

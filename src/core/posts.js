@@ -1,11 +1,11 @@
 // 秘书职位（设计16）和秘书工资（设计17 第二节、设计136 三档）：数据、任免、效率、加成、工资
 // 注意：不 import economy（economy 要用这里的店长加成）
-import P from '../config/posts.json?v=9727f10f' with { type: 'json' };
-import { SEC_BY_ID } from '../config/secretaries.js?v=9727f10f';
-import { IND_BY_ID } from '../config/industries.js?v=9727f10f';
-import { MONTH_MS } from './gametime.js?v=9727f10f';
-import { addMsg } from './inbox.js?v=9727f10f';
-import { POST_LINES } from '../config/post-lines.js?v=9727f10f';
+import P from '../config/posts.json?v=9b53c882' with { type: 'json' };
+import { SEC_BY_ID } from '../config/secretaries.js?v=9b53c882';
+import { IND_BY_ID } from '../config/industries.js?v=9b53c882';
+import { MONTH_MS } from './gametime.js?v=9b53c882';
+import { addMsg } from './inbox.js?v=9b53c882';
+import { POST_LINES } from '../config/post-lines.js?v=9b53c882';
 export { P as POSTS_CFG };
 
 export const OUT = 'outsource';
@@ -17,9 +17,9 @@ export const indOf = (key) => (key.startsWith('manager_') ? key.slice(8) : null)
 export const postName = (key) => (kindOf(key) === 'manager' ? `${(IND_BY_ID[indOf(key)] || {}).name || ''}总经理` : P.posts[key].name);
 /** 现在有哪些职位（阶段一：每条产业线一个店长、财务总监、资产管家） */
 export function postKeys(s) {
-  return ['cfo', 'biz', 'steward', 'invest', 'collector', ...Object.keys(s.inds).map((id) => 'manager_' + id)]; // 总监类放上面，店长按产业排在下面（验收：商务总监要一眼看到）
+  return ['cfo', 'biz', 'steward', 'invest', 'collector', ...(s.f1 && s.f1.team ? ['f1'] : []), ...Object.keys(s.inds).map((id) => 'manager_' + id)]; // 设计139：组建了 F1 车队才有「车队经理」 // 总监类放上面，店长按产业排在下面（验收：商务总监要一眼看到）
 }
-export const postLocked = (s, key) => (s.title < P.posts[kindOf(key)].unlockTitle ? `升到「${['打工人', '小老板', '老板', '企业家'][P.posts[kindOf(key)].unlockTitle]}」开放` : noStore(s, indOf(key)) ? '还没开店' : null);
+export const postLocked = (s, key) => (s.title < P.posts[kindOf(key)].unlockTitle ? `升到「${['打工人', '小老板', '老板', '企业家', '商界名流'][P.posts[kindOf(key)].unlockTitle]}」开放` : noStore(s, indOf(key)) ? '还没开店' : null);
 /** 设计58：还没开的线（空着起步、0 家）不能派店长。不 import economy，这里自己看 */
 export const noStore = (s, id) => !!(id && IND_BY_ID[id] && IND_BY_ID[id].startEmpty && s.inds && s.inds[id] && !(s.inds[id].branches > 0));
 /** 设计58：老存档里派到还没开的线上的店长撤回「没职位」，秘书说一句；返回撤回的秘书 id */
@@ -153,5 +153,5 @@ export function closeRaises(s) {
 export const STAT0 = () => ({ gain: 0, save: 0, rent: 0, filed: 0, filedAmt: 0, late: 0, hints: 0 }); // 设计137：filedAmt 申报金额、late 滞纳金、hints 投资经理看盘提示条数
 export function stat(s, key) { s.postStats = s.postStats || {}; const x = (s.postStats[key] = s.postStats[key] || STAT0()); for (const [k, v] of Object.entries(STAT0())) if (x[k] == null) x[k] = v; return x; }
 
-import { addLoadFix } from './loadfix.js?v=9727f10f';
+import { addLoadFix } from './loadfix.js?v=9b53c882';
 addLoadFix((s) => { closeRaises(s); for (const r of Object.values(s.secs || {})) delete r.salary; }); // 设计136：老存档的死工资删掉，按市场价 × 档位算

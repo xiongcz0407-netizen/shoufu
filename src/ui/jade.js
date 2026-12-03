@@ -1,16 +1,16 @@
 // 设计126 赌石界面（开发2）：财富 → 投资 →「赌石」页签（股票旁边）。公盘 | 我的原石 | 收藏 | 工具；点一块原石进「开石」：手指刮皮、切一刀、随时卖、全开套型
-import * as JD from '../core/jade.js?v=9727f10f';
-import * as CP from '../core/coupon.js?v=9727f10f';
-import * as AS from '../core/assets.js?v=9727f10f';
-import { SEC_BY_ID } from '../config/secretaries.js?v=9727f10f';
-import { fmtMoney } from '../core/format.js?v=9727f10f';
-import { asset, hasAsset } from '../platform/assets.js?v=9727f10f';
-import { game } from '../game.js?v=9727f10f';
-import { now } from '../core/clock.js?v=9727f10f';
-import { h, openPanel, toast } from './dom.js?v=9727f10f';
-import { upgradeBox } from './upgradebox.js?v=9727f10f';
-import { playScene } from './scene.js?v=9727f10f';
-import { TITLES } from '../config/titles.js?v=9727f10f';
+import * as JD from '../core/jade.js?v=9b53c882';
+import * as CP from '../core/coupon.js?v=9b53c882';
+import * as AS from '../core/assets.js?v=9b53c882';
+import { SEC_BY_ID } from '../config/secretaries.js?v=9b53c882';
+import { fmtMoney } from '../core/format.js?v=9b53c882';
+import { asset, hasAsset } from '../platform/assets.js?v=9b53c882';
+import { game } from '../game.js?v=9b53c882';
+import { now } from '../core/clock.js?v=9b53c882';
+import { h, openPanel, toast } from './dom.js?v=9b53c882';
+import { upgradeBox } from './upgradebox.js?v=9b53c882';
+import { playScene } from './scene.js?v=9b53c882';
+import { TITLES } from '../config/titles.js?v=9b53c882';
 
 const C = JD.JCFG;
 let sub = 'mkt';
@@ -33,7 +33,7 @@ export function renderJade(s, wrap, draw) {
   const tk = CP.have(s, 'jade');
   const top = h('div', 'fn-card jd-top', `<div><small>个人现金（赌石用这里的钱，不交税）</small><b>${fmtMoney(s.cash || 0)}</b></div><button class="btn sm ${tk ? 'gold' : ''} jd-ticket">${img('assets/ui/icon_ticket_jade.webp', 'jd-mini')}换一批<small>${tk ? `赌石券 ${tk} 张` : '去卡包买赌石券'}</small></button>`);
   top.querySelector('.jd-ticket').onclick = () => {
-    if (!tk) { import('./coupon.js?v=9727f10f').then((u) => u.openWallet({ focus: 'jade' })); return; }
+    if (!tk) { import('./coupon.js?v=9b53c882').then((u) => u.openWallet({ focus: 'jade' })); return; }
     const r = JD.useTicket(s, now()); if (!r.ok) { toast(r.why); return; } toast('公盘换了一批新的 8 块'); save(); draw();
   };
   wrap.appendChild(top);

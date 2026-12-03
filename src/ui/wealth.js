@@ -1,27 +1,27 @@
 // 「财富 → 财务」（第 13 项，设计15 第三节 + 设计17 第三节、设计18 第四节 5）
 // 横滑标签：总览 | 利润表 | 个人收支 | 资产清单 | 纳税 | 流水 | 档案柜；右上角切 今天 / 本月 / 本年 / 全部
-import * as EQ from '../core/equity.js?v=9727f10f';
-import * as F from '../core/finance.js?v=9727f10f';
-import * as E from '../core/economy.js?v=9727f10f';
-import * as ST from '../core/staff.js?v=9727f10f';
-import * as AC from '../core/accrual.js?v=9727f10f';
-import * as CF from '../core/cashflow.js?v=9727f10f';   // 设计105 可用余额 = CF.room
-import * as AS from '../core/assets.js?v=9727f10f';
-import * as PO from '../core/posts.js?v=9727f10f';
-import { cityPL } from '../core/citypl.js?v=9727f10f';
-import { cityName } from '../core/cities.js?v=9727f10f';
-import { IND_BY_ID } from '../config/industries.js?v=9727f10f';
-import { CATS, WALLET_NAME } from '../core/ledger.js?v=9727f10f';
-import { SEC_BY_ID, SECRETARIES } from '../config/secretaries.js?v=9727f10f';
-import { fmtMoney } from '../core/format.js?v=9727f10f';
-import { asset, hasAsset } from '../platform/assets.js?v=9727f10f';
-import { now } from '../core/clock.js?v=9727f10f';
-import { game } from '../game.js?v=9727f10f';
-import { h, openPanel, liveRender } from './dom.js?v=9727f10f';
-import { giftsTo, spentOn } from './secretary.js?v=9727f10f';
-import { extendFinance } from './wealth2.js?v=9727f10f';
-import { accountsHtml, bindAccounts } from './invest.js?v=9727f10f';   // 设计62 投资账户
-import { sellGain } from './earn.js?v=9727f10f';   // 设计65 小改：合同列表写赚多少
+import * as EQ from '../core/equity.js?v=9b53c882';
+import * as F from '../core/finance.js?v=9b53c882';
+import * as E from '../core/economy.js?v=9b53c882';
+import * as ST from '../core/staff.js?v=9b53c882';
+import * as AC from '../core/accrual.js?v=9b53c882';
+import * as CF from '../core/cashflow.js?v=9b53c882';   // 设计105 可用余额 = CF.room
+import * as AS from '../core/assets.js?v=9b53c882';
+import * as PO from '../core/posts.js?v=9b53c882';
+import { cityPL } from '../core/citypl.js?v=9b53c882';
+import { cityName } from '../core/cities.js?v=9b53c882';
+import { IND_BY_ID } from '../config/industries.js?v=9b53c882';
+import { CATS, WALLET_NAME } from '../core/ledger.js?v=9b53c882';
+import { SEC_BY_ID, SECRETARIES } from '../config/secretaries.js?v=9b53c882';
+import { fmtMoney } from '../core/format.js?v=9b53c882';
+import { asset, hasAsset } from '../platform/assets.js?v=9b53c882';
+import { now } from '../core/clock.js?v=9b53c882';
+import { game } from '../game.js?v=9b53c882';
+import { h, openPanel, liveRender } from './dom.js?v=9b53c882';
+import { giftsTo, spentOn } from './secretary.js?v=9b53c882';
+import { extendFinance } from './wealth2.js?v=9b53c882';
+import { accountsHtml, bindAccounts } from './invest.js?v=9b53c882';   // 设计62 投资账户
+import { sellGain } from './earn.js?v=9b53c882';   // 设计65 小改：合同列表写赚多少
 
 const TABS = [['overview', '总览'], ['pl', '利润表'], ['personal', '个人收支'], ['assets', '资产清单'], ['tax', '纳税'], ['ledger', '流水'], ['archive', '档案柜']];
 let tab = 'overview', period = 'month', lf = { wallet: '', cat: '', by: '' };
@@ -49,7 +49,7 @@ function cfoComment(s, pl, last) {
     清冷: `净利润 ${fmtMoney(pl.profit)}${ch}。……${advice}。我记下了。`,
     天然呆: `净利润 ${fmtMoney(pl.profit)}${ch}。……${advice}。逻辑没问题。`,
     妩媚: `净利润 ${fmtMoney(pl.profit)}${ch}。${advice}。……这份成绩单，我很满意哦。`,
-    高冷: `净利润 ${fmtMoney(pl.profit)}${ch}。${advice}。`, 元气: `老板！这期赚了 ${fmtMoney(pl.profit)}${ch}！我算了两遍应该没错～ ${advice}！`,
+    高冷: `净利润 ${fmtMoney(pl.profit)}${ch}。${advice}。`, 元气: `老板！这期赚了 ${fmtMoney(pl.profit)}${ch}！我算了两遍应该没错～ ${advice}！`, 妹系: `老板！这期赚了 ${fmtMoney(pl.profit)}${ch}~糖糖核了两遍，没错哦！${advice}嘛~`,
     绿茶: `老板～净利润 ${fmtMoney(pl.profit)}${ch}，比别人管的时候好多了吧？${advice}哦。`, 傲娇: `哼，净利润 ${fmtMoney(pl.profit)}${ch}。${advice}，听我的没错。` }[c.type];
   return `<div class="fn-cfo"><img src="${asset(`assets/sec/${who}/${s.secs[who].outfit}.webp`)}" alt=""><div><b>${c.name}（财务总监）</b><br>${t}</div></div>`;
 }
@@ -73,8 +73,8 @@ const DRAW = {
       <div class="fn-pie"><i style="background:${pie}"></i><div>${parts.map((x, i) => `<div><em style="background:${colors[i]}"></em>${x[0]} ${pct(x[1] / tot)}</div>`).join('')}</div></div>
       ${cfoComment(s, pl, last && last.profit)}
       <div class="ind-btns"><button class="btn sm fn-inject">注资到公司</button><button class="btn sm gold fn-div">分红到个人</button></div>`;
-    el.querySelector('.fn-inject').onclick = () => import('./company.js?v=9727f10f').then((m) => m.openInject());
-    el.querySelector('.fn-div').onclick = () => import('./company.js?v=9727f10f').then((m) => m.openDividend());
+    el.querySelector('.fn-inject').onclick = () => import('./company.js?v=9b53c882').then((m) => m.openInject());
+    el.querySelector('.fn-div').onclick = () => import('./company.js?v=9b53c882').then((m) => m.openDividend());
     bindAccounts(el, () => DRAW.overview(el, game.state, from, now()));   // 设计62：三个账户 + 转账
   },
   pl(el, s, from, t) {

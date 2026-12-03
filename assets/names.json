@@ -27,7 +27,9 @@
   "bg_office_3": "bg_office_3_总裁办公室",
   "bg_spacehotel": "bg_spacehotel_太空酒店",
   "bg_teambuild": "bg_teambuild_团建",
-  "bg_title": "bg_title_开场"
+  "bg_title": "bg_title_开场",
+  "bg_f1_hotel_night": "bg_f1_hotel_night",
+  "bg_f1_paddock": "bg_f1_paddock"
  },
  "boss": {
   "boss_bai": "boss_bai_白子轩",
@@ -681,5 +683,13 @@
   "jade_rough_1": "jade_rough_1_细砂皮",
   "jade_rough_2": "jade_rough_2_粗砂皮",
   "jade_rough_3": "jade_rough_3_水翻砂"
+ },
+ "f1": {
+  "f1_driver_lin": "f1_driver_lin",
+  "f1_driver_qin": "f1_driver_qin",
+  "f1_trophy_bronze": "f1_trophy_bronze",
+  "f1_trophy_gold": "f1_trophy_gold",
+  "f1_trophy_plaque": "f1_trophy_plaque",
+  "f1_trophy_silver": "f1_trophy_silver"
  }
 }
