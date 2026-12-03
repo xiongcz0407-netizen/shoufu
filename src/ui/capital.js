@@ -1,17 +1,17 @@
 // 财富 → 资本（3-02，设计23 第一、二、十节）：公司估值、股东名册、融资（主动约 / 自己找 → 谈判）、对赌
-import { openNegotiate } from './negotiate.js?v=52950e85'; // V2-07 谈估值（开发2 的谈判）
-import * as E from '../core/economy.js?v=52950e85';
-import * as CP from '../core/capital.js?v=52950e85';
-import { SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
-import { fmtMoney } from '../core/format.js?v=52950e85';
-import { asset } from '../platform/assets.js?v=52950e85';
-import { now } from '../core/clock.js?v=52950e85';
-import { game } from '../game.js?v=52950e85';
-import { MONTH_MS } from '../core/gametime.js?v=52950e85';
-import { h, openPanel, toast, liveRender } from './dom.js?v=52950e85';
-import { hintLater } from './guide2.js?v=52950e85';
-import { bump } from '../core/daily.js?v=52950e85';
-import * as DL from '../core/daily.js?v=52950e85';
+import { openNegotiate } from './negotiate.js?v=9727f10f'; // V2-07 谈估值（开发2 的谈判）
+import * as E from '../core/economy.js?v=9727f10f';
+import * as CP from '../core/capital.js?v=9727f10f';
+import { SEC_BY_ID } from '../config/secretaries.js?v=9727f10f';
+import { fmtMoney } from '../core/format.js?v=9727f10f';
+import { asset } from '../platform/assets.js?v=9727f10f';
+import { now } from '../core/clock.js?v=9727f10f';
+import { game } from '../game.js?v=9727f10f';
+import { MONTH_MS } from '../core/gametime.js?v=9727f10f';
+import { h, openPanel, toast, liveRender } from './dom.js?v=9727f10f';
+import { hintLater } from './guide2.js?v=9727f10f';
+import { bump } from '../core/daily.js?v=9727f10f';
+import * as DL from '../core/daily.js?v=9727f10f';
 
 const pct = (x) => `${(x * 100).toFixed(1)}%`;
 /** 别的项挂进资本页的小节（上市 3-04 等，开发2）：fn(el) */

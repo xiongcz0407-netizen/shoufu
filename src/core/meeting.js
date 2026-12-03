@@ -2,23 +2,23 @@
 // 会上：看各线上周营收 / 利润 / 增长；负责的秘书汇报一句（按她的属性给建议）；把预算（上周利润 10%）分到广告 / 扩张 / 研发 / 人才，到这个游戏周结束都有加成
 // （原来不开会到点按平均分、七折——设计69 作废）。商界名流起改「董事会」，多一项分红 / 回购 / 并购三选一
 // 存档 s.meet = { wk 上次结算到第几周, acc 累计营收进货, base 本周开始时的累计, prev 上周各线营收, cur 这一周的会, fx 这一周的加成, hist 最近几次 }
-import { capAdd } from './cap.js?v=52950e85';   // 设计79：有上限的列表（config/caps.js）
-import { setMeetAdHook } from './ads.js?v=52950e85'; // V0.2.3
-import { credit } from './credit.js?v=52950e85'; // V3-01 亲自拍板攒投入度
-import C from '../config/meeting.json?v=52950e85' with { type: 'json' };
-import { IND_BY_ID } from '../config/industries.js?v=52950e85';
-import { SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
-import { setMeetingHooks, lineNetMonth, industryRevenue } from './economy.js?v=52950e85';
-import { staffFactor, setTurnoverHook } from './staff.js?v=52950e85';
-import { setAcquireHook } from './battle.js?v=52950e85';
-import { setTrackHook, dividend } from './companytax.js?v=52950e85';
-import { pay } from './ledger.js?v=52950e85';
-import { available } from './accrual.js?v=52950e85';
-import { addMsg } from './inbox.js?v=52950e85';
-import { holder, isSec, attrs } from './posts.js?v=52950e85';
-import { DAY_MS } from './manage.js?v=52950e85';
-import { MONTH_MS } from './gametime.js?v=52950e85';
-import { pushEvent, closeEvent } from './agenda.js?v=52950e85'; // V3-02 经营会也进日程
+import { capAdd } from './cap.js?v=9727f10f';   // 设计79：有上限的列表（config/caps.js）
+import { setMeetAdHook } from './ads.js?v=9727f10f'; // V0.2.3
+import { credit } from './credit.js?v=9727f10f'; // V3-01 亲自拍板攒投入度
+import C from '../config/meeting.json?v=9727f10f' with { type: 'json' };
+import { IND_BY_ID } from '../config/industries.js?v=9727f10f';
+import { SEC_BY_ID } from '../config/secretaries.js?v=9727f10f';
+import { setMeetingHooks, lineNetMonth, industryRevenue } from './economy.js?v=9727f10f';
+import { staffFactor } from './staff.js?v=9727f10f';   // 设计144：不再挂 setTurnoverHook（员工流失删了）
+import { setAcquireHook } from './battle.js?v=9727f10f';
+import { setTrackHook, dividend } from './companytax.js?v=9727f10f';
+import { pay } from './ledger.js?v=9727f10f';
+import { available } from './accrual.js?v=9727f10f';
+import { addMsg } from './inbox.js?v=9727f10f';
+import { holder, isSec, attrs } from './posts.js?v=9727f10f';
+import { DAY_MS } from './manage.js?v=9727f10f';
+import { MONTH_MS } from './gametime.js?v=9727f10f';
+import { pushEvent, closeEvent } from './agenda.js?v=9727f10f'; // V3-02 经营会也进日程
 export { C as MEET_CFG };
 
 const DIRS = Object.keys(C.dirs);
@@ -96,7 +96,7 @@ export function whyAlloc(alloc) {
   if (Math.abs(sum - 100) > 0.01) return `加起来要 100%（现在 ${Math.round(sum)}%）`;
   return null;
 }
-/** 拍板：alloc { ad, exp, res, tal } 百分比（加起来 100）；board 'div' | 'buyback' | 'ma' | null。（opts.auto 是原来没开会按平均、七折，设计69 起不再用） */
+/** 拍板：alloc { ad, exp, res } 百分比（设计144 起没有 tal；老的传了 tal 也不算）（加起来 100）；board 'div' | 'buyback' | 'ma' | null。（opts.auto 是原来没开会按平均、七折，设计69 起不再用） */
 export function decide(s, alloc, t, opts = {}) {
   const m = mt(s); const c = m.cur; if (!c || c.done) return { ok: false, why: '现在没有要开的会' };
   const auto = !!opts.auto; const al = auto ? evenAlloc() : alloc; const why = whyAlloc(al); if (why) return { ok: false, why };
@@ -138,17 +138,15 @@ export function revMult(s, id, valueMode, t) {
   if (k === 'project') return 1; if (k === 'product') return 1 + (f.res || 0); if (IND_BY_ID[id].retail) return 1; /* V0.2.5 门店的「广告」改成这周广告升级打八折（core/ads.js） */ return 1 + (f.ad || 0);
 }
 export const brMult = (s, id, t) => { const f = live(s, t ?? nowOf(s)); return f ? 1 - (f.exp || 0) : 1; };
-export const turnMult = (s, id, t) => { const f = live(s, t ?? nowOf(s)); return f ? 1 - (f.tal || 0) : 1; };
 export const acqBonus = (s, t) => { const f = live(s, t ?? nowOf(s)); return f ? f.acq || 0 : 0; };
 setMeetingHooks((s, id, vm) => revMult(s, id, vm), (s, id) => brMult(s, id));
-setTurnoverHook((s, id) => turnMult(s, id));
 setAcquireHook((s) => acqBonus(s));
 setMeetAdHook((s) => { const f = live(s, nowOf(s)); return f ? f.ad || 0 : 0; }); // V0.2.5 这周广告升级打八折
 
 /** econsim A：按情况分（有科技线给研发、要开店给扩张，剩下给广告），董事会：上市了回购、不然并购 */
 export function smartAlloc(s) {
-  const a = { ad: 60, exp: 20, res: 0, tal: 20 };
-  if (s.inds.tech && s.inds.tech.branches !== undefined && (industryRevenue(s, 'tech') > 0)) { a.ad = 40; a.res = 40; a.exp = 10; a.tal = 10; }
+  const a = { ad: 70, exp: 30, res: 0 };   // 设计144：没有人才那项了
+  if (s.inds.tech && s.inds.tech.branches !== undefined && (industryRevenue(s, 'tech') > 0)) { a.ad = 50; a.res = 40; a.exp = 10; }
   return a;
 }
 export function smartBoard() { return 'ma'; }

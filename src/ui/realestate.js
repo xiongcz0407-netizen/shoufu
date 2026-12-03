@@ -1,26 +1,27 @@
 // 地产详情（公司 → 产业 → 地产，全屏）：土地市场 | 我的项目 | 持有物业；举牌在底部抽屉
-import { openNegotiate } from './negotiate.js?v=52950e85'; // V2-07 谈地（开发2 的谈判）
-import { bigBonus } from '../core/manage.js?v=52950e85';
-import * as RE from '../core/realestate.js?v=52950e85';
-import * as ST from '../core/staff.js?v=52950e85';
-import * as PO from '../core/posts.js?v=52950e85';
-import { SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=52950e85';
-import { now } from '../core/clock.js?v=52950e85';
-import { game } from '../game.js?v=52950e85';
-import { h, openPanel, toast, liveRender } from './dom.js?v=52950e85';
-import { openFull } from './shell.js?v=52950e85';
-import { openHire, cityRows, bindCityRows, okToSpend } from './company.js?v=52950e85';
-import { LOCK_WHY } from '../core/cashflow.js?v=52950e85';   // 设计112
-import { CITY_IDS } from '../core/cities.js?v=52950e85';   // 设计92 小修：城市分公司（N/7）
-import { openPost } from './posts.js?v=52950e85';
-import { asset, hasAsset } from '../platform/assets.js?v=52950e85';
-import { MONTH_MS } from '../core/gametime.js?v=52950e85';
-import { gm } from '../core/calib.js?v=52950e85';
-import * as LMK from '../core/landmark.js?v=52950e85'; // 设计130：持有物业也列地标
-import { goLandmark } from './landmark.js?v=52950e85';
-import { hint } from './guide.js?v=52950e85';
-import { hintLater } from './guide2.js?v=52950e85';
+import { openNegotiate } from './negotiate.js?v=9727f10f'; // V2-07 谈地（开发2 的谈判）
+import { bigBonus } from '../core/manage.js?v=9727f10f';
+import * as RE from '../core/realestate.js?v=9727f10f';
+import * as ST from '../core/staff.js?v=9727f10f';
+import * as PO from '../core/posts.js?v=9727f10f';
+import { SEC_BY_ID } from '../config/secretaries.js?v=9727f10f';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=9727f10f';
+import { now } from '../core/clock.js?v=9727f10f';
+import { game } from '../game.js?v=9727f10f';
+import { h, openPanel, toast, liveRender } from './dom.js?v=9727f10f';
+import { openFull } from './shell.js?v=9727f10f';
+import { openHire, cityRows, bindCityRows, okToSpend } from './company.js?v=9727f10f';
+import { LOCK_WHY } from '../core/cashflow.js?v=9727f10f';   // 设计112
+import { CITY_IDS } from '../core/cities.js?v=9727f10f';   // 设计92 小修：城市分公司（N/7）
+import { openPost } from './posts.js?v=9727f10f';
+import { asset, hasAsset } from '../platform/assets.js?v=9727f10f';
+import { MONTH_MS } from '../core/gametime.js?v=9727f10f';
+import { gm } from '../core/calib.js?v=9727f10f';
+import * as LMK from '../core/landmark.js?v=9727f10f'; // 设计130：持有物业也列地标
+import { goLandmark } from './landmark.js?v=9727f10f';
+import { hint } from './guide.js?v=9727f10f';
+import { hintLater } from './guide2.js?v=9727f10f';
+import { confirmBox } from './confirm.js?v=9727f10f'; // 设计143 上限超了先问
 
 const C = RE.RE_CFG;
 const city = (k) => C.cities[k].name;
@@ -70,11 +71,11 @@ function market(body, s, t) {
   body.appendChild(h('div', 'tr-gain', `每个游戏月挂一批地（下一批 ${fmtDuration(((R.listMonth + 1) * MONTH_MS + s.createdAt - t) / 1000)} 后）。挂牌竞价：起拍价报名，别的开发商会举牌，最多 3 轮。<b>土地款只能用自有资金</b>（公司账户），成交另付契税 3% + 印花税。`));
   if (!open.length) body.appendChild(h('div', 'empty', '这个月的地都挂完了'));
   for (const l of open) {
-    const T = C.types[l.type];
-    const c = h('button', 'ind-card line', `${imgOf(l.type)}<div class="ind-info"><div class="ind-name">${city(l.city)} · ${l.district}<small>${T.name}</small></div>
+    const T = C.types[l.type]; const poor = RE.whyNoMoney(s, l); /* 设计143：起拍价都付不起 → 灰卡，点开只能看 */
+    const c = h('button', 'ind-card line' + (poor ? ' dim' : ''), `${imgOf(l.type)}<div class="ind-info"><div class="ind-name">${city(l.city)} · ${l.district}<small>${T.name}</small></div>
       <div class="ind-line">${T.use} ${l.landArea.toLocaleString()} ㎡ · 容积率 ${l.far} · 可建 ${l.gfa.toLocaleString()} ㎡</div>
       <div class="ind-line">起拍楼面价 ${l.floorPrice.toLocaleString()} 元/㎡ · 起拍 ${wan(l.start)}</div>
-      <div class="ind-line">${l.leader === 'npc' ? `<span class="neg">${l.npcName} 举牌 ${wan(l.cur)}</span>` : l.leader === 'me' ? `<span class="pos">你最高 ${wan(l.cur)}</span>` : '还没人报名'}</div></div>`);
+      <div class="ind-line">${l.leader === 'npc' ? `<span class="neg">${l.npcName} 举牌 ${wan(l.cur)}</span>` : l.leader === 'me' ? `<span class="pos">你最高 ${wan(l.cur)}</span>` : '还没人报名'}</div>${poor ? `<div class="ind-line neg">${poor}</div>` : ''}</div>`);
     c.onclick = () => openBid(l.id);
     body.appendChild(c);
   }
@@ -88,21 +89,26 @@ function openBid(id) {
     const T = C.types[l.type]; const first = l.leader == null;
     const opts = first ? [[0, `按起拍价报名 ${wan(l.start)}`]] : C.market.raiseStep.map((k) => [k, `加价 ${Math.round(k * 100)}%：${wan(Math.round(l.cur * (1 + k)))}`]);
     const est = RE.priceOf(s, { floorPrice: l.floorPrice, type: l.type });
-    p.body.innerHTML = `<div class="tr-gain">${city(l.city)} ${l.district} · ${T.name} · 可建 ${l.gfa.toLocaleString()} ㎡　预计售价约 ${est.toLocaleString()} 元/㎡，建安 ${T.buildCost} 元/㎡</div>
+    const mxB = RE.maxBid(s); const poor = RE.whyNoMoney(s, l); const noNego = RE.whyNoNego(s, id); /* 设计143 */
+    p.body.innerHTML = `<div class="tr-gain re-maxbid">你最多能出 <b>${wan(mxB)}</b>（土地款 + 契税，只能用自有资金）${poor ? `<br><span class="neg">${poor}</span>` : ''}</div><div class="tr-gain">${city(l.city)} ${l.district} · ${T.name} · 可建 ${l.gfa.toLocaleString()} ㎡　预计售价约 ${est.toLocaleString()} 元/㎡，建安 ${T.buildCost} 元/㎡</div>
       <div class="sum-card"><div><small>现在最高</small><b>${l.leader ? wan(l.cur) : '—'}</b></div><div><small>谁</small><b>${l.leader === 'npc' ? l.npcName : l.leader === 'me' ? '你' : '没人'}</b></div>
       <div><small>折合楼面价</small><b>${Math.round(l.cur / l.gfa).toLocaleString()}</b></div><div><small>别人还能举几次</small><b>${C.market.npcRounds - l.npcRaises}</b></div></div>
       ${opts.map(([k, label]) => { const price = first ? l.start : Math.round(l.cur * (1 + k)); const why = RE.whyNotBid(s, l, price, now()); return `<button class="tr-course go" data-k="${k}" ${why ? 'disabled' : ''}><div><b>${label}</b><div class="tr-gain">${why || `成交要付 ${wan(RE.landTotal(price))}（含契税 3%、印花税）`}</div></div></button>`; }).join('')}
-      <div class="ind-btns" style="margin-top:6px"><input class="re-max" inputmode="numeric" pattern="[0-9]*" placeholder="出价上限（元）" value="${Math.round(l.cur * 1.15)}" style="flex:1;padding:8px;border-radius:8px;border:1px solid #34425c;background:#18223a;color:var(--paper)"><button class="btn re-up">定上限自动举牌</button></div>
+      <div class="ind-btns" style="margin-top:6px"><input class="re-max" inputmode="numeric" pattern="[0-9]*" placeholder="出价上限（元）" value="${Math.max(0, Math.min(Math.round(l.cur * 1.15), mxB))}" ${poor ? 'disabled' : ''} style="flex:1;padding:8px;border-radius:8px;border:1px solid #34425c;background:#18223a;color:var(--paper)"><button class="btn re-up" ${poor ? 'disabled' : ''}>定上限自动举牌</button></div>
       ${l.leader === 'npc' ? '<button class="btn quit" style="width:100%;margin-top:6px">不跟了</button>' : ''}
-      <button class="btn re-nego" style="width:100%;margin-top:6px">找${l.npcName}私下谈（谈成它不举牌，按谈下来的价拿地）</button>`;
-    p.body.querySelectorAll('.go').forEach((b) => (b.onclick = () => {
+      <button class="btn re-nego" style="width:100%;margin-top:6px" ${noNego ? 'disabled' : ''}>找${l.npcName}私下谈（谈成它不举牌，按谈下来的价拿地）${noNego ? `<small>${noNego}</small>` : ''}</button>`;
+    p.body.querySelectorAll('.go').forEach((b) => (b.onclick = async () => {
+      { const l0 = RE.re(game.state).listings.find((x) => x.id === id); const price = l0.leader == null ? l0.start : Math.round(l0.cur * (1 + +b.dataset.k)); if (!(await okToSpend(game.state, RE.landTotal(price), '拿地'))) return; } /* 设计143：软锁 */
       const r = RE.bid(game.state, id, +b.dataset.k, now());
       if (!r.ok) { toast(r.why); return; }
       if (r.won) { toast(`拿下了！${r.project.name}，去办四证（${gm(C.time.permit)} 个游戏月）`, 3000, { top: true }); seg = 'projects'; game.changed(); game.save(); p.close(); return; }
       toast(`${l.npcName} 跟了：${wan(r.npc)}`); game.changed(); game.save(); render();
     }));
-    const up = p.body.querySelector('.re-up'); if (up) up.onclick = () => { const mx = +p.body.querySelector('.re-max').value; const r = RE.bidUpTo(game.state, id, mx, now()); if (!r.ok) { toast(r.why); return; } if (r.won) { toast(`拿下了！${r.project.name}，去办四证`, 3000, { top: true }); seg = 'projects'; game.changed(); game.save(); p.close(); return; } toast(r.stopped ? `到上限了，现在 ${wan(r.cur)}，${l.npcName}还在跟` : '出价了'); game.changed(); game.save(); render(); }; /* V2-09 */
-    const ng = p.body.querySelector('.re-nego'); if (ng) ng.onclick = () => openNegotiate({ title: `跟${l.npcName}谈这块地`, who: l.npcName, fmt: (v) => wan(v), secs: Object.keys(s.secs), opts: RE.landNegoOpts(s, id, null, bigBonus(s, 'deal') > 0), onDone: (res) => { if (res.deal == null) { render(); return; } const r = RE.winByDeal(game.state, id, res.deal, now()); if (!r.ok) { toast(r.why); render(); return; } toast(`谈成拿下：${r.project.name}（${wan(res.deal)}），去办四证`, 3000, { top: true }); seg = 'projects'; game.changed(); game.save(); p.close(); } }); /* V2-07 谈地 */
+    const up = p.body.querySelector('.re-up'); if (up) up.onclick = async () => { let mx = +p.body.querySelector('.re-max').value; const top = RE.maxBid(game.state);
+      if (mx > top) { if (!(await confirmBox({ title: '上限超过你能出的', body: `你最多能出 ${wan(top)}（土地款 + 契税，只能用自有资金），上限改成 ${wan(top)}？`, ok: `改成 ${wan(top)}`, cancel: '算了' }))) return; mx = top; p.body.querySelector('.re-max').value = top; } /* 设计143 */
+      if (!(await okToSpend(game.state, RE.landTotal(mx), '拿地'))) return;
+      const r = RE.bidUpTo(game.state, id, mx, now()); if (!r.ok) { toast(r.why); return; } if (r.won) { toast(`拿下了！${r.project.name}，去办四证`, 3000, { top: true }); seg = 'projects'; game.changed(); game.save(); p.close(); return; } toast(r.stopped ? (r.atMax ? `到你能出的最高价了（现在 ${wan(r.cur)}），再加要先往公司账户补钱` : `到上限了，现在 ${wan(r.cur)}，${l.npcName}还在跟`) : '出价了', 3200); game.changed(); game.save(); render(); }; /* V2-09 */
+    const ng = p.body.querySelector('.re-nego'); if (ng) ng.onclick = () => openNegotiate({ title: `跟${l.npcName}谈这块地`, who: l.npcName, fmt: (v) => wan(v), secs: Object.keys(s.secs), opts: { ...RE.landNegoOpts(s, id, null, bigBonus(s, 'deal') > 0), cap: RE.maxBid(s) }, capNote: '拿地只能用公司自有资金，含契税', onDone: async (res) => { if (res.deal == null) { render(); return; } if (!(await okToSpend(game.state, RE.landTotal(res.deal), '拿地'))) { render(); return; } const r = RE.winByDeal(game.state, id, res.deal, now()); if (!r.ok) { toast(r.why); render(); return; } toast(`谈成拿下：${r.project.name}（${wan(res.deal)}），去办四证`, 3000, { top: true }); seg = 'projects'; game.changed(); game.save(); p.close(); } }); /* V2-07 谈地 */
     const q = p.body.querySelector('.quit'); if (q) q.onclick = () => { RE.giveUp(game.state, id); toast(`这块地给了${l.npcName}`); game.changed(); p.close(); };
   };
   render();

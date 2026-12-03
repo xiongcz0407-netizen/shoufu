@@ -1,12 +1,12 @@
 // 对手第二、三批的玩法（设计20 第三节）：瑞霖过桥融资、对手反击（挖人 / 抢地）、按城市抢地盘、商务总监加成
 // 不 import economy / battle
-import { RIVALS, RIVAL_BY_ID, COUNTER, TURF_HIT, RUILIN } from '../config/rivals.js?v=52950e85';
-import { pay, receive } from './ledger.js?v=52950e85';
-import { addMsg } from './inbox.js?v=52950e85';
-import { holder, isSec, power } from './posts.js?v=52950e85';
-import { MONTH_MS, monthIndex } from './gametime.js?v=52950e85';
-import { cityK, cityName } from './cities.js?v=52950e85';
-import { tickRivalGrow, turfCities, counterBonus } from './rivalgrow.js?v=52950e85';
+import { RIVALS, RIVAL_BY_ID, COUNTER, TURF_HIT, RUILIN } from '../config/rivals.js?v=9727f10f';
+import { pay, receive } from './ledger.js?v=9727f10f';
+import { addMsg } from './inbox.js?v=9727f10f';
+import { holder, isSec, power } from './posts.js?v=9727f10f';
+import { MONTH_MS, monthIndex } from './gametime.js?v=9727f10f';
+import { cityK, cityName } from './cities.js?v=9727f10f';
+import { tickRivalGrow, turfCities, counterBonus } from './rivalgrow.js?v=9727f10f';
 export { RUILIN };
 
 const r2 = (x) => Math.round(x * 100) / 100;

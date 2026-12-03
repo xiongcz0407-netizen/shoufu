@@ -1,23 +1,23 @@
 // V2-13 每周经营会 / 董事会界面（设计29 第五节）：消息「开经营会」→ 上周各线 → 秘书汇报 → 分预算（每格 10%）→ 董事会三选一 → 拍板
-import { ACQ_DISC } from '../config/rivals.js?v=52950e85';   // 设计64 并购 → 收购价优惠
-import * as MT from '../core/meeting.js?v=52950e85';
-import * as INB from './inbox.js?v=52950e85';
-import { SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=52950e85';
-import { asset } from '../platform/assets.js?v=52950e85';
-import { game } from '../game.js?v=52950e85';
-import { now } from '../core/clock.js?v=52950e85';
-import { openPanel, toast } from './dom.js?v=52950e85';
+import { ACQ_DISC } from '../config/rivals.js?v=9727f10f';   // 设计64 并购 → 收购价优惠
+import * as MT from '../core/meeting.js?v=9727f10f';
+import * as INB from './inbox.js?v=9727f10f';
+import { SEC_BY_ID } from '../config/secretaries.js?v=9727f10f';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=9727f10f';
+import { asset } from '../platform/assets.js?v=9727f10f';
+import { game } from '../game.js?v=9727f10f';
+import { now } from '../core/clock.js?v=9727f10f';
+import { openPanel, toast } from './dom.js?v=9727f10f';
 
 const C = MT.MEET_CFG; const DIRS = Object.keys(C.dirs);
 const pct = (x, d = 1) => `${(x * 100).toFixed(d)}%`;
 const gTxt = (g) => (g == null ? '—' : `<b class="${g >= 0 ? 'pos' : 'neg'}">${g >= 0 ? '+' : ''}${(g * 100).toFixed(1)}%</b>`);
-const fxTxt = (d, v) => (d === 'exp' ? `开店费 −${pct(v)}` : d === 'tal' ? `流失 −${pct(v, 0)}` : `营业额 +${pct(v)}`);
+const fxTxt = (d, v) => (d === 'exp' ? `开店费 −${pct(v)}` : `营业额 +${pct(v)}`);   // 设计144：人才（流失）那项删了
 
 export function openMeeting() {
   const s = game.state; const c = MT.pending(s, now());
   if (!c) { openResult(); return; }
-  let alloc = { ad: 40, exp: 30, res: 0, tal: 30 }; if (s.inds.tech && (s.inds.tech.branches || 0) >= 0 && c.stats.rows.some((r) => r.id === 'tech')) alloc = { ad: 30, exp: 20, res: 30, tal: 20 };
+  let alloc = { ad: 50, exp: 50, res: 0 }; if (s.inds.tech && (s.inds.tech.branches || 0) >= 0 && c.stats.rows.some((r) => r.id === 'tech')) alloc = { ad: 40, exp: 20, res: 40 };   // 设计144：没有人才那项
   let board = c.board ? 'ma' : null; // 设计117：董事会只剩并购
   const p = openPanel(`第 ${c.wk + 1} 周${c.board ? '董事会' : '经营会'}`);
   const timer = 0;   // 设计69：经营会不过期，没有倒计时

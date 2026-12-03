@@ -1,17 +1,17 @@
 // 设计120 星穹航天（开发1）：自动发射（会失败，成功率随经验涨）、发射节奏三选一、首次回收后成本 −30%、15 / 40 级前的大研发项目；
 // 基础净利按设计119 阶梯（满级 300 亿 / 年），economy 挂 LINE_BASE.aerospace；秘书汇报用人物03 V1台词「航天」（说话的是航天总经理）
 // 不 import economy
-import A from '../config/aerospace.json?v=52950e85' with { type: 'json' };
-import * as LD from './ladder.js?v=52950e85';
-import { pay } from './ledger.js?v=52950e85';
-import { addMsg } from './inbox.js?v=52950e85';
-import { holder, isSec, attrs } from './posts.js?v=52950e85';
-import { MONTH_MS } from './gametime.js?v=52950e85';
-import { credit } from './credit.js?v=52950e85';
-import { capAdd } from './cap.js?v=52950e85';
-import { v1Line } from './v1lines.js?v=52950e85';
-import { SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
-import { IND_BY_ID } from '../config/industries.js?v=52950e85';
+import A from '../config/aerospace.json?v=9727f10f' with { type: 'json' };
+import * as LD from './ladder.js?v=9727f10f';
+import { pay } from './ledger.js?v=9727f10f';
+import { addMsg } from './inbox.js?v=9727f10f';
+import { holder, isSec, attrs } from './posts.js?v=9727f10f';
+import { MONTH_MS } from './gametime.js?v=9727f10f';
+import { credit } from './credit.js?v=9727f10f';
+import { capAdd } from './cap.js?v=9727f10f';
+import { v1Line } from './v1lines.js?v=9727f10f';
+import { SEC_BY_ID } from '../config/secretaries.js?v=9727f10f';
+import { IND_BY_ID } from '../config/industries.js?v=9727f10f';
 export { A as AERO_CFG };
 
 const r2 = (x) => Math.round(x * 100) / 100;

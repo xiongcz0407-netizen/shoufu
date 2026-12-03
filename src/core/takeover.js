@@ -3,21 +3,21 @@
 // 股票列表里的公司：公司持股每 5% 举牌公告（core/stocks.js stake）；二级市场最多买到 30%，再往上要发要约（价格 ≥ 最近 3 个游戏天均价 = 现实 30 天 ÷ profitMul），
 // 要约期 3 个游戏天，股东按溢价决定卖多少；到 50% 以上 = 控股（并进集团，资本页、集团页显示）
 // 换股：上市以后收购对手（battle.acquire 的挂钩），最多 50% 用你公司的新股付，按你的股价算，你的持股被稀释
-import CFG from '../config/takeover.json?v=52950e85' with { type: 'json' };
-import SCFG from '../config/stocks.json?v=52950e85' with { type: 'json' };
-import * as SK from './stocks.js?v=52950e85';
-import { pay, receive, canPay } from './ledger.js?v=52950e85';
-import { taxRec } from './fiscal.js?v=52950e85';
-import { addCompanyAssetHook } from './economy.js?v=52950e85';
-import { maMax, whyNotMa, maLoan } from './bank.js?v=52950e85';
-import { holder, isSec } from './posts.js?v=52950e85';
-import { addContract } from './contracts.js?v=52950e85';
-import { MONTH_MS } from './gametime.js?v=52950e85';
-import { addMsg } from './inbox.js?v=52950e85';
-import { addAttrHook } from './boss.js?v=52950e85';
-import { setSwapHook } from './battle.js?v=52950e85';
-import { cap } from './capital.js?v=52950e85';
-import { listed, marketCap } from './listing.js?v=52950e85';
+import CFG from '../config/takeover.json?v=9727f10f' with { type: 'json' };
+import SCFG from '../config/stocks.json?v=9727f10f' with { type: 'json' };
+import * as SK from './stocks.js?v=9727f10f';
+import { pay, receive, canPay } from './ledger.js?v=9727f10f';
+import { taxRec } from './fiscal.js?v=9727f10f';
+import { addCompanyAssetHook } from './economy.js?v=9727f10f';
+import { maMax, whyNotMa, maLoan } from './bank.js?v=9727f10f';
+import { holder, isSec } from './posts.js?v=9727f10f';
+import { addContract } from './contracts.js?v=9727f10f';
+import { MONTH_MS } from './gametime.js?v=9727f10f';
+import { addMsg } from './inbox.js?v=9727f10f';
+import { addAttrHook } from './boss.js?v=9727f10f';
+import { setSwapHook } from './battle.js?v=9727f10f';
+import { cap } from './capital.js?v=9727f10f';
+import { listed, marketCap } from './listing.js?v=9727f10f';
 
 export const TCFG = CFG;
 const r2 = (v) => Math.round(v * 100) / 100;

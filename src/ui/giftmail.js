@@ -1,16 +1,16 @@
 // 设计42 奖励邮件：消息「重要」里点「领取」→ 到手、弹跟上课一样的升级框、马上存档上传（开发2）
-import * as GF from '../core/gift.js?v=52950e85';
-import { diffOf } from '../core/secfx.js?v=52950e85';
-import { SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
-import { game } from '../game.js?v=52950e85';
-import { addActionUi } from './inbox.js?v=52950e85';
-import { upgradeBox } from './upgradebox.js?v=52950e85';
-import { toast } from './dom.js?v=52950e85';
+import * as GF from '../core/gift.js?v=9727f10f';
+import { diffOf } from '../core/secfx.js?v=9727f10f';
+import { SEC_BY_ID } from '../config/secretaries.js?v=9727f10f';
+import { game } from '../game.js?v=9727f10f';
+import { addActionUi } from './inbox.js?v=9727f10f';
+import { upgradeBox } from './upgradebox.js?v=9727f10f';
+import { toast } from './dom.js?v=9727f10f';
 
 export async function takeGift(m, render = () => {}) {
   const s = game.state; const r = GF.claimGift(s, m, Date.now()); if (!r) { toast('已经领过了'); return; }
   game.changed(); game.save(); render();
-  try { const CL = await import('../core/cloud.js?v=52950e85'); if (CL.onCloud()) await CL.push(true); } catch (e) { console.warn('[礼物] 上传', e); }
+  try { const CL = await import('../core/cloud.js?v=9727f10f'); if (CL.onCloud()) await CL.push(true); } catch (e) { console.warn('[礼物] 上传', e); }
   const gains = [];
   if (r.cash) gains.push(`个人现金 +${GF.cashText(r.cash)}`);   // 设计62
   if (r.coupons) gains.push(`金券 +${r.coupons}`);

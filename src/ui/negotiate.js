@@ -1,19 +1,19 @@
 // 通用谈判界面（V2-06，设计29 第二节）：对方是谁 + 耐心条 + 现在要价；一来一回的对话；出价滑条 + 「出价」「按对方的价成交」「不谈了」；筹码一次
 // 接进来的：房东涨租（经营事件「谈」）、拍卖私洽（拍卖会每件的「私洽」）。开发1 的收购、融资、谈地也可以用 openNegotiate
-import * as NG from '../core/negotiate.js?v=52950e85';
-import * as AU from '../core/auction.js?v=52950e85';
-import * as BE from '../core/bizevents.js?v=52950e85';
-import * as INB from './inbox.js?v=52950e85';
-import { bigBonus, useBig } from '../core/manage.js?v=52950e85';
-import { SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
-import { fmtMoney } from '../core/format.js?v=52950e85';
-import { game } from '../game.js?v=52950e85';
-import { now } from '../core/clock.js?v=52950e85';
-import { h, openPanel, toast } from './dom.js?v=52950e85';
+import * as NG from '../core/negotiate.js?v=9727f10f';
+import * as AU from '../core/auction.js?v=9727f10f';
+import * as BE from '../core/bizevents.js?v=9727f10f';
+import * as INB from './inbox.js?v=9727f10f';
+import { bigBonus, useBig } from '../core/manage.js?v=9727f10f';
+import { SEC_BY_ID } from '../config/secretaries.js?v=9727f10f';
+import { fmtMoney } from '../core/format.js?v=9727f10f';
+import { game } from '../game.js?v=9727f10f';
+import { now } from '../core/clock.js?v=9727f10f';
+import { h, openPanel, toast } from './dom.js?v=9727f10f';
 
 const C = NG.NEGO_CFG;
 /**
- * 打开谈判面板。o：{ title, who（对方叫什么）, opts（NG.start 的参数）, fmt(v), secs（能带的秘书 id 列表，可空）, onDone({ deal } | { walked } | { quit }) }
+ * 打开谈判面板。o：{ title, who（对方叫什么）, opts（NG.start 的参数；设计143：opts.cap = 你最多能出的价，超过的出价 / 成交按钮灰着；capNote = 那一行括号里的说明，可空）, fmt(v), secs（能带的秘书 id 列表，可空）, onDone({ deal } | { walked } | { quit }) }
  */
 export function openNegotiate(o) {
   const s = game.state; let secId = o.opts.chips && o.opts.chips.secId || null;
@@ -22,6 +22,10 @@ export function openNegotiate(o) {
   let val = S.dir > 0 ? S.ask - (S.ask - S.lo) * 0.5 : S.ask + (S.hi - S.ask) * 0.5; let ended = false;
   const p = openPanel(o.title, { onClose: () => { if (!ended) { ended = true; o.onDone && o.onDone({ quit: true }); } } });
   const minV = S.dir > 0 ? Math.max(0, S.lo * 0.8) : S.ask, maxV = S.dir > 0 ? S.ask : S.hi * 1.2;
+  /* 设计143：有 cap 时，超过的出价 / 对方的价按钮灰着，写「超过你能出的 ¥X」 */
+  const goBtn = () => { const why = NG.overCap(S, val); return `<button class="btn ${why ? '' : 'gold'} ng-go" ${why ? 'disabled' : ''}>出价${why ? `<small>${why}</small>` : ''}</button>`; };
+  const accBtn = () => { const why = NG.overCap(S, S.ask); return `<button class="btn ng-acc" ${why ? 'disabled' : ''}>按对方的价成交${why ? `<small>${why}</small>` : ''}</button>`; };
+  const goFn = () => { const r = NG.offer(s, S, val, now()); if (r.over) { toast(r.why); return; } game.changed(); after(); };
   const draw = () => {
     const ch = NG.chipsOf(s, S); const dots = '●'.repeat(Math.max(0, S.left)) + '○'.repeat(Math.max(0, S.patience - S.left));
     val = Math.min(maxV, Math.max(minV, val));
@@ -29,17 +33,18 @@ export function openNegotiate(o) {
       <div class="ng-ask"><small>对方现在要${S.ask !== S.base ? `（开价 ${fmt(S.base)}）` : '（开价）'}</small><b>${fmt(S.ask)}</b>${S.peek ? `<small class="ng-peek">你看过账：底线大概在 ${fmt(S.peek[0])} ～ ${fmt(S.peek[1])}</small>` : ''}</div>
       <div class="ng-log">${S.log.map((x) => `<div class="ng-me">你：${fmt(x.you)}</div><div class="ng-them ${x.tier || (x.deal != null ? 'deal' : 'walk')}">${o.who}：${x.line}${x.ask != null ? `<small>（还价 ${fmt(x.ask)}）</small>` : ''}</div>`).join('') || '<div class="tr-gain">对方先开了价。出价越接近对方的底线，对方的话越松动；耐心用完对方就走了。</div>'}</div>
       ${S.done ? `<div class="ng-end ${S.walked ? 'neg' : 'pos'}">${S.walked ? `谈崩了：${C.cooldownMin} 分钟内不能再约` : `成交：${fmt(S.deal)}`}</div><button class="btn gold big ng-ok">好</button>` : `
+      ${NG.capOf(S) != null ? `<div class="tr-gain ng-cap">你最多能出 <b>${fmt(NG.capOf(S))}</b>${o.capNote ? `（${o.capNote}）` : ''}</div>` : ''}
       <div class="ng-offer"><span>你出</span><b>${fmt(val)}</b></div>
       <input class="ng-range" type="range" min="${minV}" max="${maxV}" step="${S.step || (maxV - minV) / 100}" value="${val}">
-      <div class="ind-btns"><button class="btn gold ng-go">出价</button><button class="btn ng-acc">按对方的价成交</button></div>
+      <div class="ind-btns">${goBtn()}${accBtn()}</div>
       <div class="sd-rec-title">筹码（一次谈判只能用一个）${S.chipUsed ? '：已用' : ''}</div>
       ${(o.secs || []).length ? `<div class="tabs ng-secs"><button class="tab ${secId ? '' : 'on'}" data-s="">不带人</button>${o.secs.map((k) => `<button class="tab ${secId === k ? 'on' : ''}" data-s="${k}">带${SEC_BY_ID[k].name}</button>`).join('')}</div>` : ''}
       <div class="ind-btns ng-chips">${[['intel', '情报'], ['social', '秘书交际'], ['boss', '亲自谈']].map(([k, n]) => `<button class="btn sm ${S.chipUsed === k ? 'on' : ''}" data-c="${k}" ${S.chipUsed || ch[k] !== true ? 'disabled' : ''}>${n}${S.chipUsed === k ? '（用了）' : ''}${ch[k] !== true && !S.chipUsed ? `<br><small>${ch[k]}</small>` : ''}</button>`).join('')}</div>
       <button class="btn ng-quit" style="width:100%;margin-top:8px">不谈了</button>`}`;
-    const rg = p.body.querySelector('.ng-range'); if (rg) rg.oninput = () => { val = +rg.value; p.body.querySelector('.ng-offer b').textContent = fmt(val); };
+    const rg = p.body.querySelector('.ng-range'); if (rg) rg.oninput = () => { val = +rg.value; p.body.querySelector('.ng-offer b').textContent = fmt(val); const g = p.body.querySelector('.ng-go'); if (g) g.outerHTML = goBtn(); on('.ng-go', goFn); };
     const on = (sel, fn) => { const x = p.body.querySelector(sel); if (x) x.onclick = fn; };
-    on('.ng-go', () => { NG.offer(s, S, val, now()); game.changed(); after(); });
-    on('.ng-acc', () => { NG.accept(s, S); game.changed(); after(); });
+    on('.ng-go', goFn);
+    on('.ng-acc', () => { const r = NG.accept(s, S); if (r.over) { toast(r.why); return; } game.changed(); after(); });
     on('.ng-quit', () => p.close());
     on('.ng-ok', () => p.close());
     p.body.querySelectorAll('[data-s]').forEach((b) => (b.onclick = () => { if (S.chipUsed) return; secId = b.dataset.s || null; S.chips.secId = secId; draw(); }));

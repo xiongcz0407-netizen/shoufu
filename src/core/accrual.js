@@ -1,13 +1,13 @@
 // 权责发生制（验收第六节第 2 次 #1）：工资社保、房租每秒按天数计提成「应付」（流水只记备忘，不动余额），月底再实际付；
 // 增值税 + 附加按本月营收、企业所得税按本季利润估着记应付。公司账户「可用」= 余额 − 应付；身价减掉应付
-import { IND_BY_ID } from '../config/industries.js?v=52950e85';
-import { monthlyLabor, lookOf, estTotal } from './staff.js?v=52950e85';
-import { lineK } from './cities.js?v=52950e85';
-import { vatOf, TAX } from './companytax.js?v=52950e85';
-import { MONTH_MS, monthIndex } from './gametime.js?v=52950e85';
-import { post } from './ledger.js?v=52950e85';
-import { storeOther } from './calib.js?v=52950e85';
-import * as CT from './companytax.js?v=52950e85';
+import { IND_BY_ID } from '../config/industries.js?v=9727f10f';
+import { monthlyLabor, lookOf, estTotal } from './staff.js?v=9727f10f';
+import { lineK } from './cities.js?v=9727f10f';
+import { vatOf, TAX } from './companytax.js?v=9727f10f';
+import { MONTH_MS, monthIndex } from './gametime.js?v=9727f10f';
+import { post } from './ledger.js?v=9727f10f';
+import { storeOther } from './calib.js?v=9727f10f';
+import * as CT from './companytax.js?v=9727f10f';
 
 const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
 export const DAY_MS = MONTH_MS / 30; // 游戏一天

@@ -1,16 +1,16 @@
 // 财务补全（第 2-15 项，设计15 V0.2 + 设计17 V0.2）：年度汇算清缴、欠税滞纳金和征信、一般纳税人进项抵扣（房租、杂费、装修设备）、
-// 个人纳税记录（股票、进口、境外所得……）、财务总监报税台词、销售提成、员工满意度、家族办公室
-import { addLoadFix } from './loadfix.js?v=52950e85';
-import { capAdd } from './cap.js?v=52950e85';   // 设计79：有上限的列表（config/caps.js）
-import * as BK from './books.js?v=52950e85';   // 设计79 第三版
-import CFG from '../config/fiscal.json?v=52950e85' with { type: 'json' };
-import { TAX } from './companytax.js?v=52950e85';
-import { pay, receive } from './ledger.js?v=52950e85';
-import { holder, isSec } from './posts.js?v=52950e85';
-import { addMsg } from './inbox.js?v=52950e85';
-import { MONTH_MS, YEAR_MS } from './gametime.js?v=52950e85';
-import { SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
-import { IND_BY_ID } from '../config/industries.js?v=52950e85';
+// 个人纳税记录（股票、进口、境外所得……）、财务总监报税台词、销售提成、家族办公室
+import { addLoadFix } from './loadfix.js?v=9727f10f';
+import { capAdd } from './cap.js?v=9727f10f';   // 设计79：有上限的列表（config/caps.js）
+import * as BK from './books.js?v=9727f10f';   // 设计79 第三版
+import CFG from '../config/fiscal.json?v=9727f10f' with { type: 'json' };
+import { TAX } from './companytax.js?v=9727f10f';
+import { pay, receive } from './ledger.js?v=9727f10f';
+import { holder, isSec } from './posts.js?v=9727f10f';
+import { addMsg } from './inbox.js?v=9727f10f';
+import { MONTH_MS, YEAR_MS } from './gametime.js?v=9727f10f';
+import { SEC_BY_ID } from '../config/secretaries.js?v=9727f10f';
+import { IND_BY_ID } from '../config/industries.js?v=9727f10f';
 
 export const FICFG = CFG;
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -49,27 +49,7 @@ export function commission(s, from, end) {
   return { total, lines };
 }
 
-// ---------- 员工满意度（0～100）----------
-/** 年终奖、福利、拖欠、店长管理 → 满意度；满意度影响流失率 */
-export function satisfaction(s, mgmt = 0) {
-  const S = CFG.satisfaction; const pr = s.payroll || {};
-  let v = S.base;
-  const bm = pr.bonusMonths != null ? pr.bonusMonths : 1; v += S.bonus[Math.min(3, Math.max(0, Math.round(bm)))] || 0;
-  v += S.welfare[welfareLevel(s)] || 0;
-  if (pr.arrears) v += S.arrears * pr.arrears;
-  v += Math.min(S.mgmtMax, mgmt * S.mgmtK);
-  return Math.max(0, Math.min(100, Math.round(v)));
-}
-/** 流失率倍数：满意度 50 → 1；100 → 0.7；0 → 1.3 */
-export const turnoverMult = (sat) => 1 + (50 - sat) / 50 * CFG.satisfaction.turnoverSwing;
-export const welfareLevel = (s) => Math.min(CFG.satisfaction.welfareCost.length - 1, Math.max(0, (s.payroll && s.payroll.welfare) || 0));
-export function setWelfare(s, lv) { s.payroll = s.payroll || { arrears: 0, owed: 0 }; s.payroll.welfare = Math.max(0, Math.min(CFG.satisfaction.welfareCost.length - 1, lv)); return { ok: true }; }
-/** 月底发福利（每人每月） */
-export function payWelfare(s, staff, end) {
-  const per = CFG.satisfaction.welfareCost[welfareLevel(s)]; if (!per || !staff) return 0;
-  const amt = r2(per * staff); pay(s, { wallet: 'company', cat: 'welfare', amount: amt, force: true, note: `员工福利（每人每月 ${per} 元，${staff} 人）` }, end);
-  s.period.other = (s.period.other || 0) + amt; return amt;
-}
+// 设计144：员工满意度、福利删了（satisfaction / turnoverMult / welfareLevel / setWelfare / payWelfare）
 
 // ---------- 设计118：家族办公室去掉，资产管家、投资经理、收藏顾问的工资、提成一律从公司出（老流水的 family_office 类别照样能显示） ----------
 export const familyOffice = () => false;
@@ -118,10 +98,10 @@ export function cfoLine(s, vat, cit) {
   return { who, text: L.replace('{what}', what) };
 }
 
-/** 月底（company.js 在算增值税之前叫）：销售提成、员工福利、进项抵扣 */
+/** 月底（company.js 在算增值税之前叫）：销售提成、进项抵扣（设计144：福利删了） */
 export function monthBefore(s, m, end, { staff = 0 } = {}) {
   const from = s.createdAt + m * MONTH_MS;
-  const c = commission(s, from, end); const w = payWelfare(s, staff, end); const inp = inputExtra(s, from, end);
+  const c = commission(s, from, end); const w = 0; void staff; const inp = inputExtra(s, from, end);
   s.period = s.period || {}; s.period.inputExtra = (s.period.inputExtra || 0) + inp.total; s.period.inputDetail = inp;
   return { commission: c.total, welfare: w, input: inp };
 }
@@ -135,3 +115,6 @@ export function monthAfter(s, m, end, tx, bankRef) {
 }
 
 addLoadFix((s) => { if (s && s.family) delete s.family; }); // 设计118
+
+// 设计144：老存档删掉福利档、年终奖月数（不退钱、不发消息）
+addLoadFix((s) => { if (s.payroll) { delete s.payroll.welfare; delete s.payroll.bonusMonths; } });

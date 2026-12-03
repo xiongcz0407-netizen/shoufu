@@ -1,16 +1,16 @@
 // 消息中心（铃铛）：请示 / 月报 / 邀请拍卖 / 系统；请示直接批准 / 驳回
-import * as I from '../core/inbox.js?v=52950e85';
-import { SEC_BY_ID } from '../config/secretaries.js?v=52950e85';
-import { asset, hasAsset } from '../platform/assets.js?v=52950e85';
-import { now } from '../core/clock.js?v=52950e85';
-import { game } from '../game.js?v=52950e85';
-import { h, toast } from './dom.js?v=52950e85';
-import { openFull } from './shell.js?v=52950e85';
-import { bump } from '../core/daily.js?v=52950e85';
-import { openEventMsg } from './event.js?v=52950e85';
-import * as CP from '../core/coupon.js?v=52950e85'; // 设计39 再来 10 件
-import { refillHtml, bindRefill } from './coupon.js?v=52950e85'; // 设计39 事件券（开发2）
-import { todayCount } from '../core/bizevents.js?v=52950e85';
+import * as I from '../core/inbox.js?v=9727f10f';
+import { SEC_BY_ID } from '../config/secretaries.js?v=9727f10f';
+import { asset, hasAsset } from '../platform/assets.js?v=9727f10f';
+import { now } from '../core/clock.js?v=9727f10f';
+import { game } from '../game.js?v=9727f10f';
+import { h, toast } from './dom.js?v=9727f10f';
+import { openFull } from './shell.js?v=9727f10f';
+import { bump } from '../core/daily.js?v=9727f10f';
+import { openEventMsg } from './event.js?v=9727f10f';
+import * as CP from '../core/coupon.js?v=9727f10f'; // 设计39 再来 10 件
+import { refillHtml, bindRefill } from './coupon.js?v=9727f10f'; // 设计39 事件券（开发2）
+import { todayCount } from '../core/bizevents.js?v=9727f10f';
 
 /** 页签那一排放不下时，把选中的滑到中间 */
 function showOn(row) { const b = row.querySelector('.seg.on'); if (!b || row.scrollWidth <= row.clientWidth) return; const r = row.getBoundingClientRect(), x = b.getBoundingClientRect(); if (x.left >= r.left && x.right <= r.right) return; row.scrollLeft += x.left - r.left - (r.width - x.width) / 2; }

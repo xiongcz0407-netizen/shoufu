@@ -1,13 +1,13 @@
 // 员工（设计17 第一节）：只是数字。按产业线 → 岗位记在岗人数；编制跟门店样子走
-import { capAdd } from './cap.js?v=52950e85';   // 设计79：有上限的列表（config/caps.js）
-import PAY from '../config/payroll.json?v=52950e85' with { type: 'json' };
-import ECO from '../config/economy.json?v=52950e85' with { type: 'json' };
-import { IND_BY_ID } from '../config/industries.js?v=52950e85';
-import { pay, canPay, canPayMust, post } from './ledger.js?v=52950e85';
-import { YEAR_MS } from './gametime.js?v=52950e85';
-import { salaryOf, isSec } from './posts.js?v=52950e85';
-import { lineK } from './cities.js?v=52950e85';
-import { payerOfSec, satisfaction, turnoverMult } from './fiscal.js?v=52950e85';
+import { capAdd } from './cap.js?v=9727f10f';   // 设计79：有上限的列表（config/caps.js）
+import PAY from '../config/payroll.json?v=9727f10f' with { type: 'json' };
+import ECO from '../config/economy.json?v=9727f10f' with { type: 'json' };
+import { IND_BY_ID } from '../config/industries.js?v=9727f10f';
+import { pay, canPay, canPayMust, post } from './ledger.js?v=9727f10f';
+import { YEAR_MS } from './gametime.js?v=9727f10f';
+import { salaryOf, isSec } from './posts.js?v=9727f10f';
+import { lineK } from './cities.js?v=9727f10f';
+import { payerOfSec } from './fiscal.js?v=9727f10f';
 export { PAY };
 
 const look = (ind) => { const c = IND_BY_ID[ind.id]; let i = 0; c.looks.forEach((lv, k) => { if (ind.level >= lv) i = k; }); return i; };
@@ -181,35 +181,14 @@ export function monthEnd(s, t, rnd = Math.random, acc = null) {
   if (out.paid) capAdd(s, 'iitWithheld', (s.iitWithheld = s.iitWithheld || []), { t, amount: L.iit, who: 'staff' });
   if (rent) pay(s, { wallet: 'company', cat: 'rent', amount: rent, force: true, note: '门店房租' }, t);
   for (const id of Object.keys(s.secs || {})) if (payerOfSec(s, id) === 'personal') { const w = salaryOf(s, id) * (1 + socialRate()); if (w >= 0.01) pay(s, { wallet: 'personal', cat: 'family_office', amount: w, force: true, party: id, by: id, note: '家族办公室：秘书工资 + 社保（个人出）' }, t); }
-  out.left = turnover(s, rnd);
+  void rnd; /* 设计144：员工流失删了 */
   // 利润按权责发生制：这个月该发的工资都算这个月的成本（拖欠的也算）
   s.period = s.period || {}; s.period.labor = (s.period.labor || 0) + L.total; s.period.rent = (s.period.rent || 0) + rent;
   return out;
 }
-/** 月流失：零售 5%、餐饮 7%；店长管理高少流失（第 7 项接）；拖欠工资 ×3 */
+/** 总经理管理（第 7 项接，满意度删了以后只留着给别处用） */
 let managerMgmt = () => 0;
 export const setManagerMgmt = (fn) => { managerMgmt = fn; };
-/** V2-13 每周经营会「人才」：员工流失打折（开发2，core/meeting.js 挂进来） */
-let turnHook = () => 1; export const setTurnoverHook = (fn) => { turnHook = fn; };
-/** 店长平均管理（满意度用） */
 export const avgMgmt = (s) => { const ids = Object.keys(s.inds || {}); return ids.length ? ids.reduce((a, id) => a + managerMgmt(s, id), 0) / ids.length : 0; };
-export function turnover(s, rnd = Math.random) {
-  const mult = s.payroll && s.payroll.arrears ? PAY.arrearsTurnoverMult : 1;
-  let left = 0;
-  for (const id of Object.keys(s.inds)) {
-    const x = line(s, id); const rate = turnHook(s, id) * PAY.turnover[id] * (1 - managerMgmt(s, id) / 100 * 0.5) * mult * turnoverMult(satisfaction(s, avgMgmt(s))); // 员工满意度（第 2-15 项）
-    for (const r of Object.keys(x.staff)) {
-      const exp = x.staff[r] * rate; let n = Math.floor(exp); if (rnd() < exp - n) n += 1;
-      n = Math.min(n, x.staff[r]); x.staff[r] -= n; left += n;
-    }
-  }
-  return left;
-}
-/** 年终奖：默认 1 个月工资（0～3 可改） */
-export function yearBonus(s, t, profitPositive) {
-  const months = s.payroll && s.payroll.bonusMonths != null ? s.payroll.bonusMonths : PAY.yearBonusMonths;
-  if (!profitPositive || !months) return 0;
-  const amt = monthlyLabor(s).wages * months;
-  if (amt) pay(s, { wallet: 'company', cat: 'bonus', amount: amt, force: true, note: `年终奖 ${months} 个月` }, t);
-  return amt;
-}
+/** 设计144：员工流失、经营会「人才」挂钩删了 */
+// 设计144：年终奖删了（yearBonus）

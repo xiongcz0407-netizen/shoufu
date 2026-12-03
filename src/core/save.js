@@ -1,18 +1,18 @@
 // 只有一个存档，自动存；带存档版本号，新版本必须能读旧存档
-import { APP_V } from '../version.js?v=52950e85';
-import { mkt, fillNew } from './stocks.js?v=52950e85';
+import { APP_V } from '../version.js?v=9727f10f';
+import { mkt, fillNew } from './stocks.js?v=9727f10f';
 
 export const SAVE_KEY = 'shoufu_save';
 export const SAVE_VERSION = 2; // 第一次发布（V0.1）是 1；2：V0.2 取消境外账户（设计30，core/migrate.js v1to2）
-import { v1to2 } from './migrate.js?v=52950e85';
-import { dropOrphans } from './orphans.js?v=52950e85';
-import { recallEmpty } from './posts.js?v=52950e85';
-import { trimAll } from './cap.js?v=52950e85';   // 设计79：读档整理一次（列表封顶）
-import { buildBooks } from './books.js?v=52950e85';
-import { replayHooks } from './ledger.js?v=52950e85';
-import { runLoadFix } from './loadfix.js?v=52950e85';   // 各模块挂的读档整理（设计86 约会券退金券在 core/coupon.js）
-import './slim.js?v=52950e85';
-import './slimday.js?v=52950e85';
+import { v1to2 } from './migrate.js?v=9727f10f';
+import { dropOrphans } from './orphans.js?v=9727f10f';
+import { recallEmpty } from './posts.js?v=9727f10f';
+import { trimAll } from './cap.js?v=9727f10f';   // 设计79：读档整理一次（列表封顶）
+import { buildBooks } from './books.js?v=9727f10f';
+import { replayHooks } from './ledger.js?v=9727f10f';
+import { runLoadFix } from './loadfix.js?v=9727f10f';   // 各模块挂的读档整理（设计86 约会券退金券在 core/coupon.js）
+import './slim.js?v=9727f10f';
+import './slimday.js?v=9727f10f';
 
 /** 局号：每开一局一个 */
 export const newGid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -39,7 +39,7 @@ export function defaultState(t = Date.now()) {
     current: 's09_xia', // 当前陪着的秘书
     inds: { store: { level: 1, branches: 1, spent: 0, sec: null, staff: {}, agency: {}, openedAt: t } }, // 产业（staff：在岗人数按岗位）；第一家小店老板自己看，不用招人
     hires: [],        // 招聘中的 { ind, role, n, at }
-    payroll: { arrears: 0, owed: 0, bonusMonths: 1 },
+    payroll: { arrears: 0, owed: 0 },
     training: [],     // 在上的课 [{sec, course, start, end}]
     garage: { cars: [], planes: [], houses: [] }, // 车库 / 机库 / 房产（id 列表）
     assetValue: 0,    // 车房飞机的价值（买价 × 80%）

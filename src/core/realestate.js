@@ -1,20 +1,20 @@
 // 地产（设计20 第二节 1）：拿地（挂牌竞价）→ 四证 → 开工 → 分 3 批预售（监管账户）→ 交房清算（增值税、土地增值税、所得税）；商业综合体可以持有收租
 // 不 import economy（economy 要用这里的 reValue 算身价）
-import { capAdd, capPush, capOf } from './cap.js?v=52950e85';   // 设计79
-import { whyCushion } from './cashflow.js?v=52950e85'; // V0.2.3 留够两个月工资
-import { credit } from './credit.js?v=52950e85'; // V3-01 亲自拍板攒投入度
-import C from '../config/realestate.json?v=52950e85' with { type: 'json' };
-import { pay, receive, canPay } from './ledger.js?v=52950e85';
-import { payTaxItem, TAX, deduct as deductTax } from './companytax.js?v=52950e85';   // 设计93：deductTax 挂钩
-import { addContract } from './contracts.js?v=52950e85';
-import { staffFactor, establishment, fire, PAY } from './staff.js?v=52950e85';
-import { addMsg, onAction } from './inbox.js?v=52950e85';
-import { cityOpen, cityName as cityNm } from './cities.js?v=52950e85';
-import { managerRevMult, holder, isSec } from './posts.js?v=52950e85';
-import { MONTH_MS, monthIndex } from './gametime.js?v=52950e85';
-import { gm } from './calib.js?v=52950e85';
+import { capAdd, capPush, capOf } from './cap.js?v=9727f10f';   // 设计79
+import { whyCushion } from './cashflow.js?v=9727f10f'; // V0.2.3 留够两个月工资
+import { credit } from './credit.js?v=9727f10f'; // V3-01 亲自拍板攒投入度
+import C from '../config/realestate.json?v=9727f10f' with { type: 'json' };
+import { pay, receive, canPay, canPayMust } from './ledger.js?v=9727f10f';
+import { payTaxItem, TAX, deduct as deductTax } from './companytax.js?v=9727f10f';   // 设计93：deductTax 挂钩
+import { addContract } from './contracts.js?v=9727f10f';
+import { staffFactor, establishment, fire, PAY } from './staff.js?v=9727f10f';
+import { addMsg, onAction } from './inbox.js?v=9727f10f';
+import { cityOpen, cityName as cityNm } from './cities.js?v=9727f10f';
+import { managerRevMult, holder, isSec } from './posts.js?v=9727f10f';
+import { MONTH_MS, monthIndex } from './gametime.js?v=9727f10f';
+import { gm } from './calib.js?v=9727f10f';
 export { C as RE_CFG };
-import ECO from '../config/economy.json?v=52950e85' with { type: 'json' };
+import ECO from '../config/economy.json?v=9727f10f' with { type: 'json' };
 /** 设计114：地产的经营加成（economy 挂进来，避免循环 import） */
 let reBonus = () => 0; export const setReBonusHook = (fn) => { reBonus = fn; };
 
@@ -68,14 +68,28 @@ export function refreshMarket(s, t, force = false) {
 }
 /** 成交要付：土地款 + 契税 3% + 印花税 */
 export const landTotal = (price) => r2(price * (1 + C.tax.deed + C.tax.stampLand));
+const wanT = (v) => `¥${Math.round(v / 1e4).toLocaleString('zh-CN')}万`;
+/** 设计143：公司自有资金（余额 − 受限资金），拿地只能用这部分 */
+export const ownFunds = (s) => Math.max(0, (s.company || 0) - ((s.bank && s.bank.restricted) || 0));
+/** 设计143：你最多能出的地价 = ⌊自有资金 ÷ (1 + 契税 + 印花税)⌋，到万 */
+export const maxBid = (s) => Math.floor(ownFunds(s) / (1 + C.tax.deed + C.tax.stampLand) / 1e4) * 1e4;
+/** 设计143：起拍价都付不起 → 卡片灰掉的原因；付得起 null */
+export function whyNoMoney(s, l) {
+  if (!l || l.leader === 'me') return null; const mx = maxBid(s);
+  return l.start > mx ? `钱不够：起拍价 ${wanT(l.start)}，你最多能出 ${wanT(mx)}，还差 ${wanT(l.start - mx)}（拿地只能用自有资金）` : null;
+}
+/** 设计143：私下谈下来的区间下限（landNegoOpts 的 base × range[0]）都付不起 → 原因；付得起 null */
+export function whyNoNego(s, id) {
+  const o = landNegoOpts(s, id); if (!o) return '这块地已经挂牌结束了'; const lo = Math.round(o.base * o.range[0] / 1e4) * 1e4; const mx = maxBid(s);
+  return lo > mx ? `钱不够：谈下来大约 ${wanT(lo)} 起，你最多能出 ${wanT(mx)}` : null;
+}
 export function whyNotBid(s, l, price, t = Date.now()) {
   if (!l || l.status !== 'open') return '这块地已经挂牌结束了';
   if (activeProjects(s).length >= maxProjects(s)) return `同时最多做 ${maxProjects(s)} 个项目（升称号能多做）`;
   if (s.title < C.types[l.type].minTitle) return '称号不够';
   if (!cityOpen(s, l.city, t)) return `先注册${cityNm(l.city)}分公司（公司 → 产业 → 地产 → 上面的城市）`;
-  if (!canPay(s, 'company', landTotal(price)) || s.company - ((s.bank && s.bank.restricted) || 0) < landTotal(price)) return `公司账户自有资金不够（土地款 + 契税要 ${Math.round(landTotal(price) / 1e4)} 万，拿地只能用自有资金，不能贷款）`;
-  { const w = whyCushion(s, landTotal(price)); if (w) return w; } /* V0.2.3 */
-  return null;
+  if (!canPayMust(s, 'company', landTotal(price)) || ownFunds(s) < landTotal(price)) return `还差 ${wanT(Math.max(1e4, landTotal(price) - ownFunds(s)))}（土地款 + 契税要 ${wanT(landTotal(price))}，拿地只能用自有资金，不能贷款）`;
+  return null; /* 设计143：工资锁改软锁，界面花钱前走 okToSpend */
 }
 /** 你举牌：第一次按起拍价报名，之后按加价幅度。返回 { ok, why, won, npc } */
 export function bid(s, id, step, t, rnd = Math.random) {
@@ -104,10 +118,11 @@ export function winByDeal(s, id, price, t) {
 /** V2-09 拿地定上限：你定一个最高价，按最小加价幅度跟到赢或者超过上限为止（超过上限就停下，你可以再加或放弃） */
 export function bidUpTo(s, id, max, t, rnd = Math.random) {
   const l = re(s).listings.find((x) => x.id === id); if (!l || l.status !== 'open') return { ok: false, why: '这块地已经挂牌结束了' };
+  const mx = maxBid(s); const capped = max > mx; max = Math.min(max, mx); /* 设计143：不跟过你能出的最高价 */
   let last = null;
   for (let i = 0; i < 20; i++) {
     const next = l.leader == null ? l.start : Math.round(l.cur * (1 + C.market.raiseStep[0]));
-    if (l.leader === 'me') break; if (next > max) return { ok: true, won: false, stopped: true, cur: l.cur, last };
+    if (l.leader === 'me') break; if (next > max) return { ok: true, won: false, stopped: true, atMax: capped || next > mx, cur: l.cur, last };
     last = bid(s, id, C.market.raiseStep[0], t, rnd); if (!last.ok) return last; if (last.won) return last;
   }
   return last || { ok: false, why: '没出价' };

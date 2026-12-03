@@ -1341,3 +1341,4 @@ html, body { -webkit-touch-callout: none; }
 img { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
 input, textarea, [contenteditable] { -webkit-touch-callout: default; user-select: text; -webkit-user-select: text; } /* 设计141：输入框照常能选字、粘贴 */
 .tabs.tabs-wrap { flex-wrap: wrap; overflow-x: visible; } /* 设计142：投资页签、股票板块筛选放不下换行 */
+.ind-card.line.dim { opacity: .55; } /* 设计143：起拍价都付不起的地，灰掉 */

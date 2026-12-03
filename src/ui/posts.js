@@ -1,23 +1,23 @@
 // 「公司 → 职位」（设计16 第六节、设计18 第四节 1）：组织架构图（你在最上，下面一排职位卡：头像 / 空缺 / 外包），
 // 点职位卡 → 底部抽屉：选人（最适合的打星）、外包、撤职、授权额度、店长托管（月预算 + 回本期）、资产管家出租、看她的月报
-import * as ADS from '../core/ads.js?v=52950e85'; // V0.2.5 自动升级广告
-import { SECRETARIES, SEC_BY_ID, ATTRS } from '../config/secretaries.js?v=52950e85';
-import { IND_BY_ID } from '../config/industries.js?v=52950e85';
-import * as PO from '../core/posts.js?v=52950e85';
-import * as MG from '../core/manage.js?v=52950e85';
-import { noteUp } from '../core/upnote.js?v=52950e85'; // V0.2.5 升级框
-import * as PW from '../core/postwork.js?v=52950e85';
-import * as T from '../core/training.js?v=52950e85';
-import { fmtMoney } from '../core/format.js?v=52950e85';
-import { asset, hasAsset } from '../platform/assets.js?v=52950e85';
-import { now } from '../core/clock.js?v=52950e85';
-import { game } from '../game.js?v=52950e85';
-import { h, openPanel, toast, liveRender } from './dom.js?v=52950e85';
-import { avatarKey } from './main-screen.js?v=52950e85';
-import { okToSpend } from './company.js?v=52950e85'; // 设计136 加档先看可用余额
-import { bizBattle } from '../core/rivalry.js?v=52950e85'; // 设计137 职位卡
-import { quotaMult } from '../core/luxury.js?v=52950e85';
-import { ability as jadeAbility } from '../core/jade.js?v=52950e85';
+import * as ADS from '../core/ads.js?v=9727f10f'; // V0.2.5 自动升级广告
+import { SECRETARIES, SEC_BY_ID, ATTRS } from '../config/secretaries.js?v=9727f10f';
+import { IND_BY_ID } from '../config/industries.js?v=9727f10f';
+import * as PO from '../core/posts.js?v=9727f10f';
+import * as MG from '../core/manage.js?v=9727f10f';
+import { noteUp } from '../core/upnote.js?v=9727f10f'; // V0.2.5 升级框
+import * as PW from '../core/postwork.js?v=9727f10f';
+import * as T from '../core/training.js?v=9727f10f';
+import { fmtMoney } from '../core/format.js?v=9727f10f';
+import { asset, hasAsset } from '../platform/assets.js?v=9727f10f';
+import { now } from '../core/clock.js?v=9727f10f';
+import { game } from '../game.js?v=9727f10f';
+import { h, openPanel, toast, liveRender } from './dom.js?v=9727f10f';
+import { avatarKey } from './main-screen.js?v=9727f10f';
+import { okToSpend } from './company.js?v=9727f10f'; // 设计136 加档先看可用余额
+import { bizBattle } from '../core/rivalry.js?v=9727f10f'; // 设计137 职位卡
+import { quotaMult } from '../core/luxury.js?v=9727f10f';
+import { ability as jadeAbility } from '../core/jade.js?v=9727f10f';
 
 const AN = Object.fromEntries(ATTRS.map((a) => [a.key, a.name]));
 const icon = (k, cls = 'pc-ic') => (hasAsset(`assets/ui/${k}.webp`) ? `<img class="${cls}" src="${asset(`assets/ui/${k}.webp`)}" alt="">` : '');

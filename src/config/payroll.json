@@ -285,15 +285,6 @@
  },
  "hqRate": 0.06,
  "hqFromStaff": 10,
- "turnover": {
-  "store": 0.05,
-  "food": 0.07,
-  "fashion": 0.05,
-  "realestate": 0.04,
-  "logistics": 0.08,
-  "tech": 0.06,
-  "media": 0.07
- },
  "channels": {
   "door": {
    "name": "门口贴招聘 / 熟人介绍",
@@ -326,8 +317,6 @@
   }
  },
  "understaffClose": 0.5,
- "yearBonusMonths": 1,
- "arrearsTurnoverMult": 3,
  "iitThreshold": 5000,
  "iitBrackets": [
   [
