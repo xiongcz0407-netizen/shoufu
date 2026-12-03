@@ -1,15 +1,15 @@
 // 设计139 第六、八节（开发2）：直播画面（学 F1 Manager 的 2D）——上半屏赛道线 + 22 个点，下半屏名次表；单站结果；赛季颁奖框（冠军那年先播冠军剧情）。
 // 结果开跑时核心就按种子算好（F.resultOf），每圈数据用 F.laps 重放；这里只按实时放出来：没有倍速、没有跳过、没有回放
-import * as F from '../core/f1api.js?v=9b53c882';
-import * as FW from '../core/f1watch.js?v=9b53c882';
-import * as G from '../core/f1geo.js?v=9b53c882';
-import { SEC_BY_ID } from '../config/secretaries.js?v=9b53c882';
-import { asset, hasAsset } from '../platform/assets.js?v=9b53c882';
-import { game } from '../game.js?v=9b53c882';
-import { now } from '../core/clock.js?v=9b53c882';
-import { h, openPanel } from './dom.js?v=9b53c882';
-import { openFull } from './shell.js?v=9b53c882';
-import { playScene } from './scene.js?v=9b53c882';
+import * as F from '../core/f1api.js?v=e8f9c217';
+import * as FW from '../core/f1watch.js?v=e8f9c217';
+import * as G from '../core/f1geo.js?v=e8f9c217';
+import { SEC_BY_ID } from '../config/secretaries.js?v=e8f9c217';
+import { asset, hasAsset } from '../platform/assets.js?v=e8f9c217';
+import { game } from '../game.js?v=e8f9c217';
+import { now } from '../core/clock.js?v=e8f9c217';
+import { h, openPanel } from './dom.js?v=e8f9c217';
+import { openFull } from './shell.js?v=e8f9c217';
+import { playScene } from './scene.js?v=e8f9c217';
 
 const ui = (s) => { const u = (s.f1ui = s.f1ui || {}); for (const k of ['notice', 'res']) u[k] = u[k] || {}; return u; };
 const yi = (v) => (Math.abs(v) >= 1e8 ? `${+(v / 1e8).toFixed(2)} 亿` : `¥${Math.round(v).toLocaleString('zh-CN')}`);
@@ -143,6 +143,6 @@ export async function openAwards(done) {
     <div class="f1-brow"><span>这个赛季花在套件上</span><b class="neg">${yi(a.spent)}</b></div>${a.refund >= 0.01 ? `<div class="f1-brow"><span>没花完的预算退回</span><b>${yi(a.refund)}</b></div>` : ''}
     <div class="f1-brow"><span>这个赛季个人现金</span><b class="${sum >= 0 ? 'pos' : 'neg'}">${sum >= 0 ? '+' : ''}${yi(sum)}</b></div><div class="tr-gain">奖金 + 赞助 − 花费。车队估值 ${yi(F.teamValue())}（入场费）。</div>
     <button class="btn gold big f1-nx" style="width:100%">下一页：第 ${a.no + 1} 赛季预算</button>`;
-  p.body.querySelector('.f1-nx').onclick = () => { p.close(); import('./f1.js?v=9b53c882').then((u) => u.openBudget(done)); };
+  p.body.querySelector('.f1-nx').onclick = () => { p.close(); import('./f1.js?v=e8f9c217').then((u) => u.openBudget(done)); };
   return p;
 }

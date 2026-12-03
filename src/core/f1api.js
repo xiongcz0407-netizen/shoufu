@@ -1,7 +1,7 @@
 // 设计139（开发2）：F1 界面用的接口都从这里拿——真核心 core/f1.js（开发1）原样导出，再加界面要的几样转接（只用核心现有的函数拼，不改核心）。
-import * as C from './f1.js?v=9b53c882';
-import { TRACK_BY_IDX } from '../config/f1tracks.js?v=9b53c882';
-export * from './f1.js?v=9b53c882';
+import * as C from './f1.js?v=e8f9c217';
+import { TRACK_BY_IDX } from '../config/f1tracks.js?v=e8f9c217';
+export * from './f1.js?v=e8f9c217';
 
 const RACES = C.RACES;
 /** 玩家能选的 8 种颜色：{ key, name, c1 车身, c2 点缀 } */

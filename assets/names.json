@@ -224,6 +224,9 @@
   "gift_40": "gift_40_胶片相机",
   "gift_41": "gift_41_钻石耳骨夹",
   "gift_42": "gift_42_红宝石耳坠",
+  "gift_43": "gift_43_赛车模型",
+  "gift_44": "gift_44_粉色发带",
+  "gift_45": "gift_45_红宝石发夹",
   "token_s01_shen": "token_s01_shen_白鳄鱼皮凯莉定制",
   "token_s02_su": "token_s02_su_蓝钻戒指",
   "token_s03_lin": "token_s03_lin_珍珠发冠",
@@ -235,7 +238,8 @@
   "token_s10_lu": "token_s10_lu_夜空蓝钻手链",
   "token_s11_qiao": "token_s11_qiao_粉钻月牙项链",
   "token_s12_wen": "token_s12_wen_铂金戒指HelloWorld",
-  "token_s13_bai": "token_s13_bai_金色场记板吊坠项链"
+  "token_s13_bai": "token_s13_bai_金色场记板吊坠项链",
+  "token_s14_song": "token_s14_song_铂金十字扳手吊坠项链"
  },
  "stock": {
   "logo_ALB": "logo_ALB_阿狸巴巴",

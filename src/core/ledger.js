@@ -32,15 +32,15 @@ export const CATS = {
   f1_entry: ['F1 入场费', 'personal'], f1_budget: ['F1 车队预算', 'personal'], f1_refund: ['F1 预算退回', 'personal'], f1_prize: ['F1 奖金', 'personal'], f1_sponsor: ['F1 赞助', 'personal'], // 设计139
 };
 export const KEEP_GAME_YEARS = 3;
-import { capAdd } from './cap.js?v=9b53c882';   // 设计79
-import { bookRow } from './books.js?v=9b53c882';   // 设计79 第三版：记账时顺手累加（s.books），数字都从这里拿
+import { capAdd } from './cap.js?v=e8f9c217';   // 设计79
+import { bookRow } from './books.js?v=e8f9c217';   // 设计79 第三版：记账时顺手累加（s.books），数字都从这里拿
 /** 每记一笔都要顺手做的事（今日日常计数、新手目标的免费课等）：fn(s, row) */
 const POST_HOOKS = [];
 export const addPostHook = (fn, replay = false) => { POST_HOOKS.push({ fn, replay }); };   // replay：老存档迁移时也拿全部明细跑一遍（只放纯计数的）
 export function replayHooks(s, rows) { for (const r of rows) for (const h of POST_HOOKS) if (h.replay) h.fn(s, r); }
 /** 设计79：明细只留最近 300 条给人看；同时记进 books、跑挂钩 */
 function record(s, row) { capAdd(s, 'ledger', (s.ledger = s.ledger || []), row); bookRow(s, row); for (const h of POST_HOOKS) h.fn(s, row); return row; }
-import BANKCFG from '../config/bank.json?v=9b53c882' with { type: 'json' };
+import BANKCFG from '../config/bank.json?v=e8f9c217' with { type: 'json' };
 const USE_CATS = BANKCFG.useCats;
 
 const bal = (s, w) => (w === 'company' ? s.company : w === 'offshore' ? (s.offshore || 0) : w === 'invest' ? (s.invest || 0) : s.cash);

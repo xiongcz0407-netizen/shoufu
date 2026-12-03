@@ -1,20 +1,20 @@
 // 地产（设计20 第二节 1）：拿地（挂牌竞价）→ 四证 → 开工 → 分 3 批预售（监管账户）→ 交房清算（增值税、土地增值税、所得税）；商业综合体可以持有收租
 // 不 import economy（economy 要用这里的 reValue 算身价）
-import { capAdd, capPush, capOf } from './cap.js?v=9b53c882';   // 设计79
-import { whyCushion } from './cashflow.js?v=9b53c882'; // V0.2.3 留够两个月工资
-import { credit } from './credit.js?v=9b53c882'; // V3-01 亲自拍板攒投入度
-import C from '../config/realestate.json?v=9b53c882' with { type: 'json' };
-import { pay, receive, canPay, canPayMust } from './ledger.js?v=9b53c882';
-import { payTaxItem, TAX, deduct as deductTax } from './companytax.js?v=9b53c882';   // 设计93：deductTax 挂钩
-import { addContract } from './contracts.js?v=9b53c882';
-import { staffFactor, establishment, fire, PAY } from './staff.js?v=9b53c882';
-import { addMsg, onAction } from './inbox.js?v=9b53c882';
-import { cityOpen, cityName as cityNm } from './cities.js?v=9b53c882';
-import { managerRevMult, holder, isSec } from './posts.js?v=9b53c882';
-import { MONTH_MS, monthIndex } from './gametime.js?v=9b53c882';
-import { gm } from './calib.js?v=9b53c882';
+import { capAdd, capPush, capOf } from './cap.js?v=e8f9c217';   // 设计79
+import { whyCushion } from './cashflow.js?v=e8f9c217'; // V0.2.3 留够两个月工资
+import { credit } from './credit.js?v=e8f9c217'; // V3-01 亲自拍板攒投入度
+import C from '../config/realestate.json?v=e8f9c217' with { type: 'json' };
+import { pay, receive, canPay, canPayMust } from './ledger.js?v=e8f9c217';
+import { payTaxItem, TAX, deduct as deductTax } from './companytax.js?v=e8f9c217';   // 设计93：deductTax 挂钩
+import { addContract } from './contracts.js?v=e8f9c217';
+import { staffFactor, establishment, fire, PAY } from './staff.js?v=e8f9c217';
+import { addMsg, onAction } from './inbox.js?v=e8f9c217';
+import { cityOpen, cityName as cityNm } from './cities.js?v=e8f9c217';
+import { managerRevMult, holder, isSec } from './posts.js?v=e8f9c217';
+import { MONTH_MS, monthIndex } from './gametime.js?v=e8f9c217';
+import { gm } from './calib.js?v=e8f9c217';
 export { C as RE_CFG };
-import ECO from '../config/economy.json?v=9b53c882' with { type: 'json' };
+import ECO from '../config/economy.json?v=e8f9c217' with { type: 'json' };
 /** 设计114：地产的经营加成（economy 挂进来，避免循环 import） */
 let reBonus = () => 0; export const setReBonusHook = (fn) => { reBonus = fn; };
 

@@ -1,19 +1,19 @@
 // 设计139 第六、八、九节（开发2）：资产页「车队」页签——没组建 / 组建后；组建弹框（名字、8 种颜色）；开季预算框（单位按钮）；车队页（倒计时、积分榜、套件、预算、历史、荣誉墙）；
 // 带秘书看比赛（选人、20 精力）；来应聘；开跑前 10 分钟首页提示。核心数据都从 core/f1api.js 拿（真核心 core/f1.js + 转接）
-import * as F from '../core/f1api.js?v=9b53c882';
-import * as FW from '../core/f1watch.js?v=9b53c882';
-import { F1_CREDIT } from '../config/f1tracks.js?v=9b53c882';
-import { SEC_BY_ID } from '../config/secretaries.js?v=9b53c882';
-import { energy } from '../core/manage.js?v=9b53c882';
-import { fmtMoney } from '../core/format.js?v=9b53c882';
-import { asset, hasAsset } from '../platform/assets.js?v=9b53c882';
-import { game } from '../game.js?v=9b53c882';
-import { now } from '../core/clock.js?v=9b53c882';
-import { h, openPanel, toast } from './dom.js?v=9b53c882';
-import { confirmBox } from './confirm.js?v=9b53c882';
-import { unitAmount } from './unitamt.js?v=9b53c882';
-import { playScene } from './scene.js?v=9b53c882';
-import { openLive, openResult, openAwards } from './f1live.js?v=9b53c882';
+import * as F from '../core/f1api.js?v=e8f9c217';
+import * as FW from '../core/f1watch.js?v=e8f9c217';
+import { F1_CREDIT } from '../config/f1tracks.js?v=e8f9c217';
+import { SEC_BY_ID } from '../config/secretaries.js?v=e8f9c217';
+import { energy } from '../core/manage.js?v=e8f9c217';
+import { fmtMoney } from '../core/format.js?v=e8f9c217';
+import { asset, hasAsset } from '../platform/assets.js?v=e8f9c217';
+import { game } from '../game.js?v=e8f9c217';
+import { now } from '../core/clock.js?v=e8f9c217';
+import { h, openPanel, toast } from './dom.js?v=e8f9c217';
+import { confirmBox } from './confirm.js?v=e8f9c217';
+import { unitAmount } from './unitamt.js?v=e8f9c217';
+import { playScene } from './scene.js?v=e8f9c217';
+import { openLive, openResult, openAwards } from './f1live.js?v=e8f9c217';
 
 /** 界面自己的记号（不放进核心的 s.f1）：notice 提示过哪场、res 弹过哪场结果、hire 来应聘播过 */
 export const ui = (s) => { const u = (s.f1ui = s.f1ui || {}); for (const k of ['notice', 'res']) u[k] = u[k] || {}; return u; };

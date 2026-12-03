@@ -1,13 +1,13 @@
 // 设计124（开发2）买满一只股票（每只最多 3%）时，秘书来告诉你「已经是 X 公司的大股东」：
 // 谁说：坐「投资经理」的秘书；没人坐就日程秘书（陪着你、没职位的那位）；都没有就系统消息。台词按 8 种性格（stocks.json hold.bigLines），不写排第几。
 // 一只股票只说一次（s.mkt.big[code]，卖掉再买满不再说）；走消息 + 弹框（界面从 s.mkt.bigPop 拿一次就清），不受「秘书只在看盘时间里说股票」限制。
-import * as SK from './stocks.js?v=9b53c882';
-import { capAdd } from './cap.js?v=9b53c882';
-import { addMsg } from './inbox.js?v=9b53c882';
-import { holder, isSec } from './posts.js?v=9b53c882';
-import { scheduler } from './agenda.js?v=9b53c882';
-import { SEC_BY_ID } from '../config/secretaries.js?v=9b53c882';
-import { v1Line } from './v1lines.js?v=9b53c882';   // 人物03：按人写的大股东台词
+import * as SK from './stocks.js?v=e8f9c217';
+import { capAdd } from './cap.js?v=e8f9c217';
+import { addMsg } from './inbox.js?v=e8f9c217';
+import { holder, isSec } from './posts.js?v=e8f9c217';
+import { scheduler } from './agenda.js?v=e8f9c217';
+import { SEC_BY_ID } from '../config/secretaries.js?v=e8f9c217';
+import { v1Line } from './v1lines.js?v=e8f9c217';   // 人物03：按人写的大股东台词
 
 const L = SK.HOLD.bigLines;
 /** 谁来说：投资经理（秘书）→ 日程秘书 → 没人（''） */

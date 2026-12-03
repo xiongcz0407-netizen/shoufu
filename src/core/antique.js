@@ -3,17 +3,17 @@
 // 拍卖：跟车同一个拍卖会（core/auction.js）；这里算古董成交的佣金和海外进口税、收藏顾问代拍提成
 // 私洽：达·芬奇 救世主只给大藏家（人脉 90 + 藏品 10 件），名额 1，等 30 分钟
 // 估价每小时随机走；再拍卖卖出扣 10% 佣金，赚了交 20%；算身价（估价），加眼光 + 人脉；不送人
-import { YEAR_MS } from './gametime.js?v=9b53c882'; // V0.2.10
-import { profitMul } from './calib.js?v=9b53c882'; // 设计38
-import CFG from '../config/antique.json?v=9b53c882' with { type: 'json' };
-import { pay, receive } from './ledger.js?v=9b53c882';
-import { addContract } from './contracts.js?v=9b53c882';
-import { premium, addAssetHook } from './assets.js?v=9b53c882';
-import { addAttrHook, bossAttrs, bossEff } from './boss.js?v=9b53c882';
-import { holder, isSec, attrs as secAttrs, OUT } from './posts.js?v=9b53c882';
-import { SEC_BY_ID } from '../config/secretaries.js?v=9b53c882';
-import { taxRec } from './fiscal.js?v=9b53c882';
-import { payerOfPost } from './fiscal.js?v=9b53c882';
+import { YEAR_MS } from './gametime.js?v=e8f9c217'; // V0.2.10
+import { profitMul } from './calib.js?v=e8f9c217'; // 设计38
+import CFG from '../config/antique.json?v=e8f9c217' with { type: 'json' };
+import { pay, receive } from './ledger.js?v=e8f9c217';
+import { addContract } from './contracts.js?v=e8f9c217';
+import { premium, addAssetHook } from './assets.js?v=e8f9c217';
+import { addAttrHook, bossAttrs, bossEff } from './boss.js?v=e8f9c217';
+import { holder, isSec, attrs as secAttrs, OUT } from './posts.js?v=e8f9c217';
+import { SEC_BY_ID } from '../config/secretaries.js?v=e8f9c217';
+import { taxRec } from './fiscal.js?v=e8f9c217';
+import { payerOfPost } from './fiscal.js?v=e8f9c217';
 
 export const ACFG = CFG;
 export const ITEMS = CFG.items.map((x) => ({ ...x, kind: 'antique' }));

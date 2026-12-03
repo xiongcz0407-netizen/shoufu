@@ -1,14 +1,14 @@
 // 培养（设计35 第八节）：选人 → 选课；付钱属性立刻加上（一句台词 + 飘字），可以「再上一节」或「上到 N」一次买多节
-import { SEC_BY_ID, ATTRS } from '../config/secretaries.js?v=9b53c882';
-import { GRAD_LINES } from '../config/courses.js?v=9b53c882';
-import * as T from '../core/training.js?v=9b53c882';
-import { fmtMoney } from '../core/format.js?v=9b53c882';
-import { asset, hasAsset } from '../platform/assets.js?v=9b53c882';
-import { now } from '../core/clock.js?v=9b53c882';
-import { game } from '../game.js?v=9b53c882';
-import { h, openPanel, toast } from './dom.js?v=9b53c882';
-import { effectsOf, diffOf } from '../core/secfx.js?v=9b53c882'; // 设计37 第三节：属性管什么
-import { upgradeBox } from './upgradebox.js?v=9b53c882';
+import { SEC_BY_ID, ATTRS } from '../config/secretaries.js?v=e8f9c217';
+import { GRAD_LINES } from '../config/courses.js?v=e8f9c217';
+import * as T from '../core/training.js?v=e8f9c217';
+import { fmtMoney } from '../core/format.js?v=e8f9c217';
+import { asset, hasAsset } from '../platform/assets.js?v=e8f9c217';
+import { now } from '../core/clock.js?v=e8f9c217';
+import { game } from '../game.js?v=e8f9c217';
+import { h, openPanel, toast } from './dom.js?v=e8f9c217';
+import { effectsOf, diffOf } from '../core/secfx.js?v=e8f9c217'; // 设计37 第三节：属性管什么
+import { upgradeBox } from './upgradebox.js?v=e8f9c217';
 
 const AN = Object.fromEntries(ATTRS.map((a) => [a.key, a.name]));
 const gainText = (g) => Object.entries(g).filter(([, v]) => v > 0).map(([k, v]) => `${AN[k]}+${v}`).join(' ');

@@ -1,9 +1,9 @@
 // 设计119 产业利润阶梯（开发1）：物流 / 科技 / 传媒 / 航天的每级基础净利、升级价、样子投资
 // 只用配置（不 import economy），economy / logistics / tech / media / aerospace 都能 import
-import LD from '../config/ladder.json?v=9b53c882' with { type: 'json' };
-import LG from '../config/logistics.json?v=9b53c882' with { type: 'json' };
-import T from '../config/tech.json?v=9b53c882' with { type: 'json' };
-import M from '../config/media.json?v=9b53c882' with { type: 'json' };
+import LD from '../config/ladder.json?v=e8f9c217' with { type: 'json' };
+import LG from '../config/logistics.json?v=e8f9c217' with { type: 'json' };
+import T from '../config/tech.json?v=e8f9c217' with { type: 'json' };
+import M from '../config/media.json?v=e8f9c217' with { type: 'json' };
 export { LD as LADDER_CFG };
 
 const lookAt = (cfg, level) => { let i = 0; cfg.looks.forEach((lv, k) => { if (level >= lv) i = k; }); return i; };

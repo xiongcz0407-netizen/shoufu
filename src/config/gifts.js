@@ -44,9 +44,9 @@ export const GIFTS = [
   { id: 'gift_40', name: '胶片相机', tier: 3, price: 5000, favor: 8 },   // 人物02 白若溪最喜欢
   { id: 'gift_41', name: '钻石耳骨夹', tier: 4, price: 150000, favor: 13 },   // 人物02 温语棠最喜欢的奢侈品
   { id: 'gift_42', name: '红宝石耳坠', tier: 4, price: 450000, favor: 15 },   // 人物02 白若溪最喜欢的奢侈品
-  { id: 'gift_43', name: '赛车模型', tier: 2, price: 1200, favor: 5 },   // 设计139b 宋糖糖最喜欢（图待出）
-  { id: 'gift_44', name: '粉色发带', tier: 1, price: 200, favor: 3 },   // 设计139b 宋糖糖最喜欢（图待出）
-  { id: 'gift_45', name: '红宝石发夹', tier: 4, price: 280000, favor: 14 },   // 设计139b 宋糖糖最喜欢的奢侈品（开发2 暂定，等设计定；图待出）
+  { id: 'gift_43', name: '赛车模型', tier: 2, price: 1200, favor: 5 },   // 设计139b 宋糖糖最喜欢
+  { id: 'gift_44', name: '粉色发带', tier: 1, price: 200, favor: 3 },   // 设计139b 宋糖糖最喜欢
+  { id: 'gift_45', name: '红宝石发夹', tier: 4, price: 280000, favor: 14 },   // 设计139b 宋糖糖最喜欢的奢侈品（开发2 暂定，等设计定）
 ];
 export const GIFT_BY_NAME = Object.fromEntries(GIFTS.map((g) => [g.name, g]));
 export const GIFT_BY_ID = Object.fromEntries(GIFTS.map((g) => [g.id, g]));

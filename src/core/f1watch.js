@@ -2,11 +2,11 @@
 // 剧情：设计/剧情/看比赛_<id>.json（人物04，story_sync 的 WATCH_LIB），怎么拼见文件的 _说明：
 //   赛前 pre[阶段]；赛后 post.result[结果] 一句 + post.stages[阶段] 一段；上海 / 摩纳哥 / 阿布扎比 / 冠军（锁定车队冠军那站，优先）用 special[站] 换掉赛前、赛后段；
 //   夜场 night[阶段 1～5]（0 按 1）open + mid + end 各一段，用过记存档、用完轮回（照出差）。{站} = 城市名
-import { whyEnergy, doEnergy } from './manage.js?v=9b53c882';
-import { isTraining } from './training.js?v=9b53c882';
-import { ensureSec, loveStage } from './secretary.js?v=9b53c882';
-import { WATCH_LIB } from '../config/story/index.js?v=9b53c882';
-import * as F from './f1api.js?v=9b53c882';
+import { whyEnergy, doEnergy } from './manage.js?v=e8f9c217';
+import { isTraining } from './training.js?v=e8f9c217';
+import { ensureSec, loveStage } from './secretary.js?v=e8f9c217';
+import { WATCH_LIB } from '../config/story/index.js?v=e8f9c217';
+import * as F from './f1api.js?v=e8f9c217';
 export const WATCH_ENERGY = 20;
 const w = (s) => { const x = (s.f1w = s.f1w || {}); x.go = x.go || {}; x.used = x.used || {}; return x; };
 export const keyOf = (season, n) => `${season}-${n}`;
