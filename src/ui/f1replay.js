@@ -1,15 +1,15 @@
 // 设计146 F1 重放（开发2）：本赛季已经跑完的站（车队页「重放上一场」、历史记录每站「重放」）；画面跟直播共用 mountRace，顶上标「重放」、倍速 ×1 / ×4 / ×16（放的时候能换），能中途关掉。
 // 每圈数据、结果都是核心现有的 F.laps / F.resultOf 按种子重算，不改存档：不加积分、不改积分榜、不发奖金、不播冠军剧情、不弹颁奖框。
 // 带秘书看重放：开始前选一位或不带；20 精力、赛前 / 赛后一段（这站真实结果 + 她现在的爱慕阶段）、夜场过夜，跟看直播一样；记在 s.f1w.rp，跟直播分开
-import * as F from '../core/f1api.js?v=46ac9333';
-import * as FW from '../core/f1watch.js?v=46ac9333';
-import { energy } from '../core/manage.js?v=46ac9333';
-import { SEC_BY_ID } from '../config/secretaries.js?v=46ac9333';
-import { game } from '../game.js?v=46ac9333';
-import { now } from '../core/clock.js?v=46ac9333';
-import { h, openPanel, toast } from './dom.js?v=46ac9333';
-import { openFull } from './shell.js?v=46ac9333';
-import { mountRace, openResult, playWatch } from './f1live.js?v=46ac9333';
+import * as F from '../core/f1api.js?v=1bb4bdce';
+import * as FW from '../core/f1watch.js?v=1bb4bdce';
+import { energy } from '../core/manage.js?v=1bb4bdce';
+import { SEC_BY_ID } from '../config/secretaries.js?v=1bb4bdce';
+import { game } from '../game.js?v=1bb4bdce';
+import { now } from '../core/clock.js?v=1bb4bdce';
+import { h, openPanel, toast } from './dom.js?v=1bb4bdce';
+import { openFull } from './shell.js?v=1bb4bdce';
+import { mountRace, openResult, playWatch } from './f1live.js?v=1bb4bdce';
 
 export const SPEEDS = [1, 4, 16];
 const secName = (id) => (SEC_BY_ID[id] ? SEC_BY_ID[id].name : id);

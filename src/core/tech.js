@@ -1,17 +1,17 @@
 // 科技（设计20 第二节 3）：产品项目（立项 → 研发 → 上线 → S 曲线 → 止损）、研发费用加计扣除 100%、软件即征即退、联动管理效率 +3%
 // 不 import economy
-import { whyCushion } from './cashflow.js?v=46ac9333'; // V0.2.3 留够两个月工资
-import T from '../config/tech.json?v=46ac9333' with { type: 'json' };
-import { headCap, gm } from './calib.js?v=46ac9333';
-import { pay, receive, canPay } from './ledger.js?v=46ac9333';
-import { holder, isSec, attrs } from './posts.js?v=46ac9333';
-import { bossAttrs, bossEff } from './boss.js?v=46ac9333';
-import { lookOf, establishment, wage, PAY, onDuty } from './staff.js?v=46ac9333';
-import { MONTH_MS, monthIndex } from './gametime.js?v=46ac9333';
-import { addLoadFix } from './loadfix.js?v=46ac9333';   // 设计109：老存档补收购团队
-import { RIVALS } from '../config/rivals.js?v=46ac9333';
-import { addMsg } from './inbox.js?v=46ac9333';
-import * as LD from './ladder.js?v=46ac9333'; // 设计119
+import { whyCushion } from './cashflow.js?v=1bb4bdce'; // V0.2.3 留够两个月工资
+import T from '../config/tech.json?v=1bb4bdce' with { type: 'json' };
+import { headCap, gm } from './calib.js?v=1bb4bdce';
+import { pay, receive, canPay } from './ledger.js?v=1bb4bdce';
+import { holder, isSec, attrs } from './posts.js?v=1bb4bdce';
+import { bossAttrs, bossEff } from './boss.js?v=1bb4bdce';
+import { lookOf, establishment, wage, PAY, onDuty } from './staff.js?v=1bb4bdce';
+import { MONTH_MS, monthIndex } from './gametime.js?v=1bb4bdce';
+import { addLoadFix } from './loadfix.js?v=1bb4bdce';   // 设计109：老存档补收购团队
+import { RIVALS } from '../config/rivals.js?v=1bb4bdce';
+import { addMsg } from './inbox.js?v=1bb4bdce';
+import * as LD from './ladder.js?v=1bb4bdce'; // 设计119
 export { T as TECH_CFG };
 
 const MIN = 60e3; const MONTH_SEC = MONTH_MS / 1000;

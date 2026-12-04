@@ -1,7 +1,7 @@
 // 开局起名：老板名字 + 公司名（默认「XX商贸有限公司」，XX = 名字前两个字）
-import { game } from '../game.js?v=46ac9333';
-import { h } from './dom.js?v=46ac9333';
-import { asset, hasAsset } from '../platform/assets.js?v=46ac9333';
+import { game } from '../game.js?v=1bb4bdce';
+import { h } from './dom.js?v=1bb4bdce';
+import { asset, hasAsset } from '../platform/assets.js?v=1bb4bdce';
 
 // 默认公司名：名字去掉姓（「陈志远」→「志远」）；两个字的用全名；没填用「鸿运」
 export function defaultCompany(boss) {

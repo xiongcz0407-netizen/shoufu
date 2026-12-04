@@ -1,15 +1,15 @@
 // 设计139 第六、八节（开发2）：直播画面（学 F1 Manager 的 2D）——上半屏赛道线 + 22 个点，下半屏名次表；单站结果；赛季颁奖框（冠军那年先播冠军剧情）。
 // 结果开跑时核心就按种子算好（F.resultOf），每圈数据用 F.laps 算；直播只按实时放出来：没有倍速、没有跳过。设计146 重放在 ui/f1replay.js（共用 mountRace）
-import * as F from '../core/f1api.js?v=46ac9333';
-import * as FW from '../core/f1watch.js?v=46ac9333';
-import * as G from '../core/f1geo.js?v=46ac9333';
-import { SEC_BY_ID } from '../config/secretaries.js?v=46ac9333';
-import { asset, hasAsset } from '../platform/assets.js?v=46ac9333';
-import { game } from '../game.js?v=46ac9333';
-import { now } from '../core/clock.js?v=46ac9333';
-import { h, openPanel } from './dom.js?v=46ac9333';
-import { openFull } from './shell.js?v=46ac9333';
-import { playScene } from './scene.js?v=46ac9333';
+import * as F from '../core/f1api.js?v=1bb4bdce';
+import * as FW from '../core/f1watch.js?v=1bb4bdce';
+import * as G from '../core/f1geo.js?v=1bb4bdce';
+import { SEC_BY_ID } from '../config/secretaries.js?v=1bb4bdce';
+import { asset, hasAsset } from '../platform/assets.js?v=1bb4bdce';
+import { game } from '../game.js?v=1bb4bdce';
+import { now } from '../core/clock.js?v=1bb4bdce';
+import { h, openPanel } from './dom.js?v=1bb4bdce';
+import { openFull } from './shell.js?v=1bb4bdce';
+import { playScene } from './scene.js?v=1bb4bdce';
 
 const ui = (s) => { const u = (s.f1ui = s.f1ui || {}); for (const k of ['notice', 'res']) u[k] = u[k] || {}; return u; };
 const yi = (v) => (Math.abs(v) >= 1e8 ? `${+(v / 1e8).toFixed(2)} 亿` : `¥${Math.round(v).toLocaleString('zh-CN')}`);
@@ -18,20 +18,33 @@ const TYRE = { S: '软', M: '中', H: '硬', I: '雨', W: '全雨' };
 
 /** 这一刻的比赛状态（纯计算，测试也用）。名次表照上一圈过线时的名次和差距（像计时塔），地图上的点照插值连续走。r = F.raceView：领头的人每 lapMs 跑一圈；每辆车 = 圈数 + 这圈进度 − 差第一的秒数 ÷ 一圈的秒数（差距在上一圈、这一圈的结束之间插值）。
  *  rows[{ car, code, name, teamName, c1, me, pos, prog, out, gap, int, tyre, pits }]，lap 第几圈，sc 安全车，done 跑完（照 r.order） */
-export function snapshot(r, t) {
+/** 设计148：每圈的「车 → 在这一圈名单里第几个」查表，算一次缓存在 r 上（每帧不用 indexOf） */
+const ixOf = (r) => r._ix || (r._ix = r.frames.map((f) => { const m = new Map(); f.order.forEach((c, i) => m.set(c, i)); return m; }));
+/** 设计148 轻量版：只算这一刻每辆车在赛道上的位置（prog = 圈数 + 这圈进度，退赛的停在退赛那圈）和退没退赛；requestAnimationFrame 每帧调。snapshot 也用它，两边一样 */
+export function carProgs(r, t) {
   const L = r.laps; const e = t - r.at; const before = e < 0; const done = t >= r.end;
   const lap = before ? 1 : done ? L : Math.min(L, Math.floor(e / r.lapMs) + 1); const frac = before || done ? (done ? 1 : 0) : (e % r.lapMs) / r.lapMs;
+  const fr = r.frames; const IX = ixOf(r); const cur = lap - 1, prev = lap >= 2 ? lap - 2 : -1;
+  const at = (k, c, key) => { if (k < 0 || !fr[k]) return null; const i = IX[k].get(c); return i == null ? null : fr[k][key][i]; };
+  const grid = IX[0];   // 第 1 圈结束的名次当发车顺序（排位）
+  const out = new Array(r.cars.length);
+  for (let j = 0; j < r.cars.length; j++) {
+    const c = r.cars[j]; const outLap = c.outLap || 0; const gone = !!(outLap && (done || outLap <= lap - 1 || (outLap === lap && frac >= 1)));
+    let prog;
+    if (done) prog = L; else if (before) prog = -(grid.get(c.car) || 0) * 0.004;
+    else if (gone) { const gl = outLap >= 2 ? at(outLap - 2, c.car, 'gap') || 0 : 0; prog = outLap - 1 - gl / r.lapSec; }
+    else { const g0 = prev >= 0 ? at(prev, c.car, 'gap') : (grid.get(c.car) || 0) * 0.25; const g1 = at(cur, c.car, 'gap'); const a = g0 == null ? 0 : g0; const b = g1 == null ? a : g1; prog = lap - 1 + frac - (a + (b - a) * frac) / r.lapSec; }
+    out[j] = { car: c.car, code: c.code, prog, out: gone };
+  }
+  return { lap, frac, before, done, cars: out };
+}
+export function snapshot(r, t) {
+  const P = carProgs(r, t); const { lap, before, done } = P; const L = r.laps;
   const fr = r.frames; const cur = fr[lap - 1]; const prev = lap >= 2 ? fr[lap - 2] : null;
   const at = (F_, c, k) => { if (!F_) return null; const i = F_.order.indexOf(c); return i < 0 ? null : F_[k][i]; };
-  const grid = fr[0].order;   // 第 1 圈结束的名次当发车顺序（排位）
-  const rows = r.cars.map((c) => {
-    const outLap = c.outLap || 0; const gone = outLap && (done || outLap <= lap - 1 || (outLap === lap && frac >= 1));
-    const g0 = prev ? (at(prev, c.car, 'gap') ?? at(prev, c.car, 'gap')) : grid.indexOf(c.car) * 0.25; const g1 = at(cur, c.car, 'gap');
-    let prog;
-    if (done) prog = L; else if (before) prog = -grid.indexOf(c.car) * 0.004;
-    else if (gone) { const gl = outLap >= 2 ? at(fr[outLap - 2], c.car, 'gap') || 0 : 0; prog = outLap - 1 - gl / r.lapSec; }
-    else { const a = g0 == null ? 0 : g0; const b = g1 == null ? a : g1; prog = lap - 1 + frac - (a + (b - a) * frac) / r.lapSec; }
-    const Fp = prev || cur; return { car: c.car, code: c.code, name: c.name, teamName: c.teamName, c1: c.c1, me: c.me, prog, out: !!gone, gLead: prev ? at(prev, c.car, 'gap') : null, tyre: (prev ? at(prev, c.car, 'tyre') : at(cur, c.car, 'tyre')) || 'M', pits: prev ? at(prev, c.car, 'pits') || 0 : 0 };
+  const rows = r.cars.map((c, j) => {
+    const { prog, out: gone } = P.cars[j];
+    return { car: c.car, code: c.code, name: c.name, teamName: c.teamName, c1: c.c1, me: c.me, prog, out: !!gone, gLead: prev ? at(prev, c.car, 'gap') : null, tyre: (prev ? at(prev, c.car, 'tyre') : at(cur, c.car, 'tyre')) || 'M', pits: prev ? at(prev, c.car, 'pits') || 0 : 0 };
   });
   if (done) { const ix = Object.fromEntries(r.order.map((c, i) => [c, i])); rows.sort((a, b) => ix[a.car] - ix[b.car]); }
   else { const ord = (prev || fr[0]).order; const ix = Object.fromEntries(ord.map((c, i) => [c, i])); rows.sort((a, b) => (a.out - b.out) || ((prev ? ix[a.car] - ix[b.car] : b.prog - a.prog))); }   // 名次表按上一圈过线的名次（像计时塔），点在地图上照插值走
@@ -85,24 +98,36 @@ export function mountRace(p, s, n, { clock, onDone, r: r0 = null, top = '' }) {
     }
     tbl.style.height = `${r.cars.length * RH}px`; return true;
   };
+  // 设计148：名次表、圈数、提示 250 毫秒刷一次；车点用 requestAnimationFrame 每帧挪（只改 22 个 transform）；面板关了 / 页面不在前台就停
+  let raf = 0, iv = 0;
+  const stopAll = () => { clearInterval(iv); cancelAnimationFrame(raf); raf = 0; document.removeEventListener('visibilitychange', onVis); };
+  const draw = () => {
+    raf = 0; if (!p.body.isConnected) { stopAll(); return; } if (!r || document.hidden) return;
+    const P = carProgs(r, clock());
+    for (const x of P.cars) { const d = dots[x.code]; const [px, py] = G.pointAt(r.track, x.prog); d.setAttribute('transform', `translate(${px.toFixed(2)},${py.toFixed(2)})`); if (d._out !== x.out) { d._out = x.out; d.classList.toggle('out', x.out); } }
+    if (!shown) raf = requestAnimationFrame(draw);
+  };
+  const kick = () => { if (!raf && !document.hidden && p.body.isConnected) raf = requestAnimationFrame(draw); };
+  function onVis() { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else kick(); }
+  document.addEventListener('visibilitychange', onVis);
   const frame = () => {
-    if (!p.body.isConnected) { clearInterval(iv); return; }
+    if (!p.body.isConnected) { stopAll(); return; }
     const t = clock(); if (!r && !build()) { const pre = p.body.querySelector('.f1-pre'); pre.style.display = ''; pre.textContent = `还有 ${Math.max(1, Math.ceil((m.at - t) / 60e3))} 分钟开跑（${new Date(m.at).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}）`; p.body.querySelector('.f1-lap').textContent = '还没开跑'; return; }
+    kick();
     const S = snapshot(r, t);
     p.body.querySelector('.f1-lap').textContent = `第 ${S.lap} / ${S.laps} 圈`; p.body.querySelector('.f1-pre').style.display = 'none';
     if (S.lap !== lastLap) { lastLap = S.lap; const ev = eventsAt(r, S.lap); const name = (c) => r.cars[c].code; const x = ev.find((e) => e.type === 'dnf') || ev.find((e) => e.type === 'sc') || ev.find((e) => e.type === 'pit' && r.cars[e.car].me) || ev.find((e) => e.type === 'pit') || ev.find((e) => e.type === 'rain');
       if (x) { lastAlert = x.type === 'dnf' ? `${name(x.car)} 退赛` : x.type === 'sc' ? '安全车出动' : x.type === 'rain' ? '下雨了，全换雨胎' : `${name(x.car)} 进站`; alertUntil = now() + 6000; } }
     const ae = p.body.querySelector('.f1-alert'); ae.textContent = S.sc ? '安全车' : now() < alertUntil ? lastAlert : ''; ae.classList.toggle('sc', S.sc);
     for (const x of S.rows) {
-      const [px, py] = G.pointAt(r.track, x.prog); const d = dots[x.code]; d.setAttribute('transform', `translate(${px.toFixed(2)},${py.toFixed(2)})`); d.classList.toggle('out', !!x.out);
-      const e = rowsEl[x.code]; e.style.transform = `translateY(${(x.pos - 1) * RH}px)`; e.classList.toggle('out', !!x.out);
+      const e = rowsEl[x.code]; const tf = `translateY(${(x.pos - 1) * RH}px)`; if (e.style.transform !== tf) e.style.transform = tf; e.classList.toggle('out', !!x.out);
       const html = `<em>${x.pos}</em><span><i></i>${x.code}<small>${x.me ? x.name : x.teamName}</small></span><b>${x.int}</b><b>${x.gap}</b><span class="ty ${x.tyre}">${TYRE[x.tyre] || x.tyre}</span><span>${x.pits}</span>`;
       if (e.innerHTML !== html) e.innerHTML = html;
     }
-    if (S.done && !shown) { shown = true; clearInterval(iv); setTimeout(() => onDone && onDone(), 600); }
+    if (S.done && !shown) { draw(); shown = true; clearInterval(iv); cancelAnimationFrame(raf); raf = 0; document.removeEventListener('visibilitychange', onVis); setTimeout(() => onDone && onDone(), 600); }
   };
-  const iv = setInterval(frame, 250); frame();
-  return { stop: () => clearInterval(iv) };
+  iv = setInterval(frame, 250); frame();
+  return { stop: stopAll };
 }
 
 // ---------- 单站结果 ----------
@@ -152,6 +177,6 @@ export async function openAwards(done) {
     <div class="f1-brow"><span>这个赛季花在套件上</span><b class="neg">${yi(a.spent)}</b></div>${a.refund >= 0.01 ? `<div class="f1-brow"><span>没花完的预算退回</span><b>${yi(a.refund)}</b></div>` : ''}
     <div class="f1-brow"><span>这个赛季个人现金</span><b class="${sum >= 0 ? 'pos' : 'neg'}">${sum >= 0 ? '+' : ''}${yi(sum)}</b></div><div class="tr-gain">奖金 + 赞助 − 花费。车队估值 ${yi(F.teamValue())}（入场费）。</div>
     <button class="btn gold big f1-nx" style="width:100%">下一页：第 ${a.no + 1} 赛季预算</button>`;
-  p.body.querySelector('.f1-nx').onclick = () => { p.close(); import('./f1.js?v=46ac9333').then((u) => u.openBudget(done)); };
+  p.body.querySelector('.f1-nx').onclick = () => { p.close(); import('./f1.js?v=1bb4bdce').then((u) => u.openBudget(done)); };
   return p;
 }

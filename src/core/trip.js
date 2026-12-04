@@ -1,22 +1,22 @@
 // V3-03 出差（设计33 第四之三节）：日程里的「去 X 签约 / 看地 / 见投资人 / 考察」，占 1～3 个游戏日
 // 出发前选带谁 → 交通（私人飞机 / 头等舱）、住（自己的房子 / 地标酒店 / 按档次订一间套房）→ 白天办事（她的属性 + 你的选择）→ 晚上 → 过夜剧情（按爱慕阶段拼片段）→ 早上收尾
 // 存档 s.trip = { rec: { 秘书id: { n, cities: [] } }, n }；片段用过的记 s.storyUsed（core/storylib.js）
-import C from '../config/trips.json?v=46ac9333' with { type: 'json' };
-import { SEC_BY_ID } from '../config/secretaries.js?v=46ac9333';
-import { ITEM } from './assets.js?v=46ac9333';
-import { rideId, nameOf } from './ride.js?v=46ac9333'; // 设计71 座驾
-import { LM, mine as lmMine } from './landmark.js?v=46ac9333';
-import { attrs } from './posts.js?v=46ac9333';
-import { ensureSec, loveStage } from './secretary.js?v=46ac9333';
-import { addFavor, addLove } from './affection.js?v=46ac9333';
-import { pay } from './ledger.js?v=46ac9333';
-import { markUsed } from './rentbusy.js?v=46ac9333';
-import { addFx, isShop } from './manage.js?v=46ac9333';
-import { isTraining } from './training.js?v=46ac9333';
-import { isScouting } from './busy.js?v=46ac9333';
-import * as AG from './agenda.js?v=46ac9333';
-import * as SL from './storylib.js?v=46ac9333';
-import * as STY from './styles.js?v=46ac9333'; // V3-05 出差按场合换衣服
+import C from '../config/trips.json?v=1bb4bdce' with { type: 'json' };
+import { SEC_BY_ID } from '../config/secretaries.js?v=1bb4bdce';
+import { ITEM } from './assets.js?v=1bb4bdce';
+import { rideId, nameOf } from './ride.js?v=1bb4bdce'; // 设计71 座驾
+import { LM, mine as lmMine } from './landmark.js?v=1bb4bdce';
+import { attrs } from './posts.js?v=1bb4bdce';
+import { ensureSec, loveStage } from './secretary.js?v=1bb4bdce';
+import { addFavor, addLove } from './affection.js?v=1bb4bdce';
+import { pay } from './ledger.js?v=1bb4bdce';
+import { markUsed } from './rentbusy.js?v=1bb4bdce';
+import { addFx, isShop } from './manage.js?v=1bb4bdce';
+import { isTraining } from './training.js?v=1bb4bdce';
+import { isScouting } from './busy.js?v=1bb4bdce';
+import * as AG from './agenda.js?v=1bb4bdce';
+import * as SL from './storylib.js?v=1bb4bdce';
+import * as STY from './styles.js?v=1bb4bdce'; // V3-05 出差按场合换衣服
 export { C as TRIP_CFG };
 
 const pick = (a, r) => a[Math.floor(r() * a.length)];

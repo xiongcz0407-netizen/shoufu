@@ -2,12 +2,12 @@
 // 剧情：设计/剧情/看比赛_<id>.json（人物04，story_sync 的 WATCH_LIB），怎么拼见文件的 _说明：
 //   赛前 pre[阶段]；赛后 post.result[结果] 一句 + post.stages[阶段] 一段；上海 / 摩纳哥 / 阿布扎比 / 冠军（锁定车队冠军那站，优先）用 special[站] 换掉赛前、赛后段；
 //   夜场 night[阶段 1～5]（0 按 1）open + mid + end 各一段，用过记存档、用完轮回（照出差）。{站} = 城市名
-import { whyEnergy, doEnergy } from './manage.js?v=46ac9333';
-import { isTraining } from './training.js?v=46ac9333';
-import { ensureSec, loveStage } from './secretary.js?v=46ac9333';
-import { addFavor, addLove } from './affection.js?v=46ac9333';
-import { WATCH_LIB } from '../config/story/index.js?v=46ac9333';
-import * as F from './f1api.js?v=46ac9333';
+import { whyEnergy, doEnergy } from './manage.js?v=1bb4bdce';
+import { isTraining } from './training.js?v=1bb4bdce';
+import { ensureSec, loveStage } from './secretary.js?v=1bb4bdce';
+import { addFavor, addLove } from './affection.js?v=1bb4bdce';
+import { WATCH_LIB } from '../config/story/index.js?v=1bb4bdce';
+import * as F from './f1api.js?v=1bb4bdce';
 export const WATCH_ENERGY = 20;
 const w = (s) => { const x = (s.f1w = s.f1w || {}); x.go = x.go || {}; x.used = x.used || {}; x.rp = x.rp || {}; return x; };
 /** 带秘书看一场（直播、重放一样）加多少好感 / 爱慕：设计还没定，现在都是 0；改这里两边一起变 */

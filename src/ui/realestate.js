@@ -1,27 +1,27 @@
 // 地产详情（公司 → 产业 → 地产，全屏）：土地市场 | 我的项目 | 持有物业；举牌在底部抽屉
-import { openNegotiate } from './negotiate.js?v=46ac9333'; // V2-07 谈地（开发2 的谈判）
-import { bigBonus } from '../core/manage.js?v=46ac9333';
-import * as RE from '../core/realestate.js?v=46ac9333';
-import * as ST from '../core/staff.js?v=46ac9333';
-import * as PO from '../core/posts.js?v=46ac9333';
-import { SEC_BY_ID } from '../config/secretaries.js?v=46ac9333';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=46ac9333';
-import { now } from '../core/clock.js?v=46ac9333';
-import { game } from '../game.js?v=46ac9333';
-import { h, openPanel, toast, liveRender } from './dom.js?v=46ac9333';
-import { openFull } from './shell.js?v=46ac9333';
-import { openHire, cityRows, bindCityRows, okToSpend } from './company.js?v=46ac9333';
-import { LOCK_WHY } from '../core/cashflow.js?v=46ac9333';   // 设计112
-import { CITY_IDS } from '../core/cities.js?v=46ac9333';   // 设计92 小修：城市分公司（N/7）
-import { openPost } from './posts.js?v=46ac9333';
-import { asset, hasAsset } from '../platform/assets.js?v=46ac9333';
-import { MONTH_MS } from '../core/gametime.js?v=46ac9333';
-import { gm } from '../core/calib.js?v=46ac9333';
-import * as LMK from '../core/landmark.js?v=46ac9333'; // 设计130：持有物业也列地标
-import { goLandmark } from './landmark.js?v=46ac9333';
-import { hint } from './guide.js?v=46ac9333';
-import { hintLater } from './guide2.js?v=46ac9333';
-import { confirmBox } from './confirm.js?v=46ac9333'; // 设计143 上限超了先问
+import { openNegotiate } from './negotiate.js?v=1bb4bdce'; // V2-07 谈地（开发2 的谈判）
+import { bigBonus } from '../core/manage.js?v=1bb4bdce';
+import * as RE from '../core/realestate.js?v=1bb4bdce';
+import * as ST from '../core/staff.js?v=1bb4bdce';
+import * as PO from '../core/posts.js?v=1bb4bdce';
+import { SEC_BY_ID } from '../config/secretaries.js?v=1bb4bdce';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=1bb4bdce';
+import { now } from '../core/clock.js?v=1bb4bdce';
+import { game } from '../game.js?v=1bb4bdce';
+import { h, openPanel, toast, liveRender } from './dom.js?v=1bb4bdce';
+import { openFull } from './shell.js?v=1bb4bdce';
+import { openHire, cityRows, bindCityRows, okToSpend } from './company.js?v=1bb4bdce';
+import { LOCK_WHY } from '../core/cashflow.js?v=1bb4bdce';   // 设计112
+import { CITY_IDS } from '../core/cities.js?v=1bb4bdce';   // 设计92 小修：城市分公司（N/7）
+import { openPost } from './posts.js?v=1bb4bdce';
+import { asset, hasAsset } from '../platform/assets.js?v=1bb4bdce';
+import { MONTH_MS } from '../core/gametime.js?v=1bb4bdce';
+import { gm } from '../core/calib.js?v=1bb4bdce';
+import * as LMK from '../core/landmark.js?v=1bb4bdce'; // 设计130：持有物业也列地标
+import { goLandmark } from './landmark.js?v=1bb4bdce';
+import { hint } from './guide.js?v=1bb4bdce';
+import { hintLater } from './guide2.js?v=1bb4bdce';
+import { confirmBox } from './confirm.js?v=1bb4bdce'; // 设计143 上限超了先问
 
 const C = RE.RE_CFG;
 const city = (k) => C.cities[k].name;
@@ -142,7 +142,7 @@ function projects(body, s, t) {
       ${R ? `<div class="tr-gain">清算：销售额 ${wan(R.sales)}，增值税 ${wan(R.vat)}，附加 ${wan(R.surcharge)}，土地增值税 ${R.latExempt ? '免征（普通住宅增值率 ≤ 20%，预征的退回）' : `${wan(R.lat)}（增值率 ${Math.round(R.latRatio * 100)}%，税率 ${Math.round(R.latRate * 100)}%）`}，所得税约 ${wan(R.citEst)}（进本季度）<br><b class="${R.net >= 0 ? 'pos' : 'neg'}">净赚约 ${wan(R.net)}（${(R.net / R.sales * 100).toFixed(1)}%）</b></div>` : ''}
       ${act}</div>`);
     const st = c.querySelector('.start'); if (st && p.type === 'residential') st.onclick = () => openPosition(p.id); /* V2-09 住宅开工先定位 */ else if (st) st.onclick = async () => { if (!(await okToSpend(game.state, Math.round(p.build * C.buildPrepay), `${p.name}开工预付`))) return; /* 设计112 */ const r = RE.startBuild(game.state, p.id, now()); if (!r.ok) toast(r.why); else { toast(`开工了，${RE.buildMonths(p)} 个游戏月竣工${C.types[p.type].canHold ? '' : `，满 ${gm(C.time.presaleFrom)} 个月开盘`}`); game.changed(); game.save(); } };
-    const se = c.querySelector('.sell'); if (se) se.onclick = () => { RE.chooseHold(game.state, p.id, false, now()); game.changed(); game.save(); };
+    const se = c.querySelector('.sell'); if (se) se.onclick = () => { const r = RE.chooseHold(game.state, p.id, false, now()); if (r.asked) toast('开盘定价、营销方案去消息中心定（没定的话停在这一步）', 2800); /* 设计147 */ game.changed(); game.save(); };
     const ho = c.querySelector('.hold'); if (ho) ho.onclick = () => { RE.chooseHold(game.state, p.id, true, now()); toast('转为持有，每个游戏月收租'); seg = 'held'; game.changed(); game.save(); };
     body.appendChild(c);
   }

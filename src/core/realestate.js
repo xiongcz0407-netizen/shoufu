@@ -1,20 +1,21 @@
 // 地产（设计20 第二节 1）：拿地（挂牌竞价）→ 四证 → 开工 → 分 3 批预售（监管账户）→ 交房清算（增值税、土地增值税、所得税）；商业综合体可以持有收租
 // 不 import economy（economy 要用这里的 reValue 算身价）
-import { capAdd, capPush, capOf } from './cap.js?v=46ac9333';   // 设计79
-import { whyCushion } from './cashflow.js?v=46ac9333'; // V0.2.3 留够两个月工资
-import { credit } from './credit.js?v=46ac9333'; // V3-01 亲自拍板攒投入度
-import C from '../config/realestate.json?v=46ac9333' with { type: 'json' };
-import { pay, receive, canPay, canPayMust } from './ledger.js?v=46ac9333';
-import { payTaxItem, TAX, deduct as deductTax } from './companytax.js?v=46ac9333';   // 设计93：deductTax 挂钩
-import { addContract } from './contracts.js?v=46ac9333';
-import { staffFactor, establishment, fire, PAY } from './staff.js?v=46ac9333';
-import { addMsg, onAction } from './inbox.js?v=46ac9333';
-import { cityOpen, cityName as cityNm } from './cities.js?v=46ac9333';
-import { managerRevMult, holder, isSec } from './posts.js?v=46ac9333';
-import { MONTH_MS, monthIndex } from './gametime.js?v=46ac9333';
-import { gm } from './calib.js?v=46ac9333';
+import { capAdd, capPush, capOf } from './cap.js?v=1bb4bdce';   // 设计79
+import { whyCushion } from './cashflow.js?v=1bb4bdce'; // V0.2.3 留够两个月工资
+import { credit } from './credit.js?v=1bb4bdce'; // V3-01 亲自拍板攒投入度
+import C from '../config/realestate.json?v=1bb4bdce' with { type: 'json' };
+import { pay, receive, canPay, canPayMust } from './ledger.js?v=1bb4bdce';
+import { payTaxItem, TAX, deduct as deductTax } from './companytax.js?v=1bb4bdce';   // 设计93：deductTax 挂钩
+import { addContract } from './contracts.js?v=1bb4bdce';
+import { staffFactor, establishment, fire, PAY } from './staff.js?v=1bb4bdce';
+import { addMsg, onAction } from './inbox.js?v=1bb4bdce';
+import { addLoadFix } from './loadfix.js?v=1bb4bdce'; // 设计147
+import { cityOpen, cityName as cityNm } from './cities.js?v=1bb4bdce';
+import { managerRevMult, holder, isSec } from './posts.js?v=1bb4bdce';
+import { MONTH_MS, monthIndex } from './gametime.js?v=1bb4bdce';
+import { gm } from './calib.js?v=1bb4bdce';
 export { C as RE_CFG };
-import ECO from '../config/economy.json?v=46ac9333' with { type: 'json' };
+import ECO from '../config/economy.json?v=1bb4bdce' with { type: 'json' };
 /** 设计114：地产的经营加成（economy 挂进来，避免循环 import） */
 let reBonus = () => 0; export const setReBonusHook = (fn) => { reBonus = fn; };
 
@@ -180,7 +181,7 @@ export function startBuild(s, id, t, pos = null) {
   const pre = Math.round(p.build * C.buildPrepay);
   const ct = addContract(s, { prefix: 'SG', kind: 'build', title: '建设工程施工合同（总包）', parties: [['发包人', s.companyName || '我的公司'], ['承包人', '中建某局（总包）']], subject: `${p.name} ${p.gfa} ㎡`, rows: [['建安工程款（含 9% 增值税）', p.build], ['开工预付', pre], ['竣工结算付', p.build - pre]], total: p.build, wallet: 'company' }, t);
   pay(s, { wallet: 'company', cat: 'construction', amount: pre, party: '总包', ref: ct.no, by: by(s), note: `地产 ${p.name} 开工预付 50%` }, t);
-  askDecisions(s, p, t);
+  askDecisions(s, p, t); /* 设计147：商业综合体开工不问定价 / 营销，竣工选卖再问 */
   p.paidBuild = pre; p.stage = 'build'; p.buildEnd = t + buildMonths(p) * MONTH_MS; p.batchAt = C.types[p.type].canHold ? 0 : t + gm(C.time.presaleFrom) * MONTH_MS; p.at = nextAt(p); p.buildContract = ct.no;
   return { ok: true };
 }
@@ -189,7 +190,8 @@ export function chooseHold(s, id, hold, t) {
   const p = re(s).projects.find((x) => x.id === id); if (!p || p.stage !== 'built') return { ok: false, why: '现在不能选' };
   if (hold && !C.types[p.type].canHold) return { ok: false, why: '住宅不做持有' };
   if (hold) { p.stage = 'held'; p.value = Math.round(totalInvest(p) * C.hold.valueK); p.heldAt = t; syncTeams(s); return { ok: true }; }
-  p.stage = 'presale'; p.batchAt = t + gm(C.time.batchGap) * MONTH_MS; p.at = nextAt(p); return { ok: true };
+  askPriceMkt(s, p, t); // 设计147：选卖才问开盘定价、营销（已定过的不再问；没拍板工程停在这一步）
+  p.stage = 'presale'; p.batchAt = t + gm(C.time.batchGap) * MONTH_MS; p.at = nextAt(p); return { ok: true, asked: (p.pend || []).filter((x) => x.kind === 'price' || x.kind === 'mkt').length };
 }
 
 /** 一批开盘：去化率 = 冷热 × 在岗 / 编制 × 经理加成（+ 娱乐传媒宣发，2-05） */
@@ -338,19 +340,38 @@ function setPos(s, p, pos, t) {
   if (p.type !== 'residential') return;
   const k = D.pos[pos] ? pos : D.defaults.pos; p.dec.pos = k; p.build = Math.round(p.build * D.pos[k].build);
 }
-/** 开工时问开盘定价、营销（V0.2.3：不选项目就停在这一步） */
+/** 开工时：住宅问开盘定价、营销（V0.2.3：不选项目就停在这一步）；商业综合体不问（设计147，竣工选卖时 askPriceMkt）；建设期事件照旧 */
 function askDecisions(s, p, t) {
   p.dec = p.dec || {}; p.pend = p.pend || [];
+  if (!C.types[p.type].canHold) askPriceMkt(s, p, t);
+  // 建设期事件：开工后某个时候来一次（概率 eventP）
+  const evs = Object.entries(D.events).filter(([, e]) => e.stage === 'build');
+  const r = rng(p.id * 7919 + (s.createdAt % 1e9)); if (r() < D.eventP && evs.length) { p.evId = evs[Math.floor(r() * evs.length)][0]; p.evAt = t + Math.round(buildMonths(p) * MONTH_MS * 0.4); }
+}
+/** 问开盘定价、营销两条（p.dec 已有的不问、已经挂着的不重复问） */
+function askPriceMkt(s, p, t) {
+  p.dec = p.dec || {}; p.pend = p.pend || [];
   for (const kind of ['price', 'mkt']) {
+    if (p.pend.some((x) => x.kind === kind)) continue;
     if (p.dec[kind]) continue;
     const opts = Object.entries(D[kind]).map(([k, v]) => ({ key: k, label: kind === 'mkt' && v.cost ? `${v.name}（预计房款 ${(v.cost * 100).toFixed(1)}%）` : v.name }));
     const m = addMsg(s, { kind: 'invite', type: 're_dec', title: `${p.name}：${kind === 'price' ? '开盘定价' : '营销方案'}`, body: kind === 'price' ? '高价慢卖利润高、回款慢；平价快卖回款快、利润薄。' : '样板间稳、明星代言贵但带价、团购折扣卖得快但让价。', actions: opts, data: { pid: p.id, kind, until: t + D.waitMin * MIN } }, t);
     p.pend.push({ kind, msg: m.id, ...(s.flags && s.flags.reAutoDefault ? { until: t + D.waitMin * MIN } : {}) });
   }
-  // 建设期事件：开工后某个时候来一次（概率 eventP）
-  const evs = Object.entries(D.events).filter(([, e]) => e.stage === 'build');
-  const r = rng(p.id * 7919 + (s.createdAt % 1e9)); if (r() < D.eventP && evs.length) { p.evId = evs[Math.floor(r() * evs.length)][0]; p.evAt = t + Math.round(buildMonths(p) * MONTH_MS * 0.4); }
 }
+/** 设计147 老存档：还没定的商业综合体（竣工前 / 竣工还没选）把开工时发出、还挂着的定价 / 营销收掉，改成竣工选卖时再问；已定的不动，已付营销费不退 */
+export function fixHoldAsk(s) {
+  let n = 0;
+  for (const p of (s.re && s.re.projects) || []) {
+    if (!C.types[p.type] || !C.types[p.type].canHold || !['permit', 'ready', 'build', 'built'].includes(p.stage)) continue;
+    const drop = (p.pend || []).filter((x) => x.kind === 'price' || x.kind === 'mkt'); if (!drop.length) continue;
+    p.pend = p.pend.filter((x) => !drop.includes(x));
+    for (const x of drop) { const m = (s.inbox || []).find((y) => y.id === x.msg); if (m) { m.status = 'done'; m.read = true; m.result = '改成竣工选「卖」时再定（持有不用定）'; } }
+    n += drop.length;
+  }
+  return n;
+}
+addLoadFix((s) => { fixHoldAsk(s); });
 /** 选一个（消息按钮 / 超时默认 / autoplay） */
 export function decide(s, pid, kind, key, t) {
   const p = re(s).projects.find((x) => x.id === pid); if (!p) return { ok: false, why: '没有这个项目' };

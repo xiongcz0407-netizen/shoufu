@@ -1,22 +1,22 @@
 // 5 个页签的页面（设计18 第四节）。各分段的内容在各自的模块里，这里只排结构
-import { registerPage, hostPanel } from './shell.js?v=46ac9333';
-import { openIndustry } from './industry.js?v=46ac9333';
-import { renderSecretaryList } from './secretary.js?v=46ac9333';
-import { openBattle, renderBattleLog, renderAcquire } from './battle.js?v=46ac9333';
-import { renderAssets } from './assets.js?v=46ac9333';
-import { renderInvest } from './stocks.js?v=46ac9333';
-import { renderCapital } from './capital.js?v=46ac9333';
-import { renderRich } from './richlist.js?v=46ac9333'; // V2-14 财富榜
-import { renderFunds } from './company.js?v=46ac9333';
-import { h } from './dom.js?v=46ac9333';
+import { registerPage, hostPanel } from './shell.js?v=1bb4bdce';
+import { openIndustry } from './industry.js?v=1bb4bdce';
+import { renderSecretaryList } from './secretary.js?v=1bb4bdce';
+import { openBattle, renderBattleLog, renderAcquire } from './battle.js?v=1bb4bdce';
+import { renderAssets } from './assets.js?v=1bb4bdce';
+import { renderInvest } from './stocks.js?v=1bb4bdce';
+import { renderCapital } from './capital.js?v=1bb4bdce';
+import { renderRich } from './richlist.js?v=1bb4bdce'; // V2-14 财富榜
+import { renderFunds } from './company.js?v=1bb4bdce';
+import { h } from './dom.js?v=1bb4bdce';
 
 const todo = (text) => (body) => { body.appendChild(h('div', 'empty', text)); };
 const extra = {}; // 后面的项往分段里塞内容：extra['company.hr'] = (body, ctx) => …
 export const setSegment = (path, fn) => { extra[path] = fn; };
 const seg = (path, fallback) => (body, ctx) => (extra[path] || fallback)(body, ctx);
 
-import { renderProfit } from './profit.js?v=46ac9333';
-import { openHelp } from './guide.js?v=46ac9333'; // V0.2.3：「?」里放原来的教程提示
+import { renderProfit } from './profit.js?v=1bb4bdce';
+import { openHelp } from './guide.js?v=1bb4bdce'; // V0.2.3：「?」里放原来的教程提示
 
 export function registerPages() {
   registerPage('company', { title: '公司', help: () => openHelp('company', '公司 · 怎么玩'), segments: [

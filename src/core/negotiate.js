@@ -7,9 +7,9 @@
 // base = 对方开价；range = 底线落在 base × [lo, hi] 之间（性格 pos 决定偏哪头）
 // 设计143（开发2）：opts.cap（只对 buy）= 你最多能出的价。有 cap 时出价 / 接受对方的价超过 cap 不成交（返回 { over: true, why }，不扣耐心），谈出来的 deal 一定 ≤ cap；
 //   界面用 overCap(sess, 价) 判断按钮灰不灰（返回原因或 null），capOf(sess) 拿 cap
-import C from '../config/negotiate.json?v=46ac9333' with { type: 'json' };
-import { attrs } from './posts.js?v=46ac9333';
-import { isTraining } from './training.js?v=46ac9333';
+import C from '../config/negotiate.json?v=1bb4bdce' with { type: 'json' };
+import { attrs } from './posts.js?v=1bb4bdce';
+import { isTraining } from './training.js?v=1bb4bdce';
 
 export { C as NEGO_CFG };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));

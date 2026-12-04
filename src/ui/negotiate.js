@@ -1,15 +1,15 @@
 // 通用谈判界面（V2-06，设计29 第二节）：对方是谁 + 耐心条 + 现在要价；一来一回的对话；出价滑条 + 「出价」「按对方的价成交」「不谈了」；筹码一次
 // 接进来的：房东涨租（经营事件「谈」）、拍卖私洽（拍卖会每件的「私洽」）。开发1 的收购、融资、谈地也可以用 openNegotiate
-import * as NG from '../core/negotiate.js?v=46ac9333';
-import * as AU from '../core/auction.js?v=46ac9333';
-import * as BE from '../core/bizevents.js?v=46ac9333';
-import * as INB from './inbox.js?v=46ac9333';
-import { bigBonus, useBig } from '../core/manage.js?v=46ac9333';
-import { SEC_BY_ID } from '../config/secretaries.js?v=46ac9333';
-import { fmtMoney } from '../core/format.js?v=46ac9333';
-import { game } from '../game.js?v=46ac9333';
-import { now } from '../core/clock.js?v=46ac9333';
-import { h, openPanel, toast } from './dom.js?v=46ac9333';
+import * as NG from '../core/negotiate.js?v=1bb4bdce';
+import * as AU from '../core/auction.js?v=1bb4bdce';
+import * as BE from '../core/bizevents.js?v=1bb4bdce';
+import * as INB from './inbox.js?v=1bb4bdce';
+import { bigBonus, useBig } from '../core/manage.js?v=1bb4bdce';
+import { SEC_BY_ID } from '../config/secretaries.js?v=1bb4bdce';
+import { fmtMoney } from '../core/format.js?v=1bb4bdce';
+import { game } from '../game.js?v=1bb4bdce';
+import { now } from '../core/clock.js?v=1bb4bdce';
+import { h, openPanel, toast } from './dom.js?v=1bb4bdce';
 
 const C = NG.NEGO_CFG;
 /**

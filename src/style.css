@@ -1425,3 +1425,7 @@ input, textarea, [contenteditable] { -webkit-touch-callout: default; user-select
 .f1-replay-btn { width: 100%; margin-top: 8px; }
 .f1-hrow.rp { grid-template-columns: 22px 60px 1fr auto auto; cursor: pointer; }
 .f1-hrow .f1-hrp { padding: 2px 8px; font-size: 11px; border-radius: 10px; border: 1px solid #f2c14e; color: #f2c14e; background: transparent; }
+/* 设计148：车点由 requestAnimationFrame 每帧挪，不要 CSS 过渡（会拖后、跳）；退赛的停在原地变灰；名次表换位 .25s 滑过去 */
+.f1-car { transition: none; will-change: transform; }
+.f1-car.out { opacity: .45; } .f1-car.out circle { fill: #6b7280; stroke: #3b4252; } .f1-car.out .f1-code { fill: #8a93a3; }
+.f1-row { transition: transform .25s ease; will-change: transform; }

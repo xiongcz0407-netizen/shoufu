@@ -1,10 +1,10 @@
 // 产业详情里的「补满」按钮（V0.2.2）；开店那一刻问招不招人的弹框设计102 删掉了
-import * as ST from '../core/staff.js?v=46ac9333';
-import { PAY } from '../core/staff.js?v=46ac9333';
-import { IND_BY_ID } from '../config/industries.js?v=46ac9333';
-import { now } from '../core/clock.js?v=46ac9333';
-import { game } from '../game.js?v=46ac9333';
-import { toast } from './dom.js?v=46ac9333';
+import * as ST from '../core/staff.js?v=1bb4bdce';
+import { PAY } from '../core/staff.js?v=1bb4bdce';
+import { IND_BY_ID } from '../config/industries.js?v=1bb4bdce';
+import { now } from '../core/clock.js?v=1bb4bdce';
+import { game } from '../game.js?v=1bb4bdce';
+import { toast } from './dom.js?v=1bb4bdce';
 
 /** 一键补满，弹一句结果 */
 export function doFill(id) {
