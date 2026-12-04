@@ -1415,3 +1415,13 @@ input, textarea, [contenteditable] { -webkit-touch-callout: default; user-select
 .f1-hprev { border-top: 1px solid #2c3a56; margin-top: 6px; padding-top: 4px; font-size: 12px; }
 .f1-credit { text-align: center; font-size: 11px; opacity: .55; margin: 8px 0 14px; }
 .f1-top .f1-wx { font-style: normal; }
+/* 设计146 F1 重放 */
+.f1-rp-bar { display: flex; gap: 6px; align-items: center; padding: 6px 10px; background: #2a1d3a; font-size: 12px; color: #cfc6e0; }
+.f1-rp-tag { display: inline-block; padding: 1px 8px; border-radius: 4px; background: #f2c14e; color: #1a1208; font-size: 12px; font-weight: 700; }
+.f1-rp-bar .f1-rp-tag { margin-right: auto; }
+.f1-rp-sp { min-width: 40px; padding: 3px 8px; border-radius: 12px; border: 1px solid #6c5a8a; background: transparent; color: #e8e0f5; font-size: 12px; }
+.f1-rp-sp.on { background: #f2c14e; border-color: #f2c14e; color: #1a1208; font-weight: 700; }
+.f1-res-d + .f1-rp-tag, .panel-body > .f1-rp-tag { margin-bottom: 8px; }
+.f1-replay-btn { width: 100%; margin-top: 8px; }
+.f1-hrow.rp { grid-template-columns: 22px 60px 1fr auto auto; cursor: pointer; }
+.f1-hrow .f1-hrp { padding: 2px 8px; font-size: 11px; border-radius: 10px; border: 1px solid #f2c14e; color: #f2c14e; background: transparent; }

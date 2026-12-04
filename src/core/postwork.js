@@ -1,26 +1,26 @@
 // 职位上的人每天干的活（设计16 第二节）：店长自动招人 + 托管（升级 / 开分店）+ 经营月报 + 小事故；
 // 财务总监自动申报 / 算错 / 小微企业提醒 / 现金流预警 / 分红建议；资产管家出租（豪宅、飞机托管包机）+ 资产月报；
 // 外包；授权额度和请示；秘书绩效 / 提成
-import * as CF from './cashflow.js?v=e8f9c217'; // V0.2.3
-import P from '../config/posts.json?v=e8f9c217' with { type: 'json' };
-import { IND_BY_ID } from '../config/industries.js?v=e8f9c217';
-import { SEC_BY_ID } from '../config/secretaries.js?v=e8f9c217';
-import { HOUSES } from '../config/estates.js?v=e8f9c217';
-import { PLANES } from '../config/vehicles.js?v=e8f9c217';
-import * as PO from './posts.js?v=e8f9c217';
-import * as ST from './staff.js?v=e8f9c217';
-import * as E from './economy.js?v=e8f9c217';
-import * as CB from './calib.js?v=e8f9c217';
-import * as CT from './companytax.js?v=e8f9c217';
-import * as AC from './accrual.js?v=e8f9c217';
-import { pay, receive } from './ledger.js?v=e8f9c217';
-import { addMsg, onAction } from './inbox.js?v=e8f9c217';
-import { addFavor } from './affection.js?v=e8f9c217';
-import { MONTH_MS, monthIndex } from './gametime.js?v=e8f9c217';
-import { usedIn } from './rentbusy.js?v=e8f9c217'; // 设计137
-import { homeId } from './home.js?v=e8f9c217'; // 设计137：住的那套不出租
-import { fmtMoney } from './format.js?v=e8f9c217';
-import { taxRec, payerOfPost } from './fiscal.js?v=e8f9c217';
+import * as CF from './cashflow.js?v=46ac9333'; // V0.2.3
+import P from '../config/posts.json?v=46ac9333' with { type: 'json' };
+import { IND_BY_ID } from '../config/industries.js?v=46ac9333';
+import { SEC_BY_ID } from '../config/secretaries.js?v=46ac9333';
+import { HOUSES } from '../config/estates.js?v=46ac9333';
+import { PLANES } from '../config/vehicles.js?v=46ac9333';
+import * as PO from './posts.js?v=46ac9333';
+import * as ST from './staff.js?v=46ac9333';
+import * as E from './economy.js?v=46ac9333';
+import * as CB from './calib.js?v=46ac9333';
+import * as CT from './companytax.js?v=46ac9333';
+import * as AC from './accrual.js?v=46ac9333';
+import { pay, receive } from './ledger.js?v=46ac9333';
+import { addMsg, onAction } from './inbox.js?v=46ac9333';
+import { addFavor } from './affection.js?v=46ac9333';
+import { MONTH_MS, monthIndex } from './gametime.js?v=46ac9333';
+import { usedIn } from './rentbusy.js?v=46ac9333'; // 设计137
+import { homeId } from './home.js?v=46ac9333'; // 设计137：住的那套不出租
+import { fmtMoney } from './format.js?v=46ac9333';
+import { taxRec, payerOfPost } from './fiscal.js?v=46ac9333';
 
 const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
 const nameOf = (who) => (PO.isSec(who) ? SEC_BY_ID[who].name : who === PO.OUT ? '外包' : '');

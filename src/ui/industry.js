@@ -1,16 +1,16 @@
 // 产业面板：升级、开分店、派驻秘书；产业图按等级换样子
-import { INDUSTRIES, IND_BY_ID } from '../config/industries.js?v=e8f9c217';
-import { TITLES } from '../config/titles.js?v=e8f9c217';
-import * as PQ from '../core/prereq.js?v=e8f9c217'; // V2-12 前置条件
-import { shortText, moneyGap, doUpgrade, okToSpend } from './company.js?v=e8f9c217';
+import { INDUSTRIES, IND_BY_ID } from '../config/industries.js?v=46ac9333';
+import { TITLES } from '../config/titles.js?v=46ac9333';
+import * as PQ from '../core/prereq.js?v=46ac9333'; // V2-12 前置条件
+import { shortText, moneyGap, doUpgrade, okToSpend } from './company.js?v=46ac9333';
 // V0.2.1 灰按钮写原因
-import { SEC_BY_ID } from '../config/secretaries.js?v=e8f9c217';
-import * as E from '../core/economy.js?v=e8f9c217';
-import { fmtMoney } from '../core/format.js?v=e8f9c217';
-import { asset, hasAsset } from '../platform/assets.js?v=e8f9c217';
-import { game } from '../game.js?v=e8f9c217';
-import { now } from '../core/clock.js?v=e8f9c217';
-import { h, openPanel, toast } from './dom.js?v=e8f9c217';
+import { SEC_BY_ID } from '../config/secretaries.js?v=46ac9333';
+import * as E from '../core/economy.js?v=46ac9333';
+import { fmtMoney } from '../core/format.js?v=46ac9333';
+import { asset, hasAsset } from '../platform/assets.js?v=46ac9333';
+import { game } from '../game.js?v=46ac9333';
+import { now } from '../core/clock.js?v=46ac9333';
+import { h, openPanel, toast } from './dom.js?v=46ac9333';
 
 export function openIndustry(host) {
   const p = host || openPanel('我的产业');

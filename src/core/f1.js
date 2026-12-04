@@ -2,15 +2,15 @@
 // 6 个套件（每季从 100 起；冠军线 = 基础值 × 每年随机 0.9～1.2；越往上每点越贵）、对手 10 支、比赛按种子开跑时算好（存结果，每圈数据用种子重放）、积分 25-18-…-1、
 // 「6 样都到冠军线必拿车队冠军」、预算（个人现金划给车队，车队经理自动均衡升、满分少花 15%，可追加，赛季末退回）、奖金 + 赞助赛季末进个人现金、车队估值进身价。
 // 界面（资产页「车队」、直播、历史、荣誉墙、颁奖框、开跑提醒）开发2 做；给开发2 的接口见文件尾「接口」和状态文档。
-import F from '../config/f1.json?v=e8f9c217' with { type: 'json' };
-import STORY from '../config/f1_story.json?v=e8f9c217' with { type: 'json' };   // 人物04：设计/剧情/F1剧情.json 的拷贝（来应聘、冠军剧情、车手赛后）；剧情改了要重新拷
-import { pay, receive, canPayMust } from './ledger.js?v=e8f9c217';
-import { addContract } from './contracts.js?v=e8f9c217';
-import { holder, isSec, assign, mainAttr, efficiency, bestFor } from './posts.js?v=e8f9c217';
-import { addAssetHook, recalc } from './assets.js?v=e8f9c217';
-import { bossAttrs } from './boss.js?v=e8f9c217';
-import { addMsg } from './inbox.js?v=e8f9c217';
-import { SEC_BY_ID } from '../config/secretaries.js?v=e8f9c217';
+import F from '../config/f1.json?v=46ac9333' with { type: 'json' };
+import STORY from '../config/f1_story.json?v=46ac9333' with { type: 'json' };   // 人物04：设计/剧情/F1剧情.json 的拷贝（来应聘、冠军剧情、车手赛后）；剧情改了要重新拷
+import { pay, receive, canPayMust } from './ledger.js?v=46ac9333';
+import { addContract } from './contracts.js?v=46ac9333';
+import { holder, isSec, assign, mainAttr, efficiency, bestFor } from './posts.js?v=46ac9333';
+import { addAssetHook, recalc } from './assets.js?v=46ac9333';
+import { bossAttrs } from './boss.js?v=46ac9333';
+import { addMsg } from './inbox.js?v=46ac9333';
+import { SEC_BY_ID } from '../config/secretaries.js?v=46ac9333';
 export { F as F1_CFG, STORY as F1_STORY };
 
 export const MGR_ID = 's14_song';   // 宋糖糖：组建车队那一刻来应聘，自动坐车队经理
@@ -317,7 +317,7 @@ export function tickF1(s, t = Date.now()) {
   for (let guard = 0; guard < 400; guard++) {
     const S = X.season;
     if (S.results.length < RACES && raceAt(S, S.results.length + 1) <= t) { autoUp(s, S); out.races.push(runRace(s, S, S.results.length + 1).n); continue; }
-    if (S.results.length >= RACES && seasonEnd(S) <= t) { out.closed.push(closeSeason(s, S, seasonEnd(S))); newSeason(s, raceAt(S, RACES)); continue; }
+    if (S.results.length >= RACES && seasonEnd(S) <= t) { out.closed.push(closeSeason(s, S, seasonEnd(S))); X.lastRace = { season: S.no, n: RACES, K: S.K, end: seasonEnd(S), rec: S.results[RACES - 1] }; newSeason(s, raceAt(S, RACES)); continue; }   // 设计146：上赛季最后一站留一份给重放
     break;
   }
   if (X.season) autoUp(s, X.season);
@@ -335,13 +335,32 @@ export function nextRace(s, t = Date.now()) {
 export function resultOf(s, n, t = Date.now(), { live = false } = {}) {
   const S = season(s); if (!S) return null; const r = S.results[n - 1]; if (!r) return null;
   if (!live && raceEnd(S, n) > t) return null;
-  return { n: r.n, at: r.at, order: r.order, out: r.out, time: r.time, rain: r.rain, sc: r.sc, points: r.order.map((_, k) => pointsOf(k + 1)), me: [r.order.indexOf(0) + 1, r.order.indexOf(1) + 1], say: r.say };
+  return resultFrom(r);
 }
+const resultFrom = (r) => ({ n: r.n, at: r.at, order: r.order, out: r.out, time: r.time, rain: r.rain, sc: r.sc, points: r.order.map((_, k) => pointsOf(k + 1)), me: [r.order.indexOf(0) + 1, r.order.indexOf(1) + 1], say: r.say });
+const lapsFrom = (n, r, K) => { const x = simulate(n, r.cars, K, r.seed, r.boost, true); return { n, laps: F.tracks[n - 1].laps, lapMs: lapMs(n), lapSec: F.tracks[n - 1].lap, frames: x.frames, events: x.events, rain: x.rain, sc: x.sc, order: x.order }; };
 /** 第 n 站每圈数据（用存下的种子和输入重放，跟结果一样）：{ laps, lapMs, lapSec, frames: [{ lap, order, gap(秒，差第一), tyre, pits, out }], events: [{ lap, type: rain|sc|pit|dnf, car }] } */
 export function laps(s, n) {
   const S = season(s); if (!S) return null; const r = S.results[n - 1]; if (!r) return null;
-  const x = simulate(n, r.cars, S.K, r.seed, r.boost, true);
-  return { n, laps: F.tracks[n - 1].laps, lapMs: lapMs(n), lapSec: F.tracks[n - 1].lap, frames: x.frames, events: x.events, rain: x.rain, sc: x.sc, order: x.order };
+  return lapsFrom(n, r, S.K);
+}
+// ---------- 设计146 重放（只读，不改存档：不加积分、不动 results / award / 冠军剧情、不发钱） ----------
+/** 能重放的那一站的存档记录：本赛季已经跑完的任一站，或上赛季最后一站（s.f1.lastRace）；正在跑 / 没跑 / 更早的赛季 → null */
+function replayRec(s, season0, n, t) {
+  const S = season(s); if (!S) return null;
+  if (season0 === S.no) { const r = S.results[n - 1]; return r && raceEnd(S, n) <= t ? { r, K: S.K } : null; }
+  const L = s.f1.lastRace; return L && L.season === season0 && L.n === n ? { r: L.rec, K: L.K } : null;
+}
+/** 重放：{ season, n, track, ...laps() 一样的每圈数据, result: resultOf() 一样的结果（含车手两句 say）, night }；不能重放返回 null */
+export function replayOf(s, { season: season0, n } = {}, t = Date.now()) {
+  const x = replayRec(s, season0, n, t); if (!x) return null;
+  return { season: season0, track: F.tracks[n - 1], night: isNight(x.r.at), ...lapsFrom(n, x.r, x.K), result: resultFrom(x.r) };
+}
+/** 上一场：本赛季最近跑完那站；本赛季还一站没跑完 → 上赛季第 24 站（lastRace）；都没有 → null */
+export function lastReplay(s, t = Date.now()) {
+  const S = season(s); if (!S) return null;
+  for (let n = S.results.length; n >= 1; n--) if (raceEnd(S, n) <= t) return { season: S.no, n };
+  const L = s.f1.lastRace; return L ? { season: L.season, n: L.n } : null;
 }
 /** 直播进度：第几圈（1 起）和这一圈走了多少（0～1） */
 export function liveLap(s, n, t = Date.now()) {

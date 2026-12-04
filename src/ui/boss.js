@@ -1,27 +1,27 @@
-import { collRowHtml } from './jade.js?v=e8f9c217';   // 设计126 翡翠收藏
-import { avatarKey } from './main-screen.js?v=e8f9c217';
-import * as MG from '../core/manage.js?v=e8f9c217'; // P-05 精力
-import { asset, hasAsset } from '../platform/assets.js?v=e8f9c217';
+import { collRowHtml } from './jade.js?v=46ac9333';   // 设计126 翡翠收藏
+import { avatarKey } from './main-screen.js?v=46ac9333';
+import * as MG from '../core/manage.js?v=46ac9333'; // P-05 精力
+import { asset, hasAsset } from '../platform/assets.js?v=46ac9333';
 // 老板页：名字和公司、老板属性、称号进度、穿戴、统计、设置（存档、重新开始在「设置」里，设计22）
-import { TITLES } from '../config/titles.js?v=e8f9c217';
-import { RIVALS } from '../config/rivals.js?v=e8f9c217';
-import * as E from '../core/economy.js?v=e8f9c217';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=e8f9c217';
-import { versionText } from '../version.js?v=e8f9c217';
-import { now } from '../core/clock.js?v=e8f9c217';
-import { game } from '../game.js?v=e8f9c217';
-import { h, toast, openPanel } from './dom.js?v=e8f9c217';
-import { openFull } from './shell.js?v=e8f9c217';
-import { lxPic, openLuxShop } from './luxury.js?v=e8f9c217';
-import { openShop } from './assets.js?v=e8f9c217';
-import * as LX from '../core/luxury.js?v=e8f9c217';
-import * as AS from '../core/assets.js?v=e8f9c217';
-import * as HM from '../core/home.js?v=e8f9c217';
-import { isRented } from '../core/postwork.js?v=e8f9c217';
-import { appendCloudSettings } from './cloudset.js?v=e8f9c217';
-import { inputBox } from './confirm.js?v=e8f9c217'; // 设计37 第一节：游戏样式输入框
-import * as RD from '../core/ride.js?v=e8f9c217';
-import * as RL from '../core/richlist.js?v=e8f9c217'; // 设计98 // 设计71 座驾
+import { TITLES } from '../config/titles.js?v=46ac9333';
+import { RIVALS } from '../config/rivals.js?v=46ac9333';
+import * as E from '../core/economy.js?v=46ac9333';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=46ac9333';
+import { versionText } from '../version.js?v=46ac9333';
+import { now } from '../core/clock.js?v=46ac9333';
+import { game } from '../game.js?v=46ac9333';
+import { h, toast, openPanel } from './dom.js?v=46ac9333';
+import { openFull } from './shell.js?v=46ac9333';
+import { lxPic, openLuxShop } from './luxury.js?v=46ac9333';
+import { openShop } from './assets.js?v=46ac9333';
+import * as LX from '../core/luxury.js?v=46ac9333';
+import * as AS from '../core/assets.js?v=46ac9333';
+import * as HM from '../core/home.js?v=46ac9333';
+import { isRented } from '../core/postwork.js?v=46ac9333';
+import { appendCloudSettings } from './cloudset.js?v=46ac9333';
+import { inputBox } from './confirm.js?v=46ac9333'; // 设计37 第一节：游戏样式输入框
+import * as RD from '../core/ride.js?v=46ac9333';
+import * as RL from '../core/richlist.js?v=46ac9333'; // 设计98 // 设计71 座驾
 
 // 老板属性（设计09 第一节）由第 12 项提供：返回 [{ name, value, from }]
 let bossAttrs = () => [];

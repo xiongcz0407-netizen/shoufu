@@ -1,16 +1,16 @@
 // 财务补全（第 2-15 项，设计15 V0.2 + 设计17 V0.2）：年度汇算清缴、欠税滞纳金和征信、一般纳税人进项抵扣（房租、杂费、装修设备）、
 // 个人纳税记录（股票、进口、境外所得……）、财务总监报税台词、销售提成、家族办公室
-import { addLoadFix } from './loadfix.js?v=e8f9c217';
-import { capAdd } from './cap.js?v=e8f9c217';   // 设计79：有上限的列表（config/caps.js）
-import * as BK from './books.js?v=e8f9c217';   // 设计79 第三版
-import CFG from '../config/fiscal.json?v=e8f9c217' with { type: 'json' };
-import { TAX } from './companytax.js?v=e8f9c217';
-import { pay, receive } from './ledger.js?v=e8f9c217';
-import { holder, isSec } from './posts.js?v=e8f9c217';
-import { addMsg } from './inbox.js?v=e8f9c217';
-import { MONTH_MS, YEAR_MS } from './gametime.js?v=e8f9c217';
-import { SEC_BY_ID } from '../config/secretaries.js?v=e8f9c217';
-import { IND_BY_ID } from '../config/industries.js?v=e8f9c217';
+import { addLoadFix } from './loadfix.js?v=46ac9333';
+import { capAdd } from './cap.js?v=46ac9333';   // 设计79：有上限的列表（config/caps.js）
+import * as BK from './books.js?v=46ac9333';   // 设计79 第三版
+import CFG from '../config/fiscal.json?v=46ac9333' with { type: 'json' };
+import { TAX } from './companytax.js?v=46ac9333';
+import { pay, receive } from './ledger.js?v=46ac9333';
+import { holder, isSec } from './posts.js?v=46ac9333';
+import { addMsg } from './inbox.js?v=46ac9333';
+import { MONTH_MS, YEAR_MS } from './gametime.js?v=46ac9333';
+import { SEC_BY_ID } from '../config/secretaries.js?v=46ac9333';
+import { IND_BY_ID } from '../config/industries.js?v=46ac9333';
 
 export const FICFG = CFG;
 const r2 = (v) => Math.round(v * 100) / 100;

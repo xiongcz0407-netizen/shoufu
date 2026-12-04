@@ -1,19 +1,20 @@
 // 设计139 第六、八、九节（开发2）：资产页「车队」页签——没组建 / 组建后；组建弹框（名字、8 种颜色）；开季预算框（单位按钮）；车队页（倒计时、积分榜、套件、预算、历史、荣誉墙）；
 // 带秘书看比赛（选人、20 精力）；来应聘；开跑前 10 分钟首页提示。核心数据都从 core/f1api.js 拿（真核心 core/f1.js + 转接）
-import * as F from '../core/f1api.js?v=e8f9c217';
-import * as FW from '../core/f1watch.js?v=e8f9c217';
-import { F1_CREDIT } from '../config/f1tracks.js?v=e8f9c217';
-import { SEC_BY_ID } from '../config/secretaries.js?v=e8f9c217';
-import { energy } from '../core/manage.js?v=e8f9c217';
-import { fmtMoney } from '../core/format.js?v=e8f9c217';
-import { asset, hasAsset } from '../platform/assets.js?v=e8f9c217';
-import { game } from '../game.js?v=e8f9c217';
-import { now } from '../core/clock.js?v=e8f9c217';
-import { h, openPanel, toast } from './dom.js?v=e8f9c217';
-import { confirmBox } from './confirm.js?v=e8f9c217';
-import { unitAmount } from './unitamt.js?v=e8f9c217';
-import { playScene } from './scene.js?v=e8f9c217';
-import { openLive, openResult, openAwards } from './f1live.js?v=e8f9c217';
+import * as F from '../core/f1api.js?v=46ac9333';
+import * as FW from '../core/f1watch.js?v=46ac9333';
+import { F1_CREDIT } from '../config/f1tracks.js?v=46ac9333';
+import { SEC_BY_ID } from '../config/secretaries.js?v=46ac9333';
+import { energy } from '../core/manage.js?v=46ac9333';
+import { fmtMoney } from '../core/format.js?v=46ac9333';
+import { asset, hasAsset } from '../platform/assets.js?v=46ac9333';
+import { game } from '../game.js?v=46ac9333';
+import { now } from '../core/clock.js?v=46ac9333';
+import { h, openPanel, toast } from './dom.js?v=46ac9333';
+import { confirmBox } from './confirm.js?v=46ac9333';
+import { unitAmount } from './unitamt.js?v=46ac9333';
+import { playScene } from './scene.js?v=46ac9333';
+import { openLive, openResult, openAwards } from './f1live.js?v=46ac9333';
+import { openReplayPick } from './f1replay.js?v=46ac9333';
 
 /** 界面自己的记号（不放进核心的 s.f1）：notice 提示过哪场、res 弹过哪场结果、hire 来应聘播过 */
 export const ui = (s) => { const u = (s.f1ui = s.f1ui || {}); for (const k of ['notice', 'res']) u[k] = u[k] || {}; return u; };
@@ -45,6 +46,8 @@ export function renderF1Tab(wrap, redraw) {
   const live = nx.querySelector('.f1-watch-live'); if (live) live.onclick = () => openLive(sc.live.n);
   const wn = sc.live ? sc.next : sc.next; const wt = wn && FW.watchOf(s, wn.season, wn.n);
   if (wn) { const b = h('button', 'btn f1-sec-btn', wt ? `${wn.track.city}站带${secName(wt.sec)}去看 ✓${wt.night ? '（夜场，会过夜）' : ''}` : `${wn.track.city}站带秘书去围场看（${FW.WATCH_ENERGY} 精力）`); if (!wt) b.onclick = () => openWatchPick(wn, redraw); else b.disabled = true; nx.appendChild(b); }
+  const last = F.lastDone(s, t);   // 设计146：重放上一场（这个赛季最近跑完那站；没有就不显示）
+  if (last) { const b = h('button', 'btn f1-replay-btn', `重放上一场：第 ${last.n} 站 ${last.track.city}`); b.onclick = () => openReplayPick(last.n, redraw); nx.appendChild(b); }
   wrap.appendChild(nx); tickCountdown(wrap, redraw);
   // 积分榜
   const st = F.standingsUI(s, t);
@@ -64,8 +67,8 @@ export function renderF1Tab(wrap, redraw) {
   const hist = h('div', 'fn-card f1-hist', `<div class="sd-rec-title" style="margin:0 0 4px">历史记录 · 第 ${S.no} 赛季（${done.length} / 24 站）</div>${done.length ? '' : '<div class="tr-gain">这个赛季还没跑过</div>'}`);
   for (const m of done) {
     const r = F.resultOf(s, m.n, t); const pts = r.order.reduce((a, c, k) => a + (c < 2 ? r.points[k] : 0), 0); const d = (i) => { const k = r.order.indexOf(i); return r.out[k] ? '退赛' : `P${k + 1}`; };
-    const row = h('button', 'f1-hrow', `<em>${m.n}</em><span>${m.track.city}</span><small>LIN ${d(0)} · QIN ${d(1)}</small><b class="${pts ? 'pos' : ''}">+${pts}</b>`);
-    row.onclick = () => openResult(m.n, null, true); hist.appendChild(row);
+    const row = h('div', 'f1-hrow rp', `<em>${m.n}</em><span>${m.track.city}</span><small>LIN ${d(0)} · QIN ${d(1)}</small><b class="${pts ? 'pos' : ''}">+${pts}</b><button class="f1-hrp">重放</button>`);
+    row.onclick = () => openResult(m.n, null, true); row.querySelector('.f1-hrp').onclick = (e) => { e.stopPropagation(); openReplayPick(m.n, redraw); }; hist.appendChild(row);
   }
   const H = F.history(s);
   if (H.length) hist.appendChild(h('div', 'f1-hprev', H.slice().reverse().map((x) => `<div class="f1-brow"><span>第 ${x.no} 赛季 · 车队第 ${x.rank} 名（${x.points} 分）</span><b class="${x.net >= 0 ? 'pos' : 'neg'}">个人现金 ${x.net >= 0 ? '+' : ''}${yi(x.net)}</b></div>`).join('')));
