@@ -3,18 +3,18 @@
 // 估价 = 已露出格子的值 + 没露出的按（已露出均值、先验）加权，全露出时 = V。刮皮露一格、切一刀露一整行（每块最多 2 刀）；随时按估价九成卖给场边商人；
 // 全开后工匠自动套型（手镯 / 挂件 / 手串 / 摆件），卖掉或留着当收藏（按估价进个人资产，不折旧）；帝王绿可以送拍卖（30 分钟）。不交税。
 // 收藏顾问看石（智慧 + 老板眼光越高越准）、强光手电 / 切割机 / 雕刻工坊三样工具各 3 级。存结果不存过程：s.jade
-import CFG from '../config/jade.json?v=1bb4bdce' with { type: 'json' };
-import { pay, receive } from './ledger.js?v=1bb4bdce';
-import { addAssetHook } from './assets.js?v=1bb4bdce';
-import { holder, isSec, attrs as secAttrs, bestFor, POSTS_CFG } from './posts.js?v=1bb4bdce';
-import { bossAttrs, bossEff } from './boss.js?v=1bb4bdce';
-import { localDay } from './afterlines.js?v=1bb4bdce';
-import { capAdd } from './cap.js?v=1bb4bdce';
-import { addMsg } from './inbox.js?v=1bb4bdce';
-import * as CP from './coupon.js?v=1bb4bdce';
-import { SEC_BY_ID } from '../config/secretaries.js?v=1bb4bdce';
-import { TITLES } from '../config/titles.js?v=1bb4bdce';
-import { v1Line, v1Seq } from './v1lines.js?v=1bb4bdce';   // 人物03：按人写的赌石台词
+import CFG from '../config/jade.json?v=0f4123e7' with { type: 'json' };
+import { pay, receive } from './ledger.js?v=0f4123e7';
+import { addAssetHook } from './assets.js?v=0f4123e7';
+import { holder, isSec, attrs as secAttrs, bestFor, POSTS_CFG } from './posts.js?v=0f4123e7';
+import { bossAttrs, bossEff } from './boss.js?v=0f4123e7';
+import { localDay } from './afterlines.js?v=0f4123e7';
+import { capAdd } from './cap.js?v=0f4123e7';
+import { addMsg } from './inbox.js?v=0f4123e7';
+import * as CP from './coupon.js?v=0f4123e7';
+import { SEC_BY_ID } from '../config/secretaries.js?v=0f4123e7';
+import { TITLES } from '../config/titles.js?v=0f4123e7';
+import { v1Line, v1Seq } from './v1lines.js?v=0f4123e7';   // 人物03：按人写的赌石台词
 
 export const JCFG = CFG;
 export const N = CFG.cols * CFG.rows;

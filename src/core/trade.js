@@ -1,19 +1,19 @@
 // 第 P-06 项（设计25 第五节）：前期炒股 —— 条件单、打新股、看盘、炒股周报
 // 条件单每跳检查（挂在 stocks.js 的 addStepHook 上，离线补算一样走）；打新、利息、周报按时间走 tick()（在线 ticker 和 core/offcap.js 都叫）
-import { capAdd } from './cap.js?v=1bb4bdce';   // 设计79：有上限的列表（config/caps.js）
-import { shortWhy } from './invest.js?v=1bb4bdce';   // 设计62
-import { dropOrphans } from './orphans.js?v=1bb4bdce';
-import * as SK from './stocks.js?v=1bb4bdce';
-import { pay, receive } from './ledger.js?v=1bb4bdce';
-import { addContract } from './contracts.js?v=1bb4bdce';
-import { addMsg } from './inbox.js?v=1bb4bdce';
-import { MONTH_MS, YEAR_MS } from './gametime.js?v=1bb4bdce';
-import { profitMul } from './calib.js?v=1bb4bdce';
-import { isTraining } from './training.js?v=1bb4bdce';
-import { attrs as secAttrs } from './posts.js?v=1bb4bdce';
-import { SEC_BY_ID } from '../config/secretaries.js?v=1bb4bdce';
-import { netWorth } from './economy.js?v=1bb4bdce';
-import { addAssetHook } from './assets.js?v=1bb4bdce';
+import { capAdd } from './cap.js?v=0f4123e7';   // 设计79：有上限的列表（config/caps.js）
+import { shortWhy } from './invest.js?v=0f4123e7';   // 设计62
+import { dropOrphans } from './orphans.js?v=0f4123e7';
+import * as SK from './stocks.js?v=0f4123e7';
+import { pay, receive } from './ledger.js?v=0f4123e7';
+import { addContract } from './contracts.js?v=0f4123e7';
+import { addMsg } from './inbox.js?v=0f4123e7';
+import { MONTH_MS, YEAR_MS } from './gametime.js?v=0f4123e7';
+import { profitMul } from './calib.js?v=0f4123e7';
+import { isTraining } from './training.js?v=0f4123e7';
+import { attrs as secAttrs } from './posts.js?v=0f4123e7';
+import { SEC_BY_ID } from '../config/secretaries.js?v=0f4123e7';
+import { netWorth } from './economy.js?v=0f4123e7';
+import { addAssetHook } from './assets.js?v=0f4123e7';
 
 const C = SK.SCFG; const O = C.orders, I = C.ipo, W = C.weekly;
 export const DAY = MONTH_MS / 30;

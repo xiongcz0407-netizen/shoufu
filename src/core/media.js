@@ -1,18 +1,18 @@
 // 娱乐传媒（设计125）：MCN 公司签约网红。签约费一次付、永久有效，每个月按档带来基础净利（加成照设计114 加在利润上）；
 // 每升一级多一个名额，样子决定能签的档次；每天 0 点（手机本地时间）市场刷 6 位；解约签约费不退。投拍电影 / 电视剧去掉。
 // 不 import economy
-import M from '../config/media.json?v=1bb4bdce' with { type: 'json' };
-import { pay } from './ledger.js?v=1bb4bdce';
-import { payTaxItem } from './companytax.js?v=1bb4bdce';
-import { lookOf } from './staff.js?v=1bb4bdce';
-import { holder, isSec } from './posts.js?v=1bb4bdce';
-import { MONTH_MS, monthIndex } from './gametime.js?v=1bb4bdce';
-import { credit } from './credit.js?v=1bb4bdce';
-import { whyCushion } from './cashflow.js?v=1bb4bdce';
-import * as LD from './ladder.js?v=1bb4bdce';
-import { v1Line } from './v1lines.js?v=1bb4bdce'; // 人物03：签到顶流时传媒店长说
-import { addMsg } from './inbox.js?v=1bb4bdce';
-import { SEC_BY_ID } from '../config/secretaries.js?v=1bb4bdce';
+import M from '../config/media.json?v=0f4123e7' with { type: 'json' };
+import { pay } from './ledger.js?v=0f4123e7';
+import { payTaxItem } from './companytax.js?v=0f4123e7';
+import { lookOf } from './staff.js?v=0f4123e7';
+import { holder, isSec } from './posts.js?v=0f4123e7';
+import { MONTH_MS, monthIndex } from './gametime.js?v=0f4123e7';
+import { credit } from './credit.js?v=0f4123e7';
+import { whyCushion } from './cashflow.js?v=0f4123e7';
+import * as LD from './ladder.js?v=0f4123e7';
+import { v1Line } from './v1lines.js?v=0f4123e7'; // 人物03：签到顶流时传媒店长说
+import { addMsg } from './inbox.js?v=0f4123e7';
+import { SEC_BY_ID } from '../config/secretaries.js?v=0f4123e7';
 const DING = { 元气: '老板！我们签到{网红}啦！好厉害！', 妹系: '老板~签到{网红}啦！她好红的……不过你不许一直看她哦！', 知性: '顶流{网红}签下来了，合同我核过了。', 高冷: '{网红}，签了。', 绿茶: '{网红}签下来了呢……不过老板可不许只看她哦～', 傲娇: '哼，{网红}签了。顶流而已。', 清冷: '{网红}，签约完成。', 天然呆: '欸！{网红}要来我们公司了吗！', 妩媚: '{网红}签下来了呢，老板眼光真好……人家吃醋了。' };
 /** 签到顶流时传媒店长说的话（人物03 V1台词「顶流」，没有她的按 8 种性格草稿）；没有店长返回 null */
 export function dingLine(s, name, rnd = Math.random) { const who = holder(s, 'manager_media'); if (!isSec(who) || !s.secs || !s.secs[who]) return null; const ty = (SEC_BY_ID[who] || {}).type; return { who, text: v1Line('顶流', null, who, { 网红: name }, DING[ty] || DING.知性, rnd) }; }

@@ -1,18 +1,18 @@
 // 「资产 → 码头」（第 2-11 项）：上展示（码头背景 + 最贵的那艘）下列表；点一艘 → 详情（参数、编号、税单、包租、卖回）；
 // 「去买游艇」→ 船厂（现货 / 订单配额 / 邀请 / 定制委托）→ 合同 → 签字付款（合同 + 报关单 + 登记证书进档案柜）
-import * as YT from '../core/yacht.js?v=1bb4bdce';
-import * as PW from '../core/postwork.js?v=1bb4bdce'; import { rentNote } from './assets.js?v=1bb4bdce'; // 设计137
-import * as INB from '../core/inbox.js?v=1bb4bdce';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=1bb4bdce';
-import { asset, hasAsset } from '../platform/assets.js?v=1bb4bdce';
-import { game } from '../game.js?v=1bb4bdce';
-import { now } from '../core/clock.js?v=1bb4bdce';
-import { h, openPanel, toast, liveRender } from './dom.js?v=1bb4bdce';
-import { openFull } from './shell.js?v=1bb4bdce';
-import { openContract } from './contract.js?v=1bb4bdce';
-import { nextContractNo } from '../core/contracts.js?v=1bb4bdce';
-import { showcase } from './assets.js?v=1bb4bdce';
-import * as BI from './brandinv.js?v=1bb4bdce'; // 设计35 第九节 品牌邀请不过期
+import * as YT from '../core/yacht.js?v=0f4123e7';
+import * as PW from '../core/postwork.js?v=0f4123e7'; import { rentNote } from './assets.js?v=0f4123e7'; // 设计137
+import * as INB from '../core/inbox.js?v=0f4123e7';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=0f4123e7';
+import { asset, hasAsset } from '../platform/assets.js?v=0f4123e7';
+import { game } from '../game.js?v=0f4123e7';
+import { now } from '../core/clock.js?v=0f4123e7';
+import { h, openPanel, toast, liveRender } from './dom.js?v=0f4123e7';
+import { openFull } from './shell.js?v=0f4123e7';
+import { openContract } from './contract.js?v=0f4123e7';
+import { nextContractNo } from '../core/contracts.js?v=0f4123e7';
+import { showcase } from './assets.js?v=0f4123e7';
+import * as BI from './brandinv.js?v=0f4123e7'; // 设计35 第九节 品牌邀请不过期
 
 const TIER = ['', '入门', '中档', '高档', '顶级', '顶级'];
 const imgPath = (y) => `assets/yacht/${y.id}.webp`;

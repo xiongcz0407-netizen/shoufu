@@ -1,15 +1,15 @@
 // V0.2.3 资金链断裂（设计35）：花钱前留够两个月工资 + 社保 + 房租；跨样子升级先算账；可用 < 1 个月工资发急报；
 // 欠薪停业满 1 个游戏月员工自动遣散（N+1 记应付）；公司账户负数时银行给一次应急周转贷（3 个月工资，利率高一档）
-import { IND_BY_ID } from '../config/industries.js?v=1bb4bdce';
-import B from '../config/bank.json?v=1bb4bdce' with { type: 'json' };
-import * as ST from './staff.js?v=1bb4bdce';
-import { available, monthlyRent, payables } from './accrual.js?v=1bb4bdce';
-import { lineK } from './cities.js?v=1bb4bdce';
-import { pay, receive, post, setCompanyFloor, lockState } from './ledger.js?v=1bb4bdce';
-import { addMsg } from './inbox.js?v=1bb4bdce';
-import { holder, isSec } from './posts.js?v=1bb4bdce';
-import { MONTH_MS, YEAR_MS } from './gametime.js?v=1bb4bdce';
-import { fmtMoney } from './format.js?v=1bb4bdce';
+import { IND_BY_ID } from '../config/industries.js?v=0f4123e7';
+import B from '../config/bank.json?v=0f4123e7' with { type: 'json' };
+import * as ST from './staff.js?v=0f4123e7';
+import { available, monthlyRent, payables } from './accrual.js?v=0f4123e7';
+import { lineK } from './cities.js?v=0f4123e7';
+import { pay, receive, post, setCompanyFloor, lockState } from './ledger.js?v=0f4123e7';
+import { addMsg } from './inbox.js?v=0f4123e7';
+import { holder, isSec } from './posts.js?v=0f4123e7';
+import { MONTH_MS, YEAR_MS } from './gametime.js?v=0f4123e7';
+import { fmtMoney } from './format.js?v=0f4123e7';
 
 export const CUSHION_MONTHS = 2;
 const r2 = (x) => Math.round(x * 100) / 100;

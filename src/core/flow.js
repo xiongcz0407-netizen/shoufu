@@ -4,16 +4,16 @@
 // 写哪家店：一家店只写产业名；有分店「城市 + 几号店」随机挑；非零售线写城市（设计40 第二轮，说法、单价不用了）
 // 一笔一笔进来的大钱（地产预售、收租、传媒分账、商战奖励）用记账那一笔直接出一条
 // 存档 s.flow = { day, sum: { rev, cost }, list: [{ i, t, id, name, text, rev, cost }]（最新在前，最多 60）, seq }；离线不补
-import { capAdd } from './cap.js?v=1bb4bdce';   // 设计79：有上限的列表（config/caps.js）
-import { IND_BY_ID } from '../config/industries.js?v=1bb4bdce';
-import { setIncomeHook } from './economy.js?v=1bb4bdce';
-import { addReceiveHook } from './ledger.js?v=1bb4bdce';
-import { lineLabor } from './staff.js?v=1bb4bdce';
-import { monthlyRent, monthlyOpex } from './accrual.js?v=1bb4bdce';
-import { MONTH_MS, gameDate } from './gametime.js?v=1bb4bdce';
-import { now } from './clock.js?v=1bb4bdce';
-import { lineCities, cityName } from './cities.js?v=1bb4bdce';
-import { st as siteSt } from './sites.js?v=1bb4bdce';
+import { capAdd } from './cap.js?v=0f4123e7';   // 设计79：有上限的列表（config/caps.js）
+import { IND_BY_ID } from '../config/industries.js?v=0f4123e7';
+import { setIncomeHook } from './economy.js?v=0f4123e7';
+import { addReceiveHook } from './ledger.js?v=0f4123e7';
+import { lineLabor } from './staff.js?v=0f4123e7';
+import { monthlyRent, monthlyOpex } from './accrual.js?v=0f4123e7';
+import { MONTH_MS, gameDate } from './gametime.js?v=0f4123e7';
+import { now } from './clock.js?v=0f4123e7';
+import { lineCities, cityName } from './cities.js?v=0f4123e7';
+import { st as siteSt } from './sites.js?v=0f4123e7';
 
 export const FLOW_MAX = 60;
 const GAP = [2000, 5000];   // 隔 2～5 秒出一笔

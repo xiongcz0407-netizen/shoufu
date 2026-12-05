@@ -1,9 +1,9 @@
 // 衣服：买（算送礼）、好感到了自动换上、衣柜、约会穿哪套
-import { outfitsOf, hasOutfit, OUTFIT_BY_ID, DATE_OUTFIT, priceOf } from '../config/outfits.js?v=1bb4bdce';
-import { ensureSec, FAVOR_STAGES } from './secretary.js?v=1bb4bdce';
-import { addFavor } from './affection.js?v=1bb4bdce';
-import { pay, receive, accrue, canPay } from './ledger.js?v=1bb4bdce';
-import * as STY from './styles.js?v=1bb4bdce'; // V3-05 按款式挑
+import { outfitsOf, hasOutfit, OUTFIT_BY_ID, DATE_OUTFIT, priceOf } from '../config/outfits.js?v=0f4123e7';
+import { ensureSec, FAVOR_STAGES } from './secretary.js?v=0f4123e7';
+import { addFavor } from './affection.js?v=0f4123e7';
+import { pay, receive, accrue, canPay } from './ledger.js?v=0f4123e7';
+import * as STY from './styles.js?v=0f4123e7'; // V3-05 按款式挑
 
 function rec(s, id) {
   const r = ensureSec(s, id);

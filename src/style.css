@@ -1429,3 +1429,20 @@ input, textarea, [contenteditable] { -webkit-touch-callout: default; user-select
 .f1-car { transition: none; will-change: transform; }
 .f1-car.out { opacity: .45; } .f1-car.out circle { fill: #6b7280; stroke: #3b4252; } .f1-car.out .f1-code { fill: #8a93a3; }
 .f1-row { transition: transform .25s ease; will-change: transform; }
+/* 设计149 维修通道、停车换胎圈、自己车的提示金色 */
+.f1-pitlane { fill: none; stroke: #5d6b86; stroke-width: 0.7; stroke-dasharray: 1.2 0.9; opacity: .85; }
+.f1-pittxt { font-size: 2.6px; fill: #8fa0bf; font-weight: 700; text-anchor: middle; dominant-baseline: middle; letter-spacing: .2px; }
+.f1-car .f1-tyre { fill: none; stroke-width: 0.7; opacity: 0; }
+.f1-car.stop .f1-tyre { opacity: 1; animation: f1-tyre-blink .5s ease-in-out infinite alternate; }
+@keyframes f1-tyre-blink { from { opacity: .35; } to { opacity: 1; } }
+.f1-top em.me { color: #f2c14e; font-weight: 700; }
+/* 设计150 VSC / 红旗 / 处罚 */
+.f1-top em.vsc { color: #111; background: #f5d000; padding: 1px 6px; border-radius: 4px; font-weight: 700; }
+.f1-top em.red { color: #fff; background: #d62828; padding: 1px 6px; border-radius: 4px; font-weight: 700; }
+.f1-pen { text-decoration: none; display: inline-block; margin-left: 3px; padding: 0 3px; border-radius: 3px; font-size: 9px; line-height: 13px; background: #7a1f1f; color: #ffd2d2; font-weight: 700; vertical-align: 1px; }
+.f1-res-ev { font-size: 12px; color: #cfd6e4; background: #1b2640; border-radius: 6px; padding: 5px 8px; margin-bottom: 8px; }
+.f1-res-ev b { color: #f5d000; font-weight: 700; } .f1-res-ev b.red { color: #ff6b6b; }
+.f1-res-pen { font-size: 12px; color: #ff9c9c; margin-top: 2px; }
+/* 设计150 补：红旗排队标名字的细线；名字居中 */
+.f1-lead { stroke: #8fa0bf; stroke-width: 0.18; opacity: .8; }
+.f1-map.red .f1-pittxt { opacity: 0; }

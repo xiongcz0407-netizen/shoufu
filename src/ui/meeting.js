@@ -1,13 +1,13 @@
 // V2-13 每周经营会 / 董事会界面（设计29 第五节）：消息「开经营会」→ 上周各线 → 秘书汇报 → 分预算（每格 10%）→ 董事会三选一 → 拍板
-import { ACQ_DISC } from '../config/rivals.js?v=1bb4bdce';   // 设计64 并购 → 收购价优惠
-import * as MT from '../core/meeting.js?v=1bb4bdce';
-import * as INB from './inbox.js?v=1bb4bdce';
-import { SEC_BY_ID } from '../config/secretaries.js?v=1bb4bdce';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=1bb4bdce';
-import { asset } from '../platform/assets.js?v=1bb4bdce';
-import { game } from '../game.js?v=1bb4bdce';
-import { now } from '../core/clock.js?v=1bb4bdce';
-import { openPanel, toast } from './dom.js?v=1bb4bdce';
+import { ACQ_DISC } from '../config/rivals.js?v=0f4123e7';   // 设计64 并购 → 收购价优惠
+import * as MT from '../core/meeting.js?v=0f4123e7';
+import * as INB from './inbox.js?v=0f4123e7';
+import { SEC_BY_ID } from '../config/secretaries.js?v=0f4123e7';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=0f4123e7';
+import { asset } from '../platform/assets.js?v=0f4123e7';
+import { game } from '../game.js?v=0f4123e7';
+import { now } from '../core/clock.js?v=0f4123e7';
+import { openPanel, toast } from './dom.js?v=0f4123e7';
 
 const C = MT.MEET_CFG; const DIRS = Object.keys(C.dirs);
 const pct = (x, d = 1) => `${(x * 100).toFixed(d)}%`;

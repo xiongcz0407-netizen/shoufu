@@ -45,6 +45,17 @@
   "rampP": [3, 5], "coefMin": 0.7, "coefJitter": 0.02, "swapP": 0.3,
   "fixFrom": 22, "fixBoost": [0.97, 0.95, 0.92]
  },
+ "sim2": {
+  "_说明": "设计150 第 2 版模拟（simVer 2）。sim 里的数（第 1 版也用）不能改，改了老比赛重放就不一样了。scRand：没被退赛引出时随机出安全车的概率；scOnDnf：有车退赛那圈出安全车的概率；vsc：虚拟安全车（vscLaps 圈，圈速 ×vscMul，差距不变）；red：红旗（第 redFrom 圈到倒数第 redTail 圈，暂停 1 圈，重新发车间隔 redGap 秒）；处罚：每站平均 penMean 次（泊松，最多 penMax），pens 按 p 抽",
+  "scRand": 0.32, "scOnDnf": 0.5, "vsc": 0.42, "vscLaps": [1, 3], "vscMul": 1.4,
+  "red": 0.08, "redFrom": 3, "redTail": 5, "redGap": 0.25,
+  "penMean": 1.5, "penMax": 8,
+  "pens": [
+   { "kind": "track", "sec": 5, "p": 0.7, "why": "超出赛道界限" },
+   { "kind": "crash", "sec": 10, "p": 0.2, "why": "造成碰撞" },
+   { "kind": "dt", "sec": 20, "p": 0.1, "why": "不安全放车", "name": "通过维修区" }
+  ]
+ },
  "tracks": [
   { "n": 1, "country": "澳大利亚", "city": "墨尔本", "name": "阿尔波特公园赛道", "laps": 58, "lap": 80, "focus": ["fw", "brake"] },
   { "n": 2, "country": "中国", "city": "上海", "name": "上海国际赛驰场", "laps": 56, "lap": 94, "focus": ["pu", "fw"] },

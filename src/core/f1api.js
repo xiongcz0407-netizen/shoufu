@@ -1,7 +1,7 @@
 // 设计139（开发2）：F1 界面用的接口都从这里拿——真核心 core/f1.js（开发1）原样导出，再加界面要的几样转接（只用核心现有的函数拼，不改核心）。
-import * as C from './f1.js?v=1bb4bdce';
-import { TRACK_BY_IDX } from '../config/f1tracks.js?v=1bb4bdce';
-export * from './f1.js?v=1bb4bdce';
+import * as C from './f1.js?v=0f4123e7';
+import { TRACK_BY_IDX } from '../config/f1tracks.js?v=0f4123e7';
+export * from './f1.js?v=0f4123e7';
 
 const RACES = C.RACES;
 /** 玩家能选的 8 种颜色：{ key, name, c1 车身, c2 点缀 } */
@@ -27,8 +27,12 @@ const carOf = (s, c) => { const x = C.carInfo(s, c); return { car: c, code: x.co
 export function raceView(s, n, t = Date.now()) {
   const res = C.resultOf(s, n, t, { live: true }); if (!res) return null; const L = C.laps(s, n); const m = raceMeta(s, n);
   const cars = Array.from({ length: C.CARS }, (_, c) => { const k = res.order.indexOf(c); return { ...carOf(s, c), pos: k + 1, outLap: res.out[k] || 0, pts: res.points[k] || 0 }; });
-  return { ...m, rain: res.rain, sc: res.sc, order: res.order, out: res.out, cars, frames: L.frames, events: L.events, lapMs: L.lapMs, lapSec: L.lapSec, me: res.me };
+  return { ...m, simVer: res.simVer || 1, rain: res.rain, sc: res.sc, vsc: res.vsc || null, red: res.red || null, pens: res.pens || [], order: res.order, out: res.out, cars, frames: L.frames, events: L.events, lapMs: L.lapMs, lapSec: L.lapSec, me: res.me };   // 设计150：simVer / vsc / red / pens（老比赛 1 / null / null / []）
 }
+/** 设计150 处罚：kind → { sec, why, name, tag }（名次表小标 +5s / +10s / DT；提示「5 秒罚时（超出赛道界限）」「通过维修区（不安全放车）」） */
+export const PEN_KIND = Object.fromEntries((((C.F1_CFG.sim2 || {}).pens) || []).map((p) => [p.kind, { sec: p.sec, why: p.why, name: p.name || `${p.sec} 秒罚时`, tag: p.kind === 'dt' ? 'DT' : `+${p.sec}s` }]));
+export const penText = (p) => { const k = PEN_KIND[p.kind] || { name: `${p.sec} 秒罚时`, why: p.why }; return `${k.name}（${p.why || k.why}）`; };
+export const penTag = (p) => (PEN_KIND[p.kind] || {}).tag || (p.kind === 'dt' ? 'DT' : `+${p.sec}s`);
 /** 车队积分榜（到 t 跑完的站）：[{ team, name, c1, pts, rank, me }] */
 export function standingsUI(s, t = Date.now()) {
   const st = C.standings(s, t); if (!st) return [];

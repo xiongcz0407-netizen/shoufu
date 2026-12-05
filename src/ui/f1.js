@@ -1,20 +1,20 @@
 // 设计139 第六、八、九节（开发2）：资产页「车队」页签——没组建 / 组建后；组建弹框（名字、8 种颜色）；开季预算框（单位按钮）；车队页（倒计时、积分榜、套件、预算、历史、荣誉墙）；
 // 带秘书看比赛（选人、20 精力）；来应聘；开跑前 10 分钟首页提示。核心数据都从 core/f1api.js 拿（真核心 core/f1.js + 转接）
-import * as F from '../core/f1api.js?v=1bb4bdce';
-import * as FW from '../core/f1watch.js?v=1bb4bdce';
-import { F1_CREDIT } from '../config/f1tracks.js?v=1bb4bdce';
-import { SEC_BY_ID } from '../config/secretaries.js?v=1bb4bdce';
-import { energy } from '../core/manage.js?v=1bb4bdce';
-import { fmtMoney } from '../core/format.js?v=1bb4bdce';
-import { asset, hasAsset } from '../platform/assets.js?v=1bb4bdce';
-import { game } from '../game.js?v=1bb4bdce';
-import { now } from '../core/clock.js?v=1bb4bdce';
-import { h, openPanel, toast } from './dom.js?v=1bb4bdce';
-import { confirmBox } from './confirm.js?v=1bb4bdce';
-import { unitAmount } from './unitamt.js?v=1bb4bdce';
-import { playScene } from './scene.js?v=1bb4bdce';
-import { openLive, openResult, openAwards } from './f1live.js?v=1bb4bdce';
-import { openReplayPick } from './f1replay.js?v=1bb4bdce';
+import * as F from '../core/f1api.js?v=0f4123e7';
+import * as FW from '../core/f1watch.js?v=0f4123e7';
+import { F1_CREDIT } from '../config/f1tracks.js?v=0f4123e7';
+import { SEC_BY_ID } from '../config/secretaries.js?v=0f4123e7';
+import { energy } from '../core/manage.js?v=0f4123e7';
+import { fmtMoney } from '../core/format.js?v=0f4123e7';
+import { asset, hasAsset } from '../platform/assets.js?v=0f4123e7';
+import { game } from '../game.js?v=0f4123e7';
+import { now } from '../core/clock.js?v=0f4123e7';
+import { h, openPanel, toast } from './dom.js?v=0f4123e7';
+import { confirmBox } from './confirm.js?v=0f4123e7';
+import { unitAmount } from './unitamt.js?v=0f4123e7';
+import { playScene } from './scene.js?v=0f4123e7';
+import { openLive, openResult, openAwards } from './f1live.js?v=0f4123e7';
+import { openReplayPick } from './f1replay.js?v=0f4123e7';
 
 /** 界面自己的记号（不放进核心的 s.f1）：notice 提示过哪场、res 弹过哪场结果、hire 来应聘播过 */
 export const ui = (s) => { const u = (s.f1ui = s.f1ui || {}); for (const k of ['notice', 'res']) u[k] = u[k] || {}; return u; };
