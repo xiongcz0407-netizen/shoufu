@@ -1,11 +1,11 @@
 // 秘书职位（设计16）和秘书工资（设计17 第二节、设计136 三档）：数据、任免、效率、加成、工资
 // 注意：不 import economy（economy 要用这里的店长加成）
-import P from '../config/posts.json?v=0f4123e7' with { type: 'json' };
-import { SEC_BY_ID } from '../config/secretaries.js?v=0f4123e7';
-import { IND_BY_ID } from '../config/industries.js?v=0f4123e7';
-import { MONTH_MS } from './gametime.js?v=0f4123e7';
-import { addMsg } from './inbox.js?v=0f4123e7';
-import { POST_LINES } from '../config/post-lines.js?v=0f4123e7';
+import P from '../config/posts.json?v=133a5325' with { type: 'json' };
+import { SEC_BY_ID } from '../config/secretaries.js?v=133a5325';
+import { IND_BY_ID } from '../config/industries.js?v=133a5325';
+import { MONTH_MS } from './gametime.js?v=133a5325';
+import { addMsg } from './inbox.js?v=133a5325';
+import { POST_LINES } from '../config/post-lines.js?v=133a5325';
 export { P as POSTS_CFG };
 
 export const OUT = 'outsource';
@@ -153,5 +153,5 @@ export function closeRaises(s) {
 export const STAT0 = () => ({ gain: 0, save: 0, rent: 0, filed: 0, filedAmt: 0, late: 0, hints: 0 }); // 设计137：filedAmt 申报金额、late 滞纳金、hints 投资经理看盘提示条数
 export function stat(s, key) { s.postStats = s.postStats || {}; const x = (s.postStats[key] = s.postStats[key] || STAT0()); for (const [k, v] of Object.entries(STAT0())) if (x[k] == null) x[k] = v; return x; }
 
-import { addLoadFix } from './loadfix.js?v=0f4123e7';
+import { addLoadFix } from './loadfix.js?v=133a5325';
 addLoadFix((s) => { closeRaises(s); for (const r of Object.values(s.secs || {})) delete r.salary; }); // 设计136：老存档的死工资删掉，按市场价 × 档位算

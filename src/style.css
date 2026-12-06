@@ -1446,3 +1446,30 @@ input, textarea, [contenteditable] { -webkit-touch-callout: default; user-select
 /* 设计150 补：红旗排队标名字的细线；名字居中 */
 .f1-lead { stroke: #8fa0bf; stroke-width: 0.18; opacity: .8; }
 .f1-map.red .f1-pittxt { opacity: 0; }
+/* 设计151 排位赛 */
+.f1-qh, .f1-qrow { grid-template-columns: 26px 1fr 78px 64px !important; }
+.f1-qrow b { font-variant-numeric: tabular-nums; }
+.f1-pole { text-align: center; padding: 10px; margin-bottom: 10px; border-radius: 8px; background: #1b2640; }
+.f1-pole small { display: block; color: #8fa0bf; font-size: 12px; } .f1-pole b { display: block; font-size: 20px; margin: 2px 0; } .f1-pole span { font-size: 12px; color: #cfd6e4; }
+.f1-pole.me b { color: #f2c14e; }
+.f1-grid-s { font-size: 11px; opacity: .75; margin-left: 4px; }
+.f1-rp-skip { padding: 3px 10px; border-radius: 12px; border: 1px solid #f2c14e; background: transparent; color: #f2c14e; font-size: 12px; margin-right: auto; }
+.f1-rp-bar .f1-rp-skip + span { margin-left: 0; }
+.f1-rp-q { display: block; margin: 8px 0; font-size: 13px; color: #cfd6e4; }
+.f1-cd2 { font-size: 15px; } .f1-cd2 b { font-size: 22px; margin: 0 4px; } .f1-cd2 span { margin: 0 6px; opacity: .5; }
+.f1-wall .sd-rec-title small { margin-left: 8px; font-size: 12px; color: #f2c14e; font-weight: 400; }
+.f1-big.f1-cd2 { font-size: 15px; white-space: nowrap; } .f1-big.f1-cd2 b { display: inline; font-size: 24px; margin: 0 4px; }
+.f1-quali .f1-top { flex-wrap: wrap; row-gap: 2px; } .f1-quali .f1-top em.f1-alert { flex-basis: 100%; margin-left: 0; text-align: left; }
+.f1-quali .f1-top em.f1-alert:empty { display: none; }
+/* 退赛的车从地图上去掉（0.5 秒淡出，点和名字一起；名次表照旧沉底写「退赛」） */
+.f1-car { transition: opacity .5s ease; } .f1-car.out { opacity: 0 !important; pointer-events: none; }
+/* 设计155 安全车点、绿旗、VSC 小字 */
+.f1-sc circle { fill: #e8ecf2; stroke: #ff9f1c; stroke-width: 0.7; }
+.f1-sc rect { fill: #ffb703; } .f1-sc text { font-size: 2.3px; font-weight: 800; fill: #111; text-anchor: middle; }
+.f1-top em.green { color: #fff; background: #1f9d55; padding: 1px 6px; border-radius: 4px; font-weight: 700; }
+.f1-top em.vsc small { font-size: 10px; font-weight: 400; margin-left: 4px; }
+/* 设计153 胎龄、半雨 / 全雨颜色、轮胎策略 */
+.f1-tbl-h, .f1-row { grid-template-columns: 26px 1fr 48px 54px 52px 26px; }
+.f1-row .ty { white-space: nowrap; } .f1-row .ty small { margin-left: 3px; font-size: 10px; color: #cfd6e4; opacity: .85; }
+.f1-row .ty.I { color: #2ecc71; } .f1-row .ty.W { color: #3fa9f5; font-weight: 700; }
+.f1-res-st { font-size: 12px; color: #cfd6e4; margin-top: 2px; } .f1-res-all .f1-st { text-decoration: none; display: block; font-size: 10px; opacity: .7; font-weight: 400; }

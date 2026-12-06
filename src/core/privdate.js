@@ -1,16 +1,16 @@
 // 设计83 第四节 私密约会：恋人（爱慕 ≥ 80）+ 有符合条件的座驾才出现；不收钱；设计86：精力 ≥ E_COST.privMin（100）才能开始，结束精力清空，不限次数
 // 算一次约会：次数 +1、爱慕 +10、好感 +20（照设计56 门规则，能跨门）
-import { E_COST, energy, doEnergy } from './manage.js?v=0f4123e7';
-import { recordDate } from './dates.js?v=0f4123e7';
-import { isTraining } from './training.js?v=0f4123e7';
-import { privRideId, rideItem, nameOf } from './ride.js?v=0f4123e7';
-import { homeInfo } from './home.js?v=0f4123e7';   // 设计95 住哪套（设计94）
-import { hasPrivPlace, pickPriv, stageOf } from './datelib.js?v=0f4123e7';
-import { stockingsOf } from './styles.js?v=0f4123e7';
-import { STOCKING_GIFT } from '../config/story/index.js?v=0f4123e7';
-import { localDay } from './afterlines.js?v=0f4123e7';
-import { addLoadFix } from './loadfix.js?v=0f4123e7';
-import { markUsed } from './rentbusy.js?v=0f4123e7';
+import { E_COST, energy, doEnergy } from './manage.js?v=133a5325';
+import { recordDate } from './dates.js?v=133a5325';
+import { isTraining } from './training.js?v=133a5325';
+import { privRideId, rideItem, nameOf } from './ride.js?v=133a5325';
+import { homeInfo } from './home.js?v=133a5325';   // 设计95 住哪套（设计94）
+import { hasPrivPlace, pickPriv, stageOf } from './datelib.js?v=133a5325';
+import { stockingsOf } from './styles.js?v=133a5325';
+import { STOCKING_GIFT } from '../config/story/index.js?v=133a5325';
+import { localDay } from './afterlines.js?v=133a5325';
+import { addLoadFix } from './loadfix.js?v=133a5325';
+import { markUsed } from './rentbusy.js?v=133a5325';
 
 export const PRIV_MIN_LOVE = 80, PRIV_LOVE = 10, PRIV_FAVOR = 20;
 /** key → 座驾哪一类、地点名、背景（第一张没图用第二张） */

@@ -1,18 +1,18 @@
 // 设计96「主动要求」：在线时恋人秘书来找你 —— 卡片（立绘 + knock）「好」/「现在不行」，挂着直到点；
 // 「好」照私密约会播 open → q1 → q2 → close，背景是当前称号的办公室；「现在不行」播 refuse
-import * as AV from '../core/askvisit.js?v=0f4123e7';
-import * as DL from '../core/datelib.js?v=0f4123e7';
-import { SEC_BY_ID } from '../config/secretaries.js?v=0f4123e7';
-import { TITLES } from '../config/titles.js?v=0f4123e7';
-import { now } from '../core/clock.js?v=0f4123e7';
-import { homeInfo } from '../core/home.js?v=0f4123e7';
-import { asset, hasAsset } from '../platform/assets.js?v=0f4123e7';
-import { game } from '../game.js?v=0f4123e7';
-import { h } from './dom.js?v=0f4123e7';
-import { playScene } from './scene.js?v=0f4123e7';
-import { isStoryPlaying } from './story.js?v=0f4123e7';
-import { confirmBox } from './confirm.js?v=0f4123e7';
-import { openWallet } from './coupon.js?v=0f4123e7';
+import * as AV from '../core/askvisit.js?v=133a5325';
+import * as DL from '../core/datelib.js?v=133a5325';
+import { SEC_BY_ID } from '../config/secretaries.js?v=133a5325';
+import { TITLES } from '../config/titles.js?v=133a5325';
+import { now } from '../core/clock.js?v=133a5325';
+import { homeInfo } from '../core/home.js?v=133a5325';
+import { asset, hasAsset } from '../platform/assets.js?v=133a5325';
+import { game } from '../game.js?v=133a5325';
+import { h } from './dom.js?v=133a5325';
+import { playScene } from './scene.js?v=133a5325';
+import { isStoryPlaying } from './story.js?v=133a5325';
+import { confirmBox } from './confirm.js?v=133a5325';
+import { openWallet } from './coupon.js?v=133a5325';
 
 /** 正在看剧情、商战、约会、全屏页、弹框时不来 */
 export const askBusy = () => isStoryPlaying() || !!document.querySelector('.story, .sc-scene, .ub-mask, .cf-mask, .panel-mask, .full, .ask-mask');

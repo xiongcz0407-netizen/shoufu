@@ -2,15 +2,16 @@
 // 6 个套件（每季从 100 起；冠军线 = 基础值 × 每年随机 0.9～1.2；越往上每点越贵）、对手 10 支、比赛按种子开跑时算好（存结果，每圈数据用种子重放）、积分 25-18-…-1、
 // 「6 样都到冠军线必拿车队冠军」、预算（个人现金划给车队，车队经理自动均衡升、满分少花 15%，可追加，赛季末退回）、奖金 + 赞助赛季末进个人现金、车队估值进身价。
 // 界面（资产页「车队」、直播、历史、荣誉墙、颁奖框、开跑提醒）开发2 做；给开发2 的接口见文件尾「接口」和状态文档。
-import F from '../config/f1.json?v=0f4123e7' with { type: 'json' };
-import STORY from '../config/f1_story.json?v=0f4123e7' with { type: 'json' };   // 人物04：设计/剧情/F1剧情.json 的拷贝（来应聘、冠军剧情、车手赛后）；剧情改了要重新拷
-import { pay, receive, canPayMust } from './ledger.js?v=0f4123e7';
-import { addContract } from './contracts.js?v=0f4123e7';
-import { holder, isSec, assign, mainAttr, efficiency, bestFor } from './posts.js?v=0f4123e7';
-import { addAssetHook, recalc } from './assets.js?v=0f4123e7';
-import { bossAttrs } from './boss.js?v=0f4123e7';
-import { addMsg } from './inbox.js?v=0f4123e7';
-import { SEC_BY_ID } from '../config/secretaries.js?v=0f4123e7';
+import F from '../config/f1.json?v=133a5325' with { type: 'json' };
+import STORY from '../config/f1_story.json?v=133a5325' with { type: 'json' };   // 人物04：设计/剧情/F1剧情.json 的拷贝（来应聘、冠军剧情、车手赛后）；剧情改了要重新拷
+import { pay, receive, canPayMust } from './ledger.js?v=133a5325';
+import { addContract } from './contracts.js?v=133a5325';
+import { holder, isSec, assign, mainAttr, efficiency, bestFor } from './posts.js?v=133a5325';
+import { addAssetHook, recalc } from './assets.js?v=133a5325';
+import { bossAttrs } from './boss.js?v=133a5325';
+import { addMsg } from './inbox.js?v=133a5325';
+import { SEC_BY_ID } from '../config/secretaries.js?v=133a5325';
+import { addLoadFix } from './loadfix.js?v=133a5325'; // 设计152
 export { F as F1_CFG, STORY as F1_STORY };
 
 export const MGR_ID = 's14_song';   // 宋糖糖：组建车队那一刻来应聘，自动坐车队经理
@@ -90,14 +91,8 @@ function newSeason(s, after) {
   const X = s.f1; X.no += 1; const seed = `${X.seed}|S${X.no}`; const R = rng(seed); const SIM = F.sim;
   const K = r4(F.lineK[0] + (F.lineK[1] - F.lineK[0]) * R());
   const line = Object.fromEntries(F.parts.map((p) => [p.key, Math.round(p.base * K)]));
-  const ord = F.rivals.map((_, i) => i);
-  for (let i = 0; i < ord.length - 1; i++) if (R() < SIM.swapP) [ord[i], ord[i + 1]] = [ord[i + 1], ord[i]];   // 每年随机打乱一点
-  const rivals = F.rivals.map(() => null);
-  ord.forEach((ri, rank) => {
-    const coef = rank === 0 ? 1 : Math.min(0.995, Math.max(SIM.coefMin, 1 - (1 - SIM.coefMin) * rank / (ord.length - 1) + (R() * 2 - 1) * SIM.coefJitter));
-    rivals[ri] = { id: F.rivals[ri].id, coef: r4(coef), p: r4(SIM.rampP[0] + (SIM.rampP[1] - SIM.rampP[0]) * R()) };
-  });
-  X.season = { no: X.no, seed, K, line, times: slotsAfter(after, RACES), parts: Object.fromEntries(KEYS.map((k) => [k, F.start])), budget: 0, given: 0, spent: 0, upPts: 0, rivals, results: [] };
+  const rivals = rivalCoefs(R);
+  X.season = { no: X.no, seed, K, line, times: slotsAfter(after, RACES), parts: Object.fromEntries(KEYS.map((k) => [k, F.start])), budget: 0, given: 0, spent: 0, upPts: 0, rivals, results: [], rv152: true };
   return X.season;
 }
 export const raceAt = (S, n) => S.times[n - 1];
@@ -118,19 +113,32 @@ export function strength(tr, parts) {
   return a / w;
 }
 /** 第 n 站 22 辆车的输入（表现 x、动力单元到冠军线的比例 pu、车手 skill）：0、1 是玩家两辆，2+2i、3+2i 是第 i 支对手 */
+/** 设计152：对手车队实力按真实排序——rivals[].coef 从大到小，相邻 10% 互换系数、每队 ±0.02，最后除以最大的（最强那支 = 1 = 冠军线）；ramp 节奏 p 照旧 */
+function rivalCoefs(R) {
+  const T = F.sim3; const SIM = F.sim; const ord = F.rivals.map((_, i) => i).sort((a, b) => F.rivals[b].coef - F.rivals[a].coef);
+  const c = ord.map((i) => F.rivals[i].coef);
+  for (let k = 0; k < c.length - 1; k++) if (R() < T.swapP) [c[k], c[k + 1]] = [c[k + 1], c[k]];
+  const v = c.map((x) => x + (R() * 2 - 1) * T.jitter); const top = Math.max(...v);
+  const out = F.rivals.map(() => null);
+  ord.forEach((ri, k) => { out[ri] = { id: F.rivals[ri].id, coef: r4(Math.max(T.coefMin, v[k] / top)), p: r4(SIM.rampP[0] + (SIM.rampP[1] - SIM.rampP[0]) * R()) }; });
+  const best = out.reduce((a, x) => (x.coef > a.coef ? x : a)); best.coef = 1;
+  return out;
+}
+/** 车手水平（圈速 +%，越小越快）→ 小数；c 是车下标 */
+export const driverLvl = (c) => (c < 2 ? F.drivers[c].lvl : F.rivals[(c - 2) >> 1].drivers[(c - 2) & 1][3]) / 100;
 function carsFor(S, n, parts) {
   const tr = F.tracks[n - 1]; const cars = [];
   const me = { x: r4(strength(tr, parts)), pu: r4(parts.pu / S.line.pu) };
-  cars.push({ ...me, skill: 0 }, { ...me, skill: 1 });
-  F.rivals.forEach((_, i) => { const rp = rivalParts(S, i, n); const c = { x: r4(strength(tr, rp)), pu: r4(rp.pu / S.line.pu) }; cars.push({ ...c, skill: 0 }, { ...c, skill: 1 }); });
+  cars.push({ ...me, skill: 0, dk: driverLvl(0) }, { ...me, skill: 1, dk: driverLvl(1) });
+  F.rivals.forEach((_, i) => { const rp = rivalParts(S, i, n); const c = { x: r4(strength(tr, rp)), pu: r4(rp.pu / S.line.pu) }; cars.push({ ...c, skill: 0, dk: driverLvl(2 + 2 * i) }, { ...c, skill: 1, dk: driverLvl(3 + 2 * i) }); });   // dk：设计152 第 3 版用的车手水平
   return cars;
 }
 
 // ---------- 单站模拟（同样的输入 + 种子 = 同样的每圈、同样的结果） ----------
 const TYRE_START = ['S', 'M'];
 /** 单站模拟：ver 2（设计150，现在用的）/ 1（老的，老结果重放用，别改）；同样的输入 + 种子 + 版本 = 同样的每圈、同样的结果 */
-export function simulate(n, cars, K, seed, boost = 1, wantLaps = false, ver = SIM_VER) { return ver === 1 ? simulate1(n, cars, K, seed, boost, wantLaps) : simulate2(n, cars, K, seed, boost, wantLaps); }
-export const SIM_VER = 2;
+export function simulate(n, cars, K, seed, boost = 1, wantLaps = false, ver = SIM_VER) { return ver === 1 ? simulate1(n, cars, K, seed, boost, wantLaps) : ver >= 4 ? simulate4(n, cars, K, seed, boost, wantLaps) : simulate2(n, cars, K, seed, boost, wantLaps, ver); }
+export const SIM_VER = 4;   // 设计152：第 3 版 = 第 2 版 + 每位车手自己的水平；设计153：第 4 版 = 轮胎 / 燃油 / 超车 / 天气 / 进站 / 起步 / 套圈
 // ---- 第 1 版（V1.1.0～V1.1.3 的比赛；不要改，老结果重放要一模一样） ----
 function simulate1(n, cars, K, seed, boost = 1, wantLaps = false) {
   const tr = F.tracks[n - 1]; const S = F.sim; const R = rng(seed); const L = tr.laps; const N = cars.length;
@@ -178,7 +186,7 @@ function simulate1(n, cars, K, seed, boost = 1, wantLaps = false) {
 }
 // ---- 第 2 版（设计150）：安全车约 50%（退赛那圈 50% 引出 + 随机补）、虚拟安全车约 40%、红旗约 8%、处罚平均 1.5 次 ----
 const poissonInv = (u, mean, cap) => { let k = 0, p = Math.exp(-mean), c = p; while (u > c && k < cap) { k += 1; p *= mean / k; c += p; } return k; };
-function simulate2(n, cars, K, seed, boost = 1, wantLaps = false) {
+function simulate2(n, cars, K, seed, boost = 1, wantLaps = false, ver = 2) {   // ver 3（设计152）只换车手那一项
   const tr = F.tracks[n - 1]; const S = F.sim; const V = F.sim2; const R = rng(`${seed}|v2`); const L = tr.laps; const N = cars.length;
   const rain = R() < S.rain; const nz = rain ? S.rainMul : 1;
   // 事先抽好（抽的次数固定，跟 boost 无关）
@@ -191,7 +199,7 @@ function simulate2(n, cars, K, seed, boost = 1, wantLaps = false) {
   const per = cars.map((c, i) => {
     const up = boost !== 1 && i < 2;
     const form = gauss(R); const dR = R(); const dL = R(); const stR = R(); const st1 = R(); const st2 = R(); const pl1 = R(); const pl2 = R(); const tyR = R(); const q = gauss(R); const trig = R();
-    const base = tr.lap * (1 + S.gap * Math.log(K / Math.max(0.05, c.x))) * (1 + (S.driver[c.skill] || 0)) * (1 + form * S.form * nz) * (up ? boost : 1);
+    const base = tr.lap * (1 + S.gap * Math.log(K / Math.max(0.05, c.x))) * (1 + (ver >= 3 ? (c.dk || 0) : (S.driver[c.skill] || 0))) * (1 + form * S.form * nz) * (up ? boost : 1);
     const pDnf = up ? 0 : S.dnf * (1 - S.dnfPuCut * Math.min(1, c.pu)) + (rain ? S.dnfRain : 0);
     const dnfLap = dR < pDnf ? 1 + Math.floor(dL * L) : 0;
     const stops = stR < 0.6 ? 1 : 2;
@@ -247,7 +255,210 @@ function simulate2(n, cars, K, seed, boost = 1, wantLaps = false) {
     }
   }
   const order = classify(cum, out);
-  return { order, out: order.map((i) => out[i] || 0), time: order.map((i) => (out[i] ? null : r2(cum[i]))), rain, sc, vsc, red, pens, ...(wantLaps ? { frames, events } : {}) };
+  return { order, out: order.map((i) => out[i] || 0), time: order.map((i) => (out[i] ? null : r2(cum[i]))), rain, sc, vsc, red, pens, grid, qtime: per.map((p) => Math.round(p.quali * 1000) / 1000), ...(wantLaps ? { frames, events } : {}) };
+}
+// ---- 第 4 版（设计153）：第 3 版 + 轮胎（软 / 中 / 硬掉速、寿命、悬崖，策略按磨损）、燃油、超车难度、天气（按赛道、中途下 / 停、半雨 / 全雨）、进站损失按赛道、安全车按赛道、起步、套圈 ----
+const DRY = ['S', 'M', 'H'];
+const PLANS = [['M', 'H'], ['H', 'M'], ['S', 'H'], ['S', 'M'], ['M', 'S'], ['S', 'M', 'H'], ['M', 'H', 'H'], ['S', 'H', 'H'], ['S', 'M', 'M'], ['M', 'M', 'H'], ['S', 'H', 'M']];
+/** 一段轮胎跑 nL 圈比「中性新胎不掉速」多用的秒数（燃油大家一样，不算） */
+export function stintCost(ty, nL, w = 1, d = 1) { const T = F.tyres[ty]; const k = Math.max(0, nL - Math.floor(T.life / w)); return T.off * d * nL + T.deg * w * nL * (nL + 1) / 2 + T.cliff * w * k * (k + 1) / 2; }
+/** 胎龄 age（这一圈是第几圈）的单圈多用秒数 */
+const tyreLap = (ty, age, w, d) => { const T = F.tyres[ty]; const life = Math.floor(T.life / w); return T.off * d + T.deg * w * age + (age > life ? T.cliff * w * (age - life) : 0); };
+/** 这站的磨损倍数：赛道 wear × 单圈长短（真实圈速 ÷ refLap；短圈的站一圈磨得少、能跑的圈数多） */
+export const wearOf = (tr) => (tr.wear || 1) * tr.lap / F.sim4.refLap;
+const PLAN_MEMO = new Map();
+/** 第 n 站干地策略表（按总时间从快到慢）：[{ ty: ['M','H'], at: [进站圈], stops, time }]；只跟赛道有关，算一次 */
+export function planTable(n) {
+  const tr = F.tracks[n - 1]; const key = `${n}|${tr.wear}|${tr.pitLoss}|${tr.laps}`; if (PLAN_MEMO.has(key)) return PLAN_MEMO.get(key);
+  const L = tr.laps; const w = wearOf(tr); const d = tr.lap / F.sim4.refLap; const MIN = 5; const out = [];
+  for (const ty of PLANS) {
+    let best = null;
+    if (ty.length === 2) { for (let a = MIN; a <= L - MIN; a++) { const c = stintCost(ty[0], a, w, d) + stintCost(ty[1], L - a, w, d); if (!best || c < best.c) best = { c, at: [a] }; } }
+    else { for (let a = MIN; a <= L - 2 * MIN; a++) for (let b = a + MIN; b <= L - MIN; b++) { const c = stintCost(ty[0], a, w, d) + stintCost(ty[1], b - a, w, d) + stintCost(ty[2], L - b, w, d); if (!best || c < best.c) best = { c, at: [a, b] }; } }
+    out.push({ ty, at: best.at, stops: ty.length - 1, time: r2(best.c + (ty.length - 1) * (tr.pitLoss + F.sim4.stopPos * (tr.pass || 0.6))) });   /* 多停一次还要丢位置：超车越难丢得越多 */
+  }
+  out.sort((x, y) => x.time - y.time); PLAN_MEMO.set(key, out); return out;
+}
+/** 雨后换回干胎：剩 rem 圈挑哪种（能一套跑完就挑最快的那种，跑不完先上硬胎、再进一次换中） */
+function dryAfter(rem, w, d) {
+  let best = null; for (const ty of DRY) { if (rem > Math.floor(F.tyres[ty].life / w)) continue; const c = stintCost(ty, rem, w, d); if (!best || c < best.c) best = { c, ty }; }
+  return best ? { ty: best.ty, more: null } : { ty: 'H', more: { after: Math.floor(F.tyres.H.life / w * 0.85), ty: 'M' } };
+}
+const wetTyre = (lvl) => (lvl === 2 ? 'W' : 'I');
+const surf = (ty) => (ty === 'I' ? 'I' : ty === 'W' ? 'W' : 'dry');
+function simulate4(n, cars, K, seed, boost = 1, wantLaps = false) {
+  const tr = F.tracks[n - 1]; const S = F.sim; const V = F.sim2; const X = F.sim4; const R = rng(`${seed}|v4`); const L = tr.laps; const N = cars.length; const w = wearOf(tr); const dd = tr.lap / X.refLap; const scM = tr.scMul || 1;
+  // 天气：开跑前下（整场 / 中途停）、中途开始下，各约 1/3
+  const rain = R() < (tr.rainP || 0); const wm = R(); const wa = R(); const wb = R(); const heavy = R() < X.heavyP;
+  let wet = null;
+  if (rain) {
+    const lvl = heavy ? 2 : 1;
+    if (wm < 1 / 3) wet = { mode: 'full', from: 1, to: L, lvl };
+    else if (wm < 2 / 3) wet = { mode: 'stop', from: 1, to: Math.round(L * (0.25 + 0.35 * wa)), lvl };
+    else { const f = Math.round(L * (0.3 + 0.45 * wa)); wet = { mode: 'mid', from: f, to: wb < 0.5 ? L : Math.min(L, f + 8 + Math.floor(wb * 24)), lvl }; }
+  }
+  const lvlAt = (lap) => (wet && lap >= wet.from && lap <= wet.to ? wet.lvl : 0);
+  // 事先抽好（抽的次数固定，跟 boost 无关）
+  const scRandOn = R() < V.scRand * scM; const scRandFrom = 2 + Math.floor(R() * (L - 8)); const scLenR = R();
+  const vscOn = R() < V.vsc; const vscFrom = 2 + Math.floor(R() * (L - 6)); const vscLen = V.vscLaps[0] + Math.floor(R() * (V.vscLaps[1] - V.vscLaps[0] + 1));
+  const redOn = R() < V.red; const redLap = V.redFrom + Math.floor(R() * Math.max(1, L - V.redFrom - V.redTail + 1));
+  const penN = poissonInv(R(), V.penMean, V.penMax); const pens0 = [];
+  for (let k = 0; k < V.penMax; k++) { const a = R(), b = R(), c = R(); if (k < penN) pens0.push({ lap: 2 + Math.floor(a * (L - 2)), u: b, kindU: c }); }
+  pens0.sort((x, y) => x.lap - y.lap);
+  const PT = planTable(n); const pick = X.rivalPick;
+  const per = cars.map((c, i) => {
+    const up = boost !== 1 && i < 2;
+    const form = gauss(R); const dR = R(); const dL = R(); const q = gauss(R); const trig = R(); const pu = R(); const pj1 = R(); const pj2 = R(); const re1 = R(); const re2 = R(); const st = gauss(R);
+    const base = tr.lap * (1 + S.gap * Math.log(K / Math.max(0.05, c.x))) * (1 + (c.dk || 0)) * (1 + form * S.form) * (up ? boost : 1);
+    const pDnf = up ? 0 : S.dnf * (1 - S.dnfPuCut * Math.min(1, c.pu)) + (rain ? S.dnfRain : 0);
+    const f1 = 2 / (L + 1);   // 第一圈退赛概率是别的圈的两倍
+    const dnfLap = dR < pDnf * (L + 1) / L ? (dL < f1 ? 1 : 2 + Math.min(L - 2, Math.floor((dL - f1) / (1 - f1) * (L - 1)))) : 0;
+    let k = 0; if (i >= 2) { let acc = 0; k = pick.length - 1; for (let j = 0; j < pick.length; j++) { acc += pick[j]; if (pu < acc) { k = j; break; } } }
+    const P = PT[Math.min(k, PT.length - 1)]; const jit = (u) => (i < 2 ? 0 : Math.floor(u * (2 * X.pitJit + 1)) - X.pitJit);
+    const at = []; P.at.forEach((x, j) => { let v = Math.max(3, Math.min(L - 3, x + jit(j ? pj2 : pj1))); if (j && v < at[j - 1] + 5) v = at[j - 1] + 5; at.push(Math.min(L - 2, v)); });
+    const plan = at.map((lap, j) => ({ lap, ty: P.ty[j + 1] }));
+    const react = [re1, re2].map((u) => X.react[0] + Math.floor(u * (X.react[1] - X.react[0] + 1)));
+    return { base, dnfLap, trig, up, plan, ty0: P.ty[0], react, quali: base * (1 + q * 0.002), st: Math.max(-X.startMax, Math.min(X.startMax, st * X.startSd)) };
+  });
+  const grid = per.map((_, i) => i).sort((a, b) => per[a].quali - per[b].quali);
+  const cum = new Array(N).fill(0); grid.forEach((i, k) => { cum[i] = k * 0.25 + per[i].st; });
+  const out = new Array(N).fill(0); const pitN = new Array(N).fill(0); const age = new Array(N).fill(0); const stints = cars.map(() => []);
+  const lvl1 = lvlAt(1); const tyre = per.map((p) => (lvl1 ? wetTyre(lvl1) : p.ty0)); const plan = per.map((p) => (lvl1 ? [] : p.plan.slice()));
+  const frames = []; const events = []; const pens = []; let npass = 0;
+  let sc = null; let vsc = null; let red = null; let chg = 1; let nChg = 0;
+  const scLen = (u) => S.scLaps[0] + Math.floor(u * (S.scLaps[1] - S.scLaps[0] + 1));
+  const inSc = (lap) => sc && lap >= sc.from && lap <= sc.to; const inVsc = (lap) => vsc && lap >= vsc.from && lap <= vsc.to;
+  if (lvl1) events.push({ lap: 0, type: 'rain', lvl: lvl1 });
+  if (wantLaps) { const so = grid.slice().sort((a, b) => cum[a] - cum[b]); so.forEach((c, k) => { const g = grid.indexOf(c) - k; if (g) events.push({ lap: 1, type: 'start', car: c, gain: g }); }); }
+  const pitEv = new Array(N).fill(null); const pitL = new Array(N).fill(0); const pitH = new Array(N).fill(false);
+  const pitTo = (i, ty, lap, half, u1, u2, early = false) => {
+    stints[i].push([tyre[i], age[i]]); tyre[i] = ty; age[i] = 0; pitN[i] += 1;
+    const loss = (tr.pitLoss + (u1 * 2 - 1) * X.pitVar + (u2 < X.slowP ? X.slow[0] + u1 * (X.slow[1] - X.slow[0]) : 0)) * (half ? 0.5 : 1);
+    pitL[i] = loss; pitH[i] = half; pitEv[i] = null;
+    if (wantLaps) { const e = { lap, type: 'pit', car: i, tyre: ty, loss: r2(loss), ...(half ? { cheap: true } : {}), ...(early ? { early: true } : {}) }; events.push(e); pitEv[i] = e; } return loss;
+  };
+  let pi0 = 0;
+  for (let lap = 1; lap <= L; lap++) {
+    const lv = lvlAt(lap);
+    if (lap > 1 && lv !== lvlAt(lap - 1)) { chg = lap; nChg += 1; events.push({ lap, type: lv ? 'rain_on' : 'rain_off', lvl: lv }); }
+    if (!sc && scRandOn && lap === scRandFrom && !inVsc(lap)) { sc = { from: lap, to: Math.min(L, lap + scLen(scLenR) - 1) }; if (wantLaps) events.push({ lap, type: 'sc', to: sc.to }); }
+    if (!vsc && vscOn && lap === vscFrom && !(sc && vscFrom <= sc.to + 1 && vscFrom + vscLen - 1 >= sc.from - 1)) { vsc = { from: lap, to: Math.min(L, lap + vscLen - 1) }; if (wantLaps) events.push({ lap, type: 'vsc', to: vsc.to }); }
+    const slow = inVsc(lap); const scLap = inSc(lap); const half = scLap || slow; const redNow = redOn && !red && lap === redLap;
+    const ord = cum.map((_, i) => i).filter((i) => !out[i]).sort((a, b) => cum[a] - cum[b]);
+    const t = new Array(N).fill(0); const loss = new Array(N).fill(0); const fol = new Array(N).fill(0); const U1 = new Array(N).fill(0); const U2 = new Array(N).fill(0); pitL.fill(0);
+    for (let i = 0; i < N; i++) {
+      const g = gauss(R); const u1 = R(); const u2 = R(); fol[i] = X.follow[0] + u1 * (X.follow[1] - X.follow[0]); U1[i] = u1; U2[i] = u2;
+      if (out[i]) continue;
+      age[i] += 1; const P = per[i];
+      const wrong = lv ? (surf(tyre[i]) === 'dry' ? X.wrong[lv === 2 ? 'W_dry' : 'I_dry'] : surf(tyre[i]) !== wetTyre(lv) ? X.wrong[lv === 2 ? 'W_I' : 'I_W'] : 0) : (surf(tyre[i]) === 'dry' ? 0 : X.wrong[surf(tyre[i]) === 'W' ? 'dry_W' : 'dry_I']);
+      t[i] = slow ? tr.lap * V.vscMul : P.base * (1 + g * S.lapNoise * (lv ? S.rainMul : 1)) + tyreLap(tyre[i], age[i], w, dd) - X.fuel * (lap - 1) + tr.lap * (X.wetSlow[lv] + wrong);
+      // 进站：路面变了（陆续换）> 计划进站（落在安全车 / VSC 里减半）；安全车 / VSC 顺便进站在下面（只在出来那一圈）
+      const need = lv ? wetTyre(lv) : null; const mism = lv ? tyre[i] !== need : surf(tyre[i]) !== 'dry';
+      if (redNow) { /* 红旗这圈不进站：停下来免费换 */ } else if (mism && lap >= chg + P.react[Math.min(1, Math.max(0, nChg - 1))] && lap < L) {
+        if (lv) { loss[i] = pitTo(i, need, lap, half, u1, u2); plan[i] = []; }
+        else { const d = dryAfter(L - lap, w, dd); loss[i] = pitTo(i, d.ty, lap, half, u1, u2); plan[i] = d.more ? [{ lap: Math.min(L - 2, lap + d.more.after), ty: d.more.ty }] : []; }
+      } else if (!mism && !lv && plan[i].length) {
+        const nx = plan[i][0];
+        if (lap === nx.lap) {
+          plan[i].shift(); loss[i] = pitTo(i, nx.ty, lap, half, u1, u2);
+          if (plan[i].length && plan[i][0].lap < lap + 6) plan[i][0] = { ...plan[i][0], lap: Math.min(L - 2, lap + 6) };
+        }
+      }
+    }
+    // 超车：后车在前车 1 秒内、每圈快不到这条赛道的门槛就卡住（跟 0.5～1 秒）；进站的不算
+    const placed = [];
+    for (const i of ord) {
+      let x = cum[i] + t[i] + loss[i];
+      if (!scLap && !slow && placed.length) {
+        for (let k = placed.length - 1; k >= 0; k--) {
+          const j = placed[k]; const cj = cum[j] + t[j] + loss[j]; if (cj <= x - fol[i]) break;
+          if (loss[i] || loss[j] || cum[j] + t[j] + loss[j] - (cum[i] + t[i] + loss[i]) > 30) continue;
+          if (t[j] - t[i] >= (tr.pass || 0.6) && x < cj) { npass += 1; if (wantLaps) events.push({ lap, type: 'pass', car: j, by: i }); continue; }
+          if (x < cj + fol[i]) x = cj + fol[i];
+          break;
+        }
+      }
+      loss[i] = x - cum[i] - t[i]; placed.push(i); placed.sort((a, b) => (cum[a] + t[a] + loss[a]) - (cum[b] + t[b] + loss[b]));
+    }
+    for (let i = 0; i < N; i++) {
+      if (out[i]) continue; cum[i] += t[i] + loss[i]; const P = per[i];
+      if (P.dnfLap === lap) {
+        out[i] = lap; stints[i].push([tyre[i], age[i]]); if (wantLaps) events.push({ lap, type: 'dnf', car: i });
+        if (!sc && !inVsc(lap) && lap <= L - 2 && P.trig < Math.min(1, V.scOnDnf * scM)) { sc = { from: lap, to: Math.min(L, lap + scLen(P.trig / Math.min(1, V.scOnDnf * scM)) - 1), car: i }; if (wantLaps) events.push({ lap, type: 'sc', to: sc.to, car: i }); }
+      }
+    }
+    // 设计153 补：安全车 / VSC 顺便进站——只在出来的那一圈（退赛引出的安全车就是退赛那圈），用这圈还没挤之前的差距；挤车在后面
+    if (!redNow && ((sc && sc.from === lap) || (vsc && vsc.from === lap))) {
+      const late = !half;   /* 这圈中途才出的（退赛引出）：这圈按原计划进站的也补成减半 */
+      for (let i = 0; i < N; i++) {
+        if (out[i]) continue;
+        if (pitL[i]) { if (late && !pitH[i]) { const back = pitL[i] / 2; cum[i] -= back; pitL[i] -= back; pitH[i] = true; if (pitEv[i]) { pitEv[i].loss = r2(pitL[i]); pitEv[i].cheap = true; } } continue; }
+        if (lv || surf(tyre[i]) !== 'dry' || !plan[i].length) continue;
+        const nx = plan[i][0]; if (!(nx.lap > lap && nx.lap - lap <= X.scWindow && age[i] >= X.scMinAge)) continue;
+        plan[i].shift(); cum[i] += pitTo(i, nx.ty, lap, true, U1[i], U2[i], true);
+        if (plan[i].length && plan[i][0].lap < lap + 6) plan[i][0] = { ...plan[i][0], lap: Math.min(L - 2, lap + 6) };
+      }
+    }
+    while (pi0 < pens0.length && pens0[pi0].lap === lap) {
+      const x = pens0[pi0++]; const ok = cum.map((_, i) => i).filter((i) => !out[i] && !per[i].up); if (!ok.length) continue;
+      const car = ok[Math.floor(x.u * ok.length)]; const P = V.pens; let acc = 0; let kind = P[P.length - 1];
+      for (const k of P) { acc += k.p; if (x.kindU < acc) { kind = k; break; } }
+      cum[car] += kind.sec; pens.push({ car, sec: kind.sec, kind: kind.kind, why: kind.why, lap });
+      if (wantLaps) events.push({ lap, type: 'pen', car, sec: kind.sec, kind: kind.kind, why: kind.why });
+    }
+    if (inSc(lap)) {   // 安全车：车队挤在一起；套圈的车回到车队尾巴（解套）
+      const run = cum.map((_, i) => i).filter((i) => !out[i]).sort((a, b) => cum[a] - cum[b]); const lead = cum[run[0]];
+      run.forEach((i, k) => { cum[i] = lead + k * S.scGap; });
+    }
+    if (redOn && !red && lap === redLap) {   // 红旗：免费换胎（换成计划的下一种），按名次重新发车
+      red = { lap }; if (sc && sc.to > lap) sc.to = lap; if (vsc && vsc.to > lap) vsc.to = lap;
+      if (wantLaps) events.push({ lap, type: 'red' });
+      const run = cum.map((_, i) => i).filter((i) => !out[i]).sort((a, b) => cum[a] - cum[b]); const lead = cum[run[0]];
+      run.forEach((i, k) => { cum[i] = lead + k * V.redGap; const nx = lv ? (tyre[i] !== wetTyre(lv) ? { ty: wetTyre(lv) } : null) : surf(tyre[i]) !== 'dry' ? { ty: dryAfter(L - lap, w, dd).ty } : plan[i].shift(); if (nx) { stints[i].push([tyre[i], age[i]]); tyre[i] = nx.ty; age[i] = 0; } });
+    }
+    if (wantLaps) {
+      const o = classify(cum, out); const lead = cum[o[0]]; const pace = lead / lap;
+      frames.push({ lap, order: o, gap: o.map((i) => (out[i] ? null : r2(cum[i] - lead))), lapsDown: o.map((i) => (out[i] ? 0 : Math.floor((cum[i] - lead) / pace))), tyre: o.map((i) => tyre[i]), age: o.map((i) => age[i]), pits: o.map((i) => pitN[i]), out: o.map((i) => out[i] || 0), ...(lv ? { wet: lv } : {}), ...(inVsc(lap) ? { vsc: true } : {}), ...(inSc(lap) ? { sc: true } : {}), ...(red && red.lap === lap ? { red: true } : {}) });
+    }
+  }
+  for (let i = 0; i < N; i++) if (!out[i]) stints[i].push([tyre[i], age[i]]);
+  const st2 = stints.map((a) => a.filter((x) => x[1] > 0));
+  const order = classify(cum, out);
+  return { order, out: order.map((i) => out[i] || 0), time: order.map((i) => (out[i] ? null : r2(cum[i]))), rain, wet, sc, vsc, red, pens, grid, qtime: per.map((p) => Math.round(p.quali * 1000) / 1000), stints: st2, npass, myPlan: [0, 1].map((i) => ({ ty0: per[i].ty0, plan: per[i].plan.map((x) => ({ ...x })) })), ...(wantLaps ? { frames, events } : {}) };
+}
+// ---------- 设计151 排位赛（正赛前 10 分钟；Q1 2 分钟 / Q2 1.5 分钟 / Q3 1.5 分钟；名次 = 结果里存的 grid） ----------
+const QM = 60e3;
+export const QUALI = { lead: 10 * QM, q: [2 * QM, 1.5 * QM, 1.5 * QM], cut: [6, 6], noise: 0.004 };
+/** 第 n 站排位赛开始 = 正赛开跑 − 10 分钟 */
+export const qualiAt = (S, n) => raceAt(S, n) - QUALI.lead;
+/** 这一季自己拿了几次杆位（只算有 grid 的站） */
+export const polesOf = (S) => S.results.filter((r) => r.grid && r.grid[0] < 2).length;
+/** 排位赛：{ at, end, sessions: [{ q, start, end, cars[按这节名次], best[秒，同顺序], out[这节被淘汰的，按 grid 顺序] }], grid, pole }；
+ *  Q3 最快圈 = 这台车的排位单圈（qtime），Q1 / Q2 = qtime × (1 + 小随机)，被淘汰的正好是 grid 最后 6 名（Q1 17～22、Q2 11～16），名次跟 grid 一致。
+ *  种子算、不改存档；这站还没算（排位赛开始前）或老结果（没有 grid）返回 null */
+export function qualiOf(s, n) {
+  const S = season(s); if (!S) return null; const r = S.results[n - 1]; if (!r || !r.grid) return null;
+  return qualiFrom(r, qualiAt(S, n));
+}
+export function qualiFrom(r, at) {
+  const G = r.grid; const R = rng(`${r.seed}|quali`); const pos = new Array(G.length); G.forEach((c, k) => { pos[c] = k; });
+  const noisy = (c) => r.qtime[c] * (1 + R() * QUALI.noise);
+  const raw = [G.map(noisy), G.map(noisy)];   // 先抽好（顺序固定）：Q1、Q2 每台一个
+  const sessions = []; let alive = G.slice(); let start = at;
+  for (let q = 1; q <= 3; q++) {
+    const end = start + QUALI.q[q - 1]; const best = {};
+    if (q === 3) for (const c of alive) best[c] = r.qtime[c];
+    else {
+      const keep = alive.length - QUALI.cut[q - 1]; const outs = alive.slice(keep); const ins = alive.slice(0, keep);
+      let prev = -Infinity; for (const c of outs) { const v = Math.max(raw[q - 1][pos[c]], prev + 0.001, r.qtime[c]); best[c] = v; prev = v; }   // 淘汰的按 grid 顺序越来越慢
+      const cutT = best[outs[0]]; for (const c of ins) best[c] = Math.min(raw[q - 1][pos[c]], cutT - 0.001 - (keep - 1 - pos[c]) * 1e-6);
+    }
+    const cars = alive.slice().sort((a, b) => best[a] - best[b] || pos[a] - pos[b]);
+    const keep = q < 3 ? alive.length - QUALI.cut[q - 1] : alive.length;
+    sessions.push({ q, start, end, cars, best: cars.map((c) => Math.round(best[c] * 1000) / 1000), out: q < 3 ? alive.slice(keep) : [] });
+    alive = alive.slice(0, keep); start = end;
+  }
+  return { at, end: start, sessions, grid: G.slice(), pole: G[0] };
 }
 /** 跑完的按总时间，退赛的排后面（跑得圈数多的在前） */
 function classify(cum, out) { return cum.map((_, i) => i).sort((a, b) => ((out[a] ? 1 : 0) - (out[b] ? 1 : 0)) || (out[a] && out[b] ? (out[b] - out[a]) || (cum[a] - cum[b]) : cum[a] - cum[b])); }
@@ -275,7 +486,7 @@ function runRace(s, S, n) {
     const oneTwo = (r) => r.order[0] < 2 && r.order[1] < 2;
     if (!clinched && !oneTwo(res)) for (const b of F.sim.fixBoost) { boost = b; res = simulate(n, cars, S.K, seed, b); if (oneTwo(res)) break; }
   }
-  const rec = { n, at: raceAt(S, n), seed, boost, simVer: SIM_VER, cars, order: res.order, out: res.out, time: res.time, rain: res.rain, sc: res.sc, vsc: res.vsc, red: res.red, pens: res.pens };   // 设计150：simVer 2，老的没有 = 1
+  const rec = { n, at: raceAt(S, n), seed, boost, simVer: SIM_VER, cars, order: res.order, out: res.out, time: res.time, rain: res.rain, sc: res.sc, vsc: res.vsc, red: res.red, pens: res.pens, grid: res.grid, qtime: res.qtime, ...(res.stints ? { stints: res.stints, wet: res.wet } : {}) };   // 设计150：simVer 2，老的没有 = 1；设计151：grid 发车顺序（= 排位名次）、qtime 每台车排位单圈（秒）
   rec.say = [0, 1].map((c) => { const k = res.order.indexOf(c); return pickSay(s, c, sayTier(k + 1, !!res.out[k]), `${seed}|say${c}`); });   // 人物04：两位车手赛后一句（开跑时就挑好，离线一样）
   S.results.push(rec);
   return rec;
@@ -368,7 +579,7 @@ function closeSeason(s, S, t) {
   const net = r2(prize + sponsor - S.spent); X.lastNet = net;
   const champion = rank === 1;
   const races = S.results.map((r) => [r.n, r.order.indexOf(0) + 1, r.order.indexOf(1) + 1, r.out[r.order.indexOf(0)] ? 1 : 0, r.out[r.order.indexOf(1)] ? 1 : 0]);
-  const h = { no: S.no, K: S.K, rank, points: me.pts, wins: me.wins, prize, sponsor, sponsorBase: sb, sponsorK: k, fromAttr: r2(sponsor - sb * 0.5), given: S.given, spent: S.spent, refund, net, champion, atLine: atLine(S), parts: { ...S.parts }, line: { ...S.line }, races, teams: st.teams.map((x) => [x.id, x.pts]), at: t };
+  const h = { no: S.no, K: S.K, rank, points: me.pts, wins: me.wins, poles: polesOf(S), prize, sponsor, sponsorBase: sb, sponsorK: k, fromAttr: r2(sponsor - sb * 0.5), given: S.given, spent: S.spent, refund, net, champion, atLine: atLine(S), parts: { ...S.parts }, line: { ...S.line }, races, teams: st.teams.map((x) => [x.id, x.pts]), at: t };
   X.history.push(h);
   X.award = { ...h, value: valuation(s), champStory: champion, seen: false };   // champStory：冠军那年颁奖前先播冠军剧情（championScene），播完 markChampion
   addMsg(s, { kind: 'system', type: 'f1_season', title: `${X.team.name} 第 ${S.no} 赛季：车队第 ${rank} 名${champion ? '，世界冠军！' : ''}`,
@@ -394,7 +605,7 @@ export function tickF1(s, t = Date.now()) {
   const out = { races: [], closed: [], seated: seatMgr(s, t) };
   for (let guard = 0; guard < 400; guard++) {
     const S = X.season;
-    if (S.results.length < RACES && raceAt(S, S.results.length + 1) <= t) { autoUp(s, S); out.races.push(runRace(s, S, S.results.length + 1).n); continue; }
+    if (S.results.length < RACES && qualiAt(S, S.results.length + 1) <= t) { /* 设计151：排位赛开始（正赛前 10 分钟）就把这站算好（排位名次 = 发车顺序，要先有） */ autoUp(s, S); out.races.push(runRace(s, S, S.results.length + 1).n); continue; }
     if (S.results.length >= RACES && seasonEnd(S) <= t) { out.closed.push(closeSeason(s, S, seasonEnd(S))); X.lastRace = { season: S.no, n: RACES, K: S.K, end: seasonEnd(S), rec: S.results[RACES - 1] }; newSeason(s, raceAt(S, RACES)); continue; }   // 设计146：上赛季最后一站留一份给重放
     break;
   }
@@ -406,7 +617,7 @@ export function tickF1(s, t = Date.now()) {
 /** 下一站 / 正在跑的站：{ n, at, end, track, live, night, dur, lapMs } */
 export function nextRace(s, t = Date.now()) {
   const S = season(s); if (!S) return null;
-  for (let n = 1; n <= RACES; n++) if (raceEnd(S, n) > t) return { season: S.no, n, at: raceAt(S, n), end: raceEnd(S, n), track: F.tracks[n - 1], live: raceAt(S, n) <= t, night: isNight(raceAt(S, n)), dur: durMs(n), lapMs: lapMs(n) };
+  for (let n = 1; n <= RACES; n++) if (raceEnd(S, n) > t) return { season: S.no, n, qualiAt: qualiAt(S, n), quali: qualiAt(S, n) <= t && raceAt(S, n) > t, at: raceAt(S, n), end: raceEnd(S, n), track: F.tracks[n - 1], live: raceAt(S, n) <= t, night: isNight(raceAt(S, n)), dur: durMs(n), lapMs: lapMs(n) };
   return null;
 }
 /** 第 n 站存下的结果（跑完才给；live: true 时也给，直播用）：{ n, at, order[车号下标], out[第几圈退赛 0 = 完赛], time[秒], rain, sc, points[], me: [林骁名次, 秦朗名次] } */
@@ -415,9 +626,18 @@ export function resultOf(s, n, t = Date.now(), { live = false } = {}) {
   if (!live && raceEnd(S, n) > t) return null;
   return resultFrom(r);
 }
-const resultFrom = (r) => ({ n: r.n, at: r.at, simVer: r.simVer || 1, order: r.order, out: r.out, time: r.time, rain: r.rain, sc: r.sc, vsc: r.vsc || null, red: r.red || null, pens: r.pens || [], points: r.order.map((_, k) => pointsOf(k + 1)), me: [r.order.indexOf(0) + 1, r.order.indexOf(1) + 1], say: r.say });
-const lapsFrom = (n, r, K) => { const x = simulate(n, r.cars, K, r.seed, r.boost, true, r.simVer || 1); return { n, simVer: r.simVer || 1, laps: F.tracks[n - 1].laps, lapMs: lapMs(n), lapSec: F.tracks[n - 1].lap, frames: x.frames, events: x.events, rain: x.rain, sc: x.sc, vsc: x.vsc || null, red: x.red || null, pens: x.pens || [], order: x.order }; };
+const resultFrom = (r) => ({ n: r.n, at: r.at, simVer: r.simVer || 1, order: r.order, out: r.out, time: r.time, rain: r.rain, sc: r.sc, vsc: r.vsc || null, red: r.red || null, pens: r.pens || [], wet: r.wet || null, stints: r.stints || null, points: r.order.map((_, k) => pointsOf(k + 1)), me: [r.order.indexOf(0) + 1, r.order.indexOf(1) + 1], say: r.say });
+const lapsFrom = (n, r, K) => { const x = simulate(n, r.cars, K, r.seed, r.boost, true, r.simVer || 1); return { n, simVer: r.simVer || 1, laps: F.tracks[n - 1].laps, lapMs: lapMs(n), lapSec: F.tracks[n - 1].lap, frames: x.frames, events: x.events, rain: x.rain, sc: x.sc, vsc: x.vsc || null, red: x.red || null, pens: x.pens || [], order: x.order, wet: x.wet || null, stints: x.stints || null }; };
 /** 第 n 站每圈数据（用存下的种子和输入重放，跟结果一样）：{ laps, lapMs, lapSec, frames: [{ lap, order, gap(秒，差第一), tyre, pits, out }], events: [{ lap, type: rain|sc|pit|dnf, car }] } */
+/** 设计153 补：这站我们两台车开跑时定的轮胎计划（最快那套，跟 simulate 第 4 版用的一样；下雨 / 安全车临时改的不算）：
+ *  [{ stops, stints: [{ tyre, toLap }] }, 同上]；没有赛季、站号不对、或这站是老版本（simVer < 4）算的 → null */
+export function planOf(s, n) {
+  const S = season(s); if (!S || !(n >= 1 && n <= RACES)) return null; const r = S.results[n - 1]; if (r && (r.simVer || 1) < 4) return null;
+  const L = F.tracks[n - 1].laps; const P = planTable(n)[0]; const at = [];
+  P.at.forEach((x, j) => { let v = Math.max(3, Math.min(L - 3, x)); if (j && v < at[j - 1] + 5) v = at[j - 1] + 5; at.push(Math.min(L - 2, v)); });
+  const one = () => ({ stops: at.length, stints: P.ty.map((ty, j) => ({ tyre: ty, toLap: j < at.length ? at[j] : L })) });
+  return [one(), one()];
+}
 export function laps(s, n) {
   const S = season(s); if (!S) return null; const r = S.results[n - 1]; if (!r) return null;
   return lapsFrom(n, r, S.K);
@@ -447,7 +667,7 @@ export function liveLap(s, n, t = Date.now()) {
 /** 开跑后 e 毫秒在第几圈（设计150：红旗那圈跑完暂停 1 圈的时间，paused: true；之后往后顺延） */
 export function lapAt(n, e, red = null) {
   if (e < 0) return null; const L = F.tracks[n - 1].laps; const lm = lapMs(n); const end = durMs(n) + (red ? lm : 0);
-  if (e >= end) return { lap: L, frac: 1, done: true };
+  if (e >= end - 1e-3) return { lap: L, frac: 1, done: true };   /* 毫秒浮点误差：raceEnd 那一刻算跑完 */
   if (red) { const a = red.lap * lm; if (e >= a && e < a + lm) return { lap: red.lap, frac: 1, done: false, paused: true, pauseLeft: a + lm - e }; if (e >= a + lm) e -= lm; }
   return { lap: Math.floor(e / lm) + 1, frac: (e % lm) / lm, done: false };
 }
@@ -502,3 +722,5 @@ export const trophies = (s) => history(s).map((h) => ({ no: h.no, rank: h.rank, 
 
 // 身价：车队估值 + 车队里还没花的预算（预算是从个人现金划过去的，赛季末退回）
 addAssetHook({ value: (s) => (hasTeam(s) ? valuation(s) + ((season(s) && season(s).budget) || 0) : 0), count: (s) => (hasTeam(s) ? 1 : 0) });
+// 设计152 老存档：当前赛季对手实力按真实排序重算（从下一站起），只做一次；已经跑完的站不动
+addLoadFix((s) => { const S = s && s.f1 && s.f1.season; if (!S || S.rv152) return; const old = S.rivals; S.rivals = rivalCoefs(rng(`${S.seed}|r152`)); if (old) S.rivals.forEach((r, i) => { if (old[i]) r.p = old[i].p; }); S.rv152 = true; });
