@@ -1,32 +1,33 @@
 // 「财富 → 投资」股票（第 2-09 项，设计12 第八节）：行情 | 持仓 | 投资经理；点一只 → 个股（分时、指标、买卖、新闻、持仓）
-import * as SK from '../core/stocks.js?v=133a5325';
-import * as AS from '../core/assets.js?v=133a5325';
-import * as INB from '../core/inbox.js?v=133a5325';
-import { bossAttrs, bossEff } from '../core/boss.js?v=133a5325';
-import { holder, isSec } from '../core/posts.js?v=133a5325';
-import { SEC_BY_ID } from '../config/secretaries.js?v=133a5325';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=133a5325';
-import { asset, hasAsset } from '../platform/assets.js?v=133a5325';
-import { game } from '../game.js?v=133a5325';
-import { now } from '../core/clock.js?v=133a5325';
-import { h, openPanel, toast, liveRender } from './dom.js?v=133a5325';
-import { say } from './main-screen.js?v=133a5325';
-import { hintLater } from './guide2.js?v=133a5325';
-import * as BIG from '../core/bigholder.js?v=133a5325';   // 设计124 买满成为大股东
-import { renderJade } from './jade.js?v=133a5325';   // 设计126 赌石
-import * as TR from '../core/trade.js?v=133a5325';
-import { renderTradeTab, orderBlock, ipoLogo } from './trade.js?v=133a5325';
-import { watchBlock, wsCard, setSay, setShowDone, wsTipBar, setGotoTip, secClock, addSecTick } from './look.js?v=133a5325';
-import { registerBadge, registerSegBadge, openTab } from './shell.js?v=133a5325'; // 设计47 看盘改成时间段（开发2）
-import * as WSM from '../core/ws.js?v=133a5325';
-import * as LK from '../core/look.js?v=133a5325';
-import { canPay } from '../core/ledger.js?v=133a5325';
-import * as MG from '../core/mgr.js?v=133a5325'; // 设计44 投资经理自动炒股
-import { upgradeBox } from './upgradebox.js?v=133a5325';
-import { makeLive, toNextSub } from '../core/live.js?v=133a5325';   // 设计55 行情 3 秒刷新
-import { investBar, whyToast, firstNote, totalHtml } from './invest.js?v=133a5325';   // 设计62 投资账户
-import { earn, sgnMoney, sgnPct } from './earn.js?v=133a5325';   // 设计65：挂单写百分比
-import { confirmBox } from './confirm.js?v=133a5325';   // 设计73 持仓卖出
+import * as SK from '../core/stocks.js?v=e05178b7';
+import * as AS from '../core/assets.js?v=e05178b7';
+import * as INB from '../core/inbox.js?v=e05178b7';
+import { bossAttrs, bossEff } from '../core/boss.js?v=e05178b7';
+import { holder, isSec } from '../core/posts.js?v=e05178b7';
+import { SEC_BY_ID } from '../config/secretaries.js?v=e05178b7';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=e05178b7';
+import { asset, hasAsset } from '../platform/assets.js?v=e05178b7';
+import { game } from '../game.js?v=e05178b7';
+import { now } from '../core/clock.js?v=e05178b7';
+import { h, openPanel, toast, liveRender } from './dom.js?v=e05178b7';
+import { say } from './main-screen.js?v=e05178b7';
+import { hintLater } from './guide2.js?v=e05178b7';
+import * as BIG from '../core/bigholder.js?v=e05178b7';   // 设计124 买满成为大股东
+import { renderJade } from './jade.js?v=e05178b7';   // 设计126 赌石
+import * as TR from '../core/trade.js?v=e05178b7';
+import { renderTradeTab, orderBlock, ipoLogo } from './trade.js?v=e05178b7';
+import { watchBlock, wsCard, setSay, setShowDone, wsTipBar, setGotoTip, secClock, addSecTick } from './look.js?v=e05178b7';
+import { registerBadge, registerSegBadge, openTab } from './shell.js?v=e05178b7'; // 设计47 看盘改成时间段（开发2）
+import { holdTag } from './holdtag.js?v=e05178b7';   // 股票列表持有小标
+import * as WSM from '../core/ws.js?v=e05178b7';
+import * as LK from '../core/look.js?v=e05178b7';
+import { canPay } from '../core/ledger.js?v=e05178b7';
+import * as MG from '../core/mgr.js?v=e05178b7'; // 设计44 投资经理自动炒股
+import { upgradeBox } from './upgradebox.js?v=e05178b7';
+import { makeLive, toNextSub } from '../core/live.js?v=e05178b7';   // 设计55 行情 3 秒刷新
+import { investBar, whyToast, firstNote, totalHtml } from './invest.js?v=e05178b7';   // 设计62 投资账户
+import { earn, sgnMoney, sgnPct } from './earn.js?v=e05178b7';   // 设计65：挂单写百分比
+import { confirmBox } from './confirm.js?v=e05178b7';   // 设计73 持仓卖出
 
 let tab = 'market', sector = '全部', sortBy = 'chg';
 const logo = (c, cls = 'sk-logo') => (SK.BY[c] && SK.BY[c].ipo ? ipoLogo(c, cls) : hasAsset(`assets/stock/logo_${c}.webp`) ? `<img class="${cls}" src="${asset(`assets/stock/logo_${c}.webp`)}" alt="">` : `<i class="${cls} ph">${c}</i>`);
@@ -93,7 +94,7 @@ function market(s, wrap, draw) {
   const MY = SK.myShares(s);
   for (const x of list) {
     const c = chg(s, x.code); const hd = MY[x.code];   // V0.2.16：含卖单里的
-    const r = h('button', 'sk-row', `${logo(x.code)}<div class="sk-name"><b>${x.name}${{ up: '<i class="lu-tag">涨停</i>', down: '<i class="lu-tag dn">跌停</i>' }[SK.onBoard(s.mkt, x.code)] || ''}</b><small>${x.code} · ${x.sector}${hd ? `　持 ${hd.n.toLocaleString()} 股` : ''}</small></div><div class="sk-px"><b data-px="${x.code}">${dpx(s, x.code).toFixed(2)}</b><small class="${cls(c)}" data-chg="${x.code}">${pct(c)}</small></div>`);
+    const r = h('button', 'sk-row', `${logo(x.code)}<div class="sk-name"><b>${x.name}${holdTag(s, x.code)}${{ up: '<i class="lu-tag">涨停</i>', down: '<i class="lu-tag dn">跌停</i>' }[SK.onBoard(s.mkt, x.code)] || ''}</b><small>${x.code} · ${x.sector}${hd ? `　持 ${hd.n.toLocaleString()} 股` : ''}</small></div><div class="sk-px"><b data-px="${x.code}">${dpx(s, x.code).toFixed(2)}</b><small class="${cls(c)}" data-chg="${x.code}">${pct(c)}</small></div>`);
     r.onclick = () => openStock(x.code); wrap.appendChild(r);
   }
 }
@@ -125,12 +126,13 @@ function hold(s, wrap, redraw) {
   for (const x of V.hold) {
     const ci = SK.capInfo(s, x.code);   // 设计124
     const card = h('div', 'fn-card hv-hold');
-    card.innerHTML = `<div class="hv-top">${logo(x.code)}<b>${SK.BY[x.code].name}</b><span>${x.n.toLocaleString()} 股${x.free < x.n ? `<small>（能卖 ${x.free.toLocaleString()}）</small>` : ''}${ci.full ? '<small class="pos">　已买满</small>' : ci.pct >= 0.01 ? `<small>　上限的 ${Math.round(ci.pct * 100)}%</small>` : ''}</span><button class="btn sm gold hv-add">补仓</button>${sellAllBtn(s, x.code, 'hv-sellall')}</div>
+    card.innerHTML = `<div class="hv-top">${logo(x.code)}<b>${SK.BY[x.code].name}</b><span>${x.n.toLocaleString()} 股${x.free < x.n ? `<small>（能卖 ${x.free.toLocaleString()}）</small>` : ''}${ci.full ? '<small class="pos">　已买满</small>' : ci.pct >= 0.01 ? `<small>　上限的 ${Math.round(ci.pct * 100)}%</small>` : ''}</span><button class="btn sm gold hv-add">补仓</button><button class="btn sm hv-tolong">转长持</button>${sellAllBtn(s, x.code, 'hv-sellall')}</div>
       <div class="hv-line">现价 <b class="${cls(dpx(s, x.code) - x.cost)}" data-px="${x.code}" data-f="y" data-cost="${x.cost}">${yuan(dpx(s, x.code))}</b>　成本 ${yuan(x.cost)}</div>
       <div class="hv-line">盈亏 <b class="${cls((dpx(s, x.code) - x.cost) * x.n)}" data-pnl="${x.code}" data-n="${x.n}" data-cost="${x.cost}">${sgnMoney((dpx(s, x.code) - x.cost) * x.n)}（${sgnPct(x.cost > 0 ? dpx(s, x.code) / x.cost - 1 : 0)}）</b></div>
       ${x.sells.length ? x.sells.map((r, i) => `<div class="hv-row sell"><div>${r.tp != null ? `卖价 <b class="${TR.toneOf(r.tp, r.cost, 'tp')}">${yuan(r.tp)}</b> 卖 ${r.n.toLocaleString()} 股（${earn(r.gain, r.pct)}）` : `止损 <b class="${TR.toneOf(r.sl, r.cost, 'sl')}">${yuan(r.sl)}</b> 卖 ${r.n.toLocaleString()} 股（${earn(r.slGain, r.slPct)}）`}<small>${[r.tp != null && r.sl != null ? `止损 <span class="${TR.toneOf(r.sl, r.cost, 'sl')}">${yuan(r.sl)}</span>（${earn(r.slGain, r.slPct)}）` : '', r.src, r.eta ? etaSpan(r.eta) : leftSpan(r.end, r.quick)].filter(Boolean).join(' · ')}</small></div><button class="btn sm" data-s="${i}">撤单</button></div>`).join('') : '<div class="hv-line hv-dim">卖价 没挂</div>'}`;
     card.onclick = (e) => { if (e.target.closest('button')) return; openStock(x.code); };
     card.querySelector('.hv-add').onclick = (e) => { e.stopPropagation(); openTopUp(x.code, redraw); };   // 设计57
+    card.querySelector('.hv-tolong').onclick = (e) => { e.stopPropagation(); const r = SK.setLong(s, x.code, true); if (!r.ok) { toast(r.why); return; } done(`${SK.BY[x.code].name}转到「长持」：看盘不再劝卖`); };   // 设计158
     { const sb = card.querySelector('.hv-sellall'); if (sb) sb.onclick = (e) => { e.stopPropagation(); openSellAll(x.code, redraw); }; }   // 设计73
     card.querySelectorAll('[data-s]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const n = LK.cancelSell(s, x.sells[+b.dataset.s].ids, now()); done(n ? `撤了，${n.toLocaleString()} 股回到能卖的` : '撤了'); }));
     wrap.appendChild(card);
@@ -146,20 +148,21 @@ function lgSumHtml(s, L, px) {
 /** 设计135「长持」页签：买满 3% 的；股数、成本、现价、盈亏、合理价、每个游戏月分红；顶上合计；能卖（先弹确认框） */
 function longTab(s, wrap, redraw) {
   const V = LK.holdView(s, now()); const L = V.long; const fv = (c) => (s.mkt.fv && s.mkt.fv[c]) || 0;
-  wrap.appendChild(h('div', 'sd-rec-title', '长持（买满 3% 的）'));
+  wrap.appendChild(h('div', 'sd-rec-title', '长持（拿着吃分红的）'));
   if (L.length) { const e = h('div', 'sum-card lg-sum', lgSumHtml(s, L, (c) => dpx(s, c))); e.dataset.lgsum = '1'; wrap.appendChild(e); }   // 跟卡片一起 3 秒刷新
   for (const x of L) {
     const card = h('div', 'fn-card hv-hold lg-card'); const px = dpx(s, x.code);
-    card.innerHTML = `<div class="hv-top">${logo(x.code)}<b>${SK.BY[x.code].name}</b><span>${x.n.toLocaleString()} 股<small class="pos">　已买满 3%</small></span>${sellAllBtn(s, x.code, 'hv-sellall')}</div>
+    card.innerHTML = `<div class="hv-top">${logo(x.code)}<b>${SK.BY[x.code].name}</b><span>${x.n.toLocaleString()} 股${SK.capInfo(s, x.code).full ? '<small class="pos">　已买满 3%</small>' : ''}</span><button class="btn sm hv-tohold">转持仓</button>${sellAllBtn(s, x.code, 'hv-sellall')}</div>
       <div class="hv-line">现价 <b class="${cls(px - x.cost)}" data-px="${x.code}" data-f="y" data-cost="${x.cost}">${yuan(px)}</b>　成本 ${yuan(x.cost)}</div>
       <div class="hv-line">盈亏 <b class="${cls((px - x.cost) * x.n)}" data-pnl="${x.code}" data-n="${x.n}" data-cost="${x.cost}">${sgnMoney((px - x.cost) * x.n)}（${sgnPct(x.cost > 0 ? px / x.cost - 1 : 0)}）</b></div>
       <div class="hv-line">合理价 ${fv(x.code) > 0 ? yuan(fv(x.code)) : '—'}　每个游戏月分红约 <b>${fmtMoney(SK.fullDivYear(s, x.code) / 12)}</b></div>`;
     card.onclick = (e) => { if (e.target.closest('button')) return; openStock(x.code); };
     { const sb = card.querySelector('.hv-sellall'); if (sb) sb.onclick = (e) => { e.stopPropagation(); openSellAll(x.code, redraw, { long: true }); }; }
+    card.querySelector('.hv-tohold').onclick = (e) => { e.stopPropagation(); SK.setLong(s, x.code, false); toast(`${SK.BY[x.code].name}转回「持仓」：看盘会照常提示卖`); AS.recalc(s); game.changed(); game.save(); redraw(); };   // 设计158
     wrap.appendChild(card);
   }
-  if (!L.length) wrap.appendChild(h('div', 'empty', '还没有长持：一只买满总股本 3% 就自动放到这里'));
-  wrap.appendChild(h('div', 'tr-gain', '买满 3% 的股票自动算长持，只在这里显示，不在「持仓」里；看盘也不会劝你卖。卖掉一部分不满 3% 就回到「持仓」。分红每个游戏月一次进个人。'));
+  if (!L.length) wrap.appendChild(h('div', 'empty', '还没有长持：按看盘秘书的「长持买点」买满 3% 的会自动放到这里，持仓里的也可以点「转长持」'));
+  wrap.appendChild(h('div', 'tr-gain', '按「长持买点」提示买满 3% 的自动算长持；看盘涨跌提示买的、自己买的都在「持仓」，买满 3% 也一样。长持看盘不劝卖；可以随时「转持仓」/「转长持」（不花钱）。全卖光就不算长持了。分红每个游戏月一次进个人，长持、持仓都一样。'));
 }
 /** 设计73 持仓一键卖出：按钮（跌停灰掉、写原因） */
 function sellAllBtn(s, code, cls) { const I = TR.sellAllInfo(s, code); if (!I.n && !I.why) return ''; return `<button class="btn sm ${cls}" ${I.why ? 'disabled' : ''}>卖出${I.why ? `<small>${I.why.startsWith('封在跌停') ? '跌停卖不出' : I.why}</small>` : ''}</button>`; }
@@ -183,7 +186,7 @@ export function openSellAll(code, after, opts = {}) {   // 设计135：opts.long
   draw(); return p;
 }
 /** 设计135 长持卖出确认框的字 */
-export const longSellText = (n, name) => `确定卖掉 ${n.toLocaleString()} 股${name}？卖了就不满 3%，会回到「持仓」`;
+export const longSellText = (n, name) => `确定卖掉 ${n.toLocaleString()} 股${name}？这是长持，卖了分红就少了（没卖光还在「长持」）`;   // 设计158
 /** 设计57 补仓弹框（游戏自己的框）：⅓ / 半 / 全仓按投资账户现金算、100 股一手；按成本价马上成交 */
 export function openTopUp(code, after) {
   const s = game.state; const x = SK.BY[code]; const T = TR.topUpBox(s, code); if (!T) { toast('没有这只的持仓'); return null; }
@@ -255,7 +258,7 @@ export function openStock(code, tipId = null) {   // 设计80：tipId = 从看�
       ${cashLine(s)}
       ${my ? `<div class="tr-course"><span class="sk-hold-btns" style="float:right"><button class="btn sm gold sk-add">补仓</button>${sellAllBtn(s, code, 'sk-sellall')}</span><div><b>持股 ${my.n.toLocaleString()} 股${TR.lockedShares(s, code) ? `（其中 ${TR.lockedShares(s, code).toLocaleString()} 股在卖单里）` : ''}</b><div class="tr-gain">成本 ${my.cost.toFixed(2)}　市值 ${fmtMoney(my.n * px)}　盈亏 <span class="${cls(px - my.cost)}">${fmtMoney((px - my.cost) * my.n)}</span></div></div></div>` : ''}
       <div class="sd-rec-title">股数</div><div class="tabs">${[100, 1000, 10000, 100000, 1000000].map((k) => `<button class="tab ${k === n ? 'on' : ''}" data-n="${k}">${k >= 10000 ? k / 10000 + ' 万' : k} 股</button>`).join('')}</div>
-      <div class="tr-gain">买 ${n.toLocaleString()} 股：成交价 ${qb.exec}${qb.impact ? `（大单滑点 +${(qb.impact * 100).toFixed(2)}%）` : ''}，佣金过户费 ${fmtMoney(qb.fees)}，共 <b>${fmtMoney(qb.total)}</b>${qs ? `<br>卖 ${Math.min(n, hd.n).toLocaleString()} 股：到手 <b>${fmtMoney(qs.total)}</b>（含印花税 ${fmtMoney(qs.stamp)}）` : ''}</div>
+      <div class="tr-gain">买 ${n.toLocaleString()} 股：成交价 ${qb.exec}，佣金过户费 ${fmtMoney(qb.fees)}，共 <b>${fmtMoney(qb.total)}</b>${qs ? `<br>卖 ${Math.min(n, hd.n).toLocaleString()} 股：到手 <b>${fmtMoney(qs.total)}</b>（含印花税 ${fmtMoney(qs.stamp)}）` : ''}</div>
       <div class="ind-btns">${ci.room > 0 ? `<button class="btn gold buy">买入${n > ci.room ? `<small>只能再买 ${ci.room.toLocaleString()} 股</small>` : ''}</button>` : '<button class="btn buy" disabled>已买满</button>'}${hd ? '<button class="btn sell">卖出</button>' : ''}</div>
       ${allBtns(s, code)}
       <div class="tr-orders"></div>

@@ -1,15 +1,15 @@
 // 离开期间（设计21 第六节、设计22 第七节）：离线不封顶，按游戏日一段段补算
 // 每段：产钱（营收、进货）→ 招的人到岗 → 计提工资房租 → 店长 / 财务总监干活 → 各产业到点的事 → 月结（发工资、报税、月报）
 // 回来出「离开期间」账单：这段时间流水按类别汇总（2-08c 的账单界面用同一份数据 s.awayBill）
-import ECO from '../config/economy.json?v=133a5325' with { type: 'json' };
-import { CATS, flushAccruals } from './ledger.js?v=133a5325';
-import { offlineIncome, netWorth } from './economy.js?v=133a5325';
-import { accruePayables } from './accrual.js?v=133a5325';
-import { processHires } from './staff.js?v=133a5325';
-import { tickPosts } from './postwork.js?v=133a5325';
-import { processPeriods, MONTH_MS } from './gametime.js?v=133a5325';
-import { startTap } from './books.js?v=133a5325';   // 设计79 第三版：离线这段用临时累加器出账单，不靠明细
-import { secWork } from './awaybill.js?v=133a5325';
+import ECO from '../config/economy.json?v=e05178b7' with { type: 'json' };
+import { CATS, flushAccruals } from './ledger.js?v=e05178b7';
+import { offlineIncome, netWorth } from './economy.js?v=e05178b7';
+import { accruePayables } from './accrual.js?v=e05178b7';
+import { processHires } from './staff.js?v=e05178b7';
+import { tickPosts } from './postwork.js?v=e05178b7';
+import { processPeriods, MONTH_MS } from './gametime.js?v=e05178b7';
+import { startTap } from './books.js?v=e05178b7';   // 设计79 第三版：离线这段用临时累加器出账单，不靠明细
+import { secWork } from './awaybill.js?v=e05178b7';
 
 const DAY_MS = MONTH_MS / 30;
 

@@ -1,26 +1,26 @@
 // 职位上的人每天干的活（设计16 第二节）：店长自动招人 + 托管（升级 / 开分店）+ 经营月报 + 小事故；
 // 财务总监自动申报 / 算错 / 小微企业提醒 / 现金流预警 / 分红建议；资产管家出租（豪宅、飞机托管包机）+ 资产月报；
 // 外包；授权额度和请示；秘书绩效 / 提成
-import * as CF from './cashflow.js?v=133a5325'; // V0.2.3
-import P from '../config/posts.json?v=133a5325' with { type: 'json' };
-import { IND_BY_ID } from '../config/industries.js?v=133a5325';
-import { SEC_BY_ID } from '../config/secretaries.js?v=133a5325';
-import { HOUSES } from '../config/estates.js?v=133a5325';
-import { PLANES } from '../config/vehicles.js?v=133a5325';
-import * as PO from './posts.js?v=133a5325';
-import * as ST from './staff.js?v=133a5325';
-import * as E from './economy.js?v=133a5325';
-import * as CB from './calib.js?v=133a5325';
-import * as CT from './companytax.js?v=133a5325';
-import * as AC from './accrual.js?v=133a5325';
-import { pay, receive } from './ledger.js?v=133a5325';
-import { addMsg, onAction } from './inbox.js?v=133a5325';
-import { addFavor } from './affection.js?v=133a5325';
-import { MONTH_MS, monthIndex } from './gametime.js?v=133a5325';
-import { usedIn } from './rentbusy.js?v=133a5325'; // 设计137
-import { homeId } from './home.js?v=133a5325'; // 设计137：住的那套不出租
-import { fmtMoney } from './format.js?v=133a5325';
-import { taxRec, payerOfPost } from './fiscal.js?v=133a5325';
+import * as CF from './cashflow.js?v=e05178b7'; // V0.2.3
+import P from '../config/posts.json?v=e05178b7' with { type: 'json' };
+import { IND_BY_ID } from '../config/industries.js?v=e05178b7';
+import { SEC_BY_ID } from '../config/secretaries.js?v=e05178b7';
+import { HOUSES } from '../config/estates.js?v=e05178b7';
+import { PLANES } from '../config/vehicles.js?v=e05178b7';
+import * as PO from './posts.js?v=e05178b7';
+import * as ST from './staff.js?v=e05178b7';
+import * as E from './economy.js?v=e05178b7';
+import * as CB from './calib.js?v=e05178b7';
+import * as CT from './companytax.js?v=e05178b7';
+import * as AC from './accrual.js?v=e05178b7';
+import { pay, receive } from './ledger.js?v=e05178b7';
+import { addMsg, onAction } from './inbox.js?v=e05178b7';
+import { addFavor } from './affection.js?v=e05178b7';
+import { MONTH_MS, monthIndex } from './gametime.js?v=e05178b7';
+import { usedIn } from './rentbusy.js?v=e05178b7'; // 设计137
+import { homeId } from './home.js?v=e05178b7'; // 设计137：住的那套不出租
+import { fmtMoney } from './format.js?v=e05178b7';
+import { taxRec, payerOfPost } from './fiscal.js?v=e05178b7';
 
 const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
 const nameOf = (who) => (PO.isSec(who) ? SEC_BY_ID[who].name : who === PO.OUT ? '外包' : '');
@@ -129,8 +129,8 @@ function autoHire(s, key, t) {
 
 // ---------- 资产管家：出租 ----------
 export const RENTABLE = () => [...HOUSES.map((x) => ({ ...x, kind: 'house' })), ...PLANES.map((x) => ({ ...x, kind: 'plane' }))];
-/** 年租金（游戏年）= 真实租金回报（设计121，V1.0.0：不再 × profitMul，豪宅 1.5～3.5%、公务机 5%；物业费、维护费照真实） */
-export function rentYear(s, it) { return it.kind === 'house' ? it.price * (P.steward.houseYield[it.city] || 0.02) : it.price * P.steward.planeCharter; }
+/** 年租金（游戏年）= 真实租金回报 × profitMul（设计157：豪宅 1.5～3.5%、公务机 5%，再 × 4，跟产业利润、股票分红一个口径；物业费、维护费照真实不乘；个税 20% 按租金算） */
+export function rentYear(s, it) { return (it.kind === 'house' ? it.price * (P.steward.houseYield[it.city] || 0.02) : it.price * P.steward.planeCharter) * CB.profitMul(); }
 export const canRent = (s) => PO.isSec(PO.holder(s, 'steward'));
 /** 设计137：有资产管家（秘书）就自动出租，不用一件件点；留着给老代码调，不改什么 */
 export function setRent(s, id, on) { return { ok: false, why: canRent(s) ? '资产管家会自动出租闲置的豪宅、飞机、游艇' : '要有资产管家（秘书）才能帮你出租' }; }

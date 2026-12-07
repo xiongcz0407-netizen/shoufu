@@ -1,29 +1,30 @@
 // 「资产」页签（第 12 项，设计18 第四节 4、设计19）：横滑标签 车库 / 房产 / 机库 / 码头 / 穿戴 / 收藏；
 // 上展示（场景背景 + 最贵的那件）下列表；点一件 → 详情抽屉（参数、编号、买入价 / 卖回价、持有成本、出租、卖回、合同）；
 // 「去买」→ 商店（车：现货 / 订单 / 邀请 / 拍卖 / 定制；房子：上海 / 广州 / 北京 / 深圳 / 香港 / 海外；飞机：现货）
-import { TIER_NAMES } from '../config/vehicles.js?v=133a5325';
-import { CHANNEL_NAME } from '../config/carmeta.js?v=133a5325';
-import * as AS from '../core/assets.js?v=133a5325';
-import * as PW from '../core/postwork.js?v=133a5325';
-import { bossAttrs, scoreText } from '../core/boss.js?v=133a5325'; // 设计138 100 分制
-import { fmtMoney, fmtDuration } from '../core/format.js?v=133a5325';
-import { asset, hasAsset } from '../platform/assets.js?v=133a5325';
-import { game } from '../game.js?v=133a5325';
-import { now } from '../core/clock.js?v=133a5325';
-import { h, openPanel, toast, liveRender } from './dom.js?v=133a5325';
-import { renderF1Tab } from './f1.js?v=133a5325';   // 设计139 F1 车队（开发2）
-import { openFull } from './shell.js?v=133a5325';
-import { openContract } from './contract.js?v=133a5325';
-import { nextContractNo } from '../core/contracts.js?v=133a5325';
-import { renderYachtTab } from './yacht.js?v=133a5325';
-import { renderWearTab } from './luxury.js?v=133a5325';
-import { renderCollectTab } from './antique.js?v=133a5325';
-import { abroadCard } from './offshore.js?v=133a5325';
-import { renderAuctionHouse } from './auction.js?v=133a5325';
-import * as OFS from '../core/offshore.js?v=133a5325';
-import { renderLandmarkGroup } from './landmark.js?v=133a5325';
-import * as CF from '../core/carfilter.js?v=133a5325';
-import { confirmBox } from './confirm.js?v=133a5325'; // 设计37 第一节：游戏样式确认框
+import { TIER_NAMES } from '../config/vehicles.js?v=e05178b7';
+import { CHANNEL_NAME } from '../config/carmeta.js?v=e05178b7';
+import * as AS from '../core/assets.js?v=e05178b7';
+import * as PW from '../core/postwork.js?v=e05178b7';
+import { bossAttrs, scoreText } from '../core/boss.js?v=e05178b7'; // 设计138 100 分制
+import { fmtMoney, fmtDuration } from '../core/format.js?v=e05178b7';
+import { asset, hasAsset } from '../platform/assets.js?v=e05178b7';
+import { game } from '../game.js?v=e05178b7';
+import { now } from '../core/clock.js?v=e05178b7';
+import { h, openPanel, toast, liveRender } from './dom.js?v=e05178b7';
+import { renderF1Tab } from './f1.js?v=e05178b7';   // 设计139 F1 车队（开发2）
+import { openFull } from './shell.js?v=e05178b7';
+import { openContract } from './contract.js?v=e05178b7';
+import { nextContractNo } from '../core/contracts.js?v=e05178b7';
+import { renderYachtTab } from './yacht.js?v=e05178b7';
+import { renderWearTab } from './luxury.js?v=e05178b7';
+import { renderCollectTab } from './antique.js?v=e05178b7';
+import { abroadCard } from './offshore.js?v=e05178b7';
+import { renderAuctionHouse } from './auction.js?v=e05178b7';
+import * as OFS from '../core/offshore.js?v=e05178b7';
+import { renderLandmarkTab } from './landmark.js?v=e05178b7';
+import { buyRow } from './buyrow.js?v=e05178b7';   // 买的入口放最上面
+import * as CF from '../core/carfilter.js?v=e05178b7';
+import { confirmBox } from './confirm.js?v=e05178b7'; // 设计37 第一节：游戏样式确认框
 
 const imgPath = (it) => `assets/${it.kind}/${it.id}.webp`;
 /** 设计137：出租状态只读（有资产管家自动出租；住的那套、这个月约会用过的不租） */
@@ -49,6 +50,7 @@ const frameCls = (it) => 'fr-' + (AS.rarityOf(it) === 'normal' ? (AS.channelOf(i
 const TABS = [
   { key: 'car', name: '车库', bg: 'bg_garage', list: 'cars' },
   { key: 'house', name: '房产', bg: null, list: 'houses' },
+  { key: 'landmark', name: '地标' }, /* 地标单独页签：ui/landmark.js renderLandmarkTab */
   { key: 'plane', name: '机库', bg: 'bg_hangar', list: 'planes' },
   { key: 'yacht', name: '码头' }, // 第 2-11 项：ui/yacht.js
   { key: 'wear', name: '穿戴' }, // 第 2-12 项：ui/luxury.js
@@ -56,7 +58,7 @@ const TABS = [
   { key: 'f1', name: '车队' }, // 设计139：ui/f1.js（开发2）
 ];
 let curTab = 'car';
-/** 设计130：从别处跳进来时先切到某个页签（地标跳「房产」） */
+/** 设计130：从别处跳进来时先切到某个页签（地标跳「地标」页签） */
 export const setAssetsTab = (k) => { curTab = k; };
 
 export function renderAssets(body, ctx) {
@@ -76,6 +78,7 @@ export function renderAssets(body, ctx) {
     if (curTab === 'wear') { renderWearTab(wrap, draw); return; }
     if (curTab === 'collect') { renderCollectTab(wrap, draw); return; }
     if (curTab === 'f1') { renderF1Tab(wrap, draw); return; }   // 设计139
+    if (curTab === 'landmark') { renderLandmarkTab(wrap, draw); return; }   /* 地标单独页签（原来在房产下面） */
     const tab = TABS.find((x) => x.key === curTab);
     const all0 = g[tab.list].map((id) => AS.ITEM[id]).filter(Boolean).sort((a, b2) => b2.price - a.price);
     const GF = tab.key === 'car' ? CF.garagePrefs(s) : null;   // 设计27：车库按类型、品牌筛，买入时间 / 价格排
@@ -85,6 +88,7 @@ export function renderAssets(body, ctx) {
     stage.innerHTML = all0.length ? `<div class="as-hero ${frameCls(all0[0])}">${pic(all0[0], 'as-hero-img')}</div><div class="as-hero-name">${label(all0[0])} ${badges(all0[0])}</div>` : `<div class="as-empty">${tab.name}还是空的</div>`;
     if (all0.length) stage.onclick = () => showcase(all0[0]);
     wrap.appendChild(stage);
+    wrap.appendChild(buyRow([[`去买${tab.key === 'house' ? '房' : tab.key === 'car' ? '车' : '飞机'}`, () => openShop(tab.key, draw)]]));   /* 买的入口放最上面 */
     if (GF && all0.length) garageFilterBar(s, wrap, GF, all0, draw);
     const list = h('div', 'as-grid');
     for (const it of mine) {
@@ -95,9 +99,6 @@ export function renderAssets(body, ctx) {
     }
     if (GF && all0.length && !mine.length) list.appendChild(h('div', 'empty', '没有符合的车'));
     wrap.appendChild(list);
-    const go = h('button', 'btn gold big', `去买${tab.key === 'house' ? '房' : tab.key === 'car' ? '车' : '飞机'}`); go.onclick = () => openShop(tab.key, draw);
-    wrap.appendChild(go);
-    if (tab.key === 'house') renderLandmarkGroup(wrap, draw);   // 第 3-07 项：地标一组（公司买）
   };
   ctx.onCleanup(liveRender(wrap, draw, (fn) => game.onChange(fn), body));
 }
@@ -128,7 +129,7 @@ function openItem(id, done) {
 
 /** 商店（全屏）：按渠道 / 城市分段，卡片显示价格、税费合计和条件（不够的灰掉写差什么） */
 export function openShop(kind, done) {
-  setTimeout(() => import('./guide.js?v=133a5325').then((g) => g.hint('contract')), 400);
+  setTimeout(() => import('./guide.js?v=e05178b7').then((g) => g.hint('contract')), 400);
   const p = openFull(kind === 'house' ? '买房' : kind === 'car' ? '车行' : '飞机');
   const segBar = h('div', 'seg-bar'); const body = h('div', 'page-body');
   p.body.append(segBar, body);

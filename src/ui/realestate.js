@@ -1,27 +1,28 @@
 // 地产详情（公司 → 产业 → 地产，全屏）：土地市场 | 我的项目 | 持有物业；举牌在底部抽屉
-import { openNegotiate } from './negotiate.js?v=133a5325'; // V2-07 谈地（开发2 的谈判）
-import { bigBonus } from '../core/manage.js?v=133a5325';
-import * as RE from '../core/realestate.js?v=133a5325';
-import * as ST from '../core/staff.js?v=133a5325';
-import * as PO from '../core/posts.js?v=133a5325';
-import { SEC_BY_ID } from '../config/secretaries.js?v=133a5325';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=133a5325';
-import { now } from '../core/clock.js?v=133a5325';
-import { game } from '../game.js?v=133a5325';
-import { h, openPanel, toast, liveRender } from './dom.js?v=133a5325';
-import { openFull } from './shell.js?v=133a5325';
-import { openHire, cityRows, bindCityRows, okToSpend } from './company.js?v=133a5325';
-import { LOCK_WHY } from '../core/cashflow.js?v=133a5325';   // 设计112
-import { CITY_IDS } from '../core/cities.js?v=133a5325';   // 设计92 小修：城市分公司（N/7）
-import { openPost } from './posts.js?v=133a5325';
-import { asset, hasAsset } from '../platform/assets.js?v=133a5325';
-import { MONTH_MS } from '../core/gametime.js?v=133a5325';
-import { gm } from '../core/calib.js?v=133a5325';
-import * as LMK from '../core/landmark.js?v=133a5325'; // 设计130：持有物业也列地标
-import { goLandmark } from './landmark.js?v=133a5325';
-import { hint } from './guide.js?v=133a5325';
-import { hintLater } from './guide2.js?v=133a5325';
-import { confirmBox } from './confirm.js?v=133a5325'; // 设计143 上限超了先问
+import { openNegotiate } from './negotiate.js?v=e05178b7'; // V2-07 谈地（开发2 的谈判）
+import { bigBonus } from '../core/manage.js?v=e05178b7';
+import * as RE from '../core/realestate.js?v=e05178b7';
+import * as ST from '../core/staff.js?v=e05178b7';
+import * as PO from '../core/posts.js?v=e05178b7';
+import { SEC_BY_ID } from '../config/secretaries.js?v=e05178b7';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=e05178b7';
+import { now } from '../core/clock.js?v=e05178b7';
+import { game } from '../game.js?v=e05178b7';
+import { h, openPanel, toast, liveRender } from './dom.js?v=e05178b7';
+import { openFull } from './shell.js?v=e05178b7';
+import { openHire, cityRows, bindCityRows, okToSpend } from './company.js?v=e05178b7';
+import { LOCK_WHY } from '../core/cashflow.js?v=e05178b7';   // 设计112
+import { CITY_IDS } from '../core/cities.js?v=e05178b7';   // 设计92 小修：城市分公司（N/7）
+import { openPost } from './posts.js?v=e05178b7';
+import { asset, hasAsset } from '../platform/assets.js?v=e05178b7';
+import { MONTH_MS } from '../core/gametime.js?v=e05178b7';
+import { gm } from '../core/calib.js?v=e05178b7';
+import * as LMK from '../core/landmark.js?v=e05178b7'; // 设计130：持有物业也列地标
+import { goLandmark } from './landmark.js?v=e05178b7';
+import { unitAmount } from './unitamt.js?v=e05178b7';   // 设计103 补：出价上限用单位按钮
+import { hint } from './guide.js?v=e05178b7';
+import { hintLater } from './guide2.js?v=e05178b7';
+import { confirmBox } from './confirm.js?v=e05178b7'; // 设计143 上限超了先问
 
 const C = RE.RE_CFG;
 const city = (k) => C.cities[k].name;
@@ -94,7 +95,7 @@ function openBid(id) {
       <div class="sum-card"><div><small>现在最高</small><b>${l.leader ? wan(l.cur) : '—'}</b></div><div><small>谁</small><b>${l.leader === 'npc' ? l.npcName : l.leader === 'me' ? '你' : '没人'}</b></div>
       <div><small>折合楼面价</small><b>${Math.round(l.cur / l.gfa).toLocaleString()}</b></div><div><small>别人还能举几次</small><b>${C.market.npcRounds - l.npcRaises}</b></div></div>
       ${opts.map(([k, label]) => { const price = first ? l.start : Math.round(l.cur * (1 + k)); const why = RE.whyNotBid(s, l, price, now()); return `<button class="tr-course go" data-k="${k}" ${why ? 'disabled' : ''}><div><b>${label}</b><div class="tr-gain">${why || `成交要付 ${wan(RE.landTotal(price))}（含契税 3%、印花税）`}</div></div></button>`; }).join('')}
-      <div class="ind-btns" style="margin-top:6px"><input class="re-max" inputmode="numeric" pattern="[0-9]*" placeholder="出价上限（元）" value="${Math.max(0, Math.min(Math.round(l.cur * 1.15), mxB))}" ${poor ? 'disabled' : ''} style="flex:1;padding:8px;border-radius:8px;border:1px solid #34425c;background:#18223a;color:var(--paper)"><button class="btn re-up" ${poor ? 'disabled' : ''}>定上限自动举牌</button></div>
+      ${poor ? '' : '<div class="sd-rec-title">出价上限</div><div class="re-max-ua"></div>'}<div class="ind-btns" style="margin-top:6px"><button class="btn re-up" style="flex:1" ${poor ? 'disabled' : ''}>定上限自动举牌</button></div>
       ${l.leader === 'npc' ? '<button class="btn quit" style="width:100%;margin-top:6px">不跟了</button>' : ''}
       <button class="btn re-nego" style="width:100%;margin-top:6px" ${noNego ? 'disabled' : ''}>找${l.npcName}私下谈（谈成它不举牌，按谈下来的价拿地）${noNego ? `<small>${noNego}</small>` : ''}</button>`;
     p.body.querySelectorAll('.go').forEach((b) => (b.onclick = async () => {
@@ -104,8 +105,10 @@ function openBid(id) {
       if (r.won) { toast(`拿下了！${r.project.name}，去办四证（${gm(C.time.permit)} 个游戏月）`, 3000, { top: true }); seg = 'projects'; game.changed(); game.save(); p.close(); return; }
       toast(`${l.npcName} 跟了：${wan(r.npc)}`); game.changed(); game.save(); render();
     }));
-    const up = p.body.querySelector('.re-up'); if (up) up.onclick = async () => { let mx = +p.body.querySelector('.re-max').value; const top = RE.maxBid(game.state);
-      if (mx > top) { if (!(await confirmBox({ title: '上限超过你能出的', body: `你最多能出 ${wan(top)}（土地款 + 契税，只能用自有资金），上限改成 ${wan(top)}？`, ok: `改成 ${wan(top)}`, cancel: '算了' }))) return; mx = top; p.body.querySelector('.re-max').value = top; } /* 设计143 */
+    /* 设计103 补：出价上限用单位按钮（万 / 十万 / 百万 / 千万 / 亿 + 只填数字），默认现价 × 1.15（不超过你能出的） */
+    const ua = poor ? null : unitAmount({ max: () => RE.maxBid(game.state), overText: (m) => `你最多能出 ${wan(m)}` }); if (ua) { p.body.querySelector('.re-max-ua').appendChild(ua.el); ua.set(Math.max(0, Math.min(Math.round(l.cur * 1.15), mxB))); }
+    const up = p.body.querySelector('.re-up'); if (up) up.onclick = async () => { let mx = ua ? ua.state().v : 0; const top = RE.maxBid(game.state); if (!(mx >= 1)) { toast('先填出价上限'); return; }
+      if (mx > top) { if (!(await confirmBox({ title: '上限超过你能出的', body: `你最多能出 ${wan(top)}（土地款 + 契税，只能用自有资金），上限改成 ${wan(top)}？`, ok: `改成 ${wan(top)}`, cancel: '算了' }))) return; mx = top; ua.set(top); } /* 设计143 */
       if (!(await okToSpend(game.state, RE.landTotal(mx), '拿地'))) return;
       const r = RE.bidUpTo(game.state, id, mx, now()); if (!r.ok) { toast(r.why); return; } if (r.won) { toast(`拿下了！${r.project.name}，去办四证`, 3000, { top: true }); seg = 'projects'; game.changed(); game.save(); p.close(); return; } toast(r.stopped ? (r.atMax ? `到你能出的最高价了（现在 ${wan(r.cur)}），再加要先往公司账户补钱` : `到上限了，现在 ${wan(r.cur)}，${l.npcName}还在跟`) : '出价了', 3200); game.changed(); game.save(); render(); }; /* V2-09 */
     const ng = p.body.querySelector('.re-nego'); if (ng) ng.onclick = () => openNegotiate({ title: `跟${l.npcName}谈这块地`, who: l.npcName, fmt: (v) => wan(v), secs: Object.keys(s.secs), opts: { ...RE.landNegoOpts(s, id, null, bigBonus(s, 'deal') > 0), cap: RE.maxBid(s) }, capNote: '拿地只能用公司自有资金，含契税', onDone: async (res) => { if (res.deal == null) { render(); return; } if (!(await okToSpend(game.state, RE.landTotal(res.deal), '拿地'))) { render(); return; } const r = RE.winByDeal(game.state, id, res.deal, now()); if (!r.ok) { toast(r.why); render(); return; } toast(`谈成拿下：${r.project.name}（${wan(res.deal)}），去办四证`, 3000, { top: true }); seg = 'projects'; game.changed(); game.save(); p.close(); } }); /* V2-07 谈地 */
@@ -157,13 +160,13 @@ function held(body, s) {
     body.appendChild(h('div', 'ind-card', `${imgOf(p.type)}<div class="ind-info"><div class="ind-name">${p.name}<small>${city(p.city)} · ${p.gfa.toLocaleString()} ㎡</small></div>
       <div class="ind-line">估值 ${wan(p.value)} · 月租 ${wan(rent)}</div><div class="ind-line">房产税 ${wan(rent * C.tax.propertyTaxRent)}/月 · 累计收租 ${wan(p.rentTotal || 0)}</div></div>`));
   }
-  /* 设计130：下面列地标（公司持有），点了跳「资产 → 房产」那座（这里不放卖的按钮，只在资产页） */
+  /* 设计130：下面列地标（公司持有），点了跳「资产 → 地标」那座（这里不放卖的按钮，只在资产页） */
   const own = LMK.mine(s); if (!own.length) return;
   body.appendChild(h('div', 'sd-rec-title', `地标（公司持有 ${own.length}）`));
   for (const id of own) {
     const x = LMK.LM[id]; const m = LMK.monthly(s, id); const k = `assets/landmark/${id}.webp`;
     const c = h('button', 'ind-card lm-held', `${hasAsset(k) ? `<img class="ind-img" src="${asset(k)}" alt="">` : `<div class="ind-img ph">${x.name}</div>`}<div class="ind-info"><div class="ind-name">${x.name}<small>${x.city}</small></div>
-      <div class="ind-line">每月净收 ${fmtMoney(m.net)}<small>（收租 ${fmtMoney(m.rent)}，扣掉运营和房产税）</small></div><div class="ind-line">点开去「资产 → 房产」看</div></div>`);
+      <div class="ind-line">每月净收 ${fmtMoney(m.net)}<small>（收租 ${fmtMoney(m.rent)}，扣掉运营和房产税）</small></div><div class="ind-line">点开去「资产 → 地标」看</div></div>`);
     c.dataset.lm = id; c.onclick = () => goLandmark(id); body.appendChild(c);
   }
 }

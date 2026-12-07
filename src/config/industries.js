@@ -8,12 +8,12 @@ export const INDUSTRIES = [
   { id: 'store', name: '便利店', unlockTitle: 0, lookTitle: [0, 0, 2], rent: [3000, 8000, 30000], maxBranch: 120, maxLevel: 60,
     real: [{ rev: [4e4, 6e4], cogs: 0.78, margin: [0.03, 0.05], invest: 15e4 }, { rev: [15e4, 25e4], cogs: 0.72, margin: [0.04, 0.06], invest: 40e4 }, { rev: [150e4, 300e4], cogs: 0.80, margin: [0.02, 0.04], invest: 300e4 }],
     looks: [1, 15, 40], img: ['ind_store_1', 'ind_store_2', 'ind_store_3'], lookNames: ['小店', '便利店', '超市'] },
-  { id: 'food', name: '餐饮', unlockTitle: 0, lookTitle: [0, 1, 2], startEmpty: true, rent: [2000, 15000, 60000], maxBranch: 120, maxLevel: 60,
-    real: [{ rev: [3e4, 6e4], cogs: 0.38, margin: [0.15, 0.20], invest: 5e4 }, { rev: [40e4, 80e4], cogs: 0.35, margin: [0.08, 0.12], invest: 150e4 }, { rev: [300e4, 600e4], cogs: 0.35, margin: [0.06, 0.10], invest: 1500e4 }],
-    looks: [1, 15, 40], img: ['ind_food_1', 'ind_food_2', 'ind_food_3'], lookNames: ['小吃摊', '餐厅', '大酒楼'] },
   { id: 'fashion', name: '服装', unlockTitle: 0, lookTitle: [0, 1, 2], startEmpty: true, rent: [1500, 10000, 40000], maxBranch: 120, maxLevel: 60,
     real: [{ rev: [2e4, 5e4], cogs: 0.50, margin: [0.15, 0.20], invest: 3e4 }, { rev: [20e4, 40e4], cogs: 0.45, margin: [0.10, 0.15], invest: 80e4 }, { rev: [200e4, 400e4], cogs: 0.40, margin: [0.08, 0.12], invest: 800e4 }],
     looks: [1, 15, 40], img: ['ind_fashion_1', 'ind_fashion_2', 'ind_fashion_3'], lookNames: ['服装摊', '精品店', '旗舰店'] },
+  { id: 'food', name: '餐饮', unlockTitle: 0, lookTitle: [0, 1, 2], startEmpty: true, rent: [2000, 15000, 60000], maxBranch: 120, maxLevel: 60,
+    real: [{ rev: [3e4, 6e4], cogs: 0.38, margin: [0.15, 0.20], invest: 5e4 }, { rev: [40e4, 80e4], cogs: 0.35, margin: [0.08, 0.12], invest: 150e4 }, { rev: [300e4, 600e4], cogs: 0.35, margin: [0.06, 0.10], invest: 1500e4 }],
+    looks: [1, 15, 40], img: ['ind_food_1', 'ind_food_2', 'ind_food_3'], lookNames: ['小吃摊', '餐厅', '大酒楼'] },
 ];
 for (const c of INDUSTRIES) { c.retail = true; c.cogs = c.real[0].cogs; } // cogs：第一个样子的（界面兜底），真实的按样子取 core/calib.js
 // 地产（设计20 第二节 1）：项目制，不按秒产钱；编制 = 每个在做的项目一个项目公司（branches = 项目数，最少 1）。玩法在 core/realestate.js
@@ -33,8 +33,8 @@ INDUSTRIES.push({ id: 'aerospace', name: '航天', company: '星穹航天', kind
   looks: [1, 15, 40], img: ['ind_aerospace_1', 'ind_aerospace_2', 'ind_aerospace_3'], lookNames: ['商业火箭公司', '太空运输', '星际网络'] });
 /** V2-12 前置条件（设计31）：needFirst 开第一家 / 解锁要，needBranch 开第 2 家起要。{ line, n }：那条线分店 ≥ n；{ retailTotal }：三种门店合计 ≥ n。称号要求照旧 */
 const NEED = {
-  food: { needBranch: { line: 'store', n: 3 }, firstCost: 10000 }, // V0.2.1（设计34）：第一家小吃摊、服装摊 1 万
-  fashion: { needFirst: { line: 'store', n: 3 }, needBranch: { line: 'food', n: 3 }, firstCost: 10000 },
+  fashion: { needBranch: { line: 'store', n: 3 }, firstCost: 10000 }, // V0.2.1（设计34）：第一家服装摊、小吃摊 1 万；12-06 服装放到餐饮前面
+  food: { needFirst: { line: 'store', n: 3 }, needBranch: { line: 'fashion', n: 3 }, firstCost: 10000 },
   logistics: { needFirst: { retailTotal: 20 } },
   realestate: { needFirst: { retailTotal: 30 } },
   tech: { needFirst: { line: 'logistics', n: 5 } },

@@ -14,3 +14,6 @@ export function check(text, unit, max) {
   const v = amountOf(text, unit); const empty = !String(text ?? '').trim();
   return { v, empty, over: v > max, ok: v >= 1 && v <= max };
 }
+
+/** 设计103 补：金额 v 在单位 unit 下填的数字（往下取 4 位小数，amountOf 回来不超过 v） */
+export const fillText = (v, unit) => Math.floor(v / unit * 1e4 + 1e-9) / 1e4;

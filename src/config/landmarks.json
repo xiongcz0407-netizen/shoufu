@@ -1,5 +1,5 @@
 {
- "_说明": "地标建筑（第 3-07 项，设计19 第四节 + 设计23 第八节）。公司买（公司账户 + 并购贷款），不是个人。value 估值（元）；yield 真实年租金回报（代码里 × profitMul）；opexYear 运营成本占估值 / 年（真实，不乘）；buyTax 买的时候的税费（占价格）；holdTax：cnRent 从租（中国 12%）/ rent 从租（香港差饷 5%）/ value 按估值每年（真实，不乘）；approvals 要过的审批；deal 怎么买：negotiate 谈判 / tender 竞标（NPC 财团一起抢）",
+ "_说明": "地标建筑（第 3-07 项，设计19 第四节 + 设计23 第八节）。公司买（公司账户 + 并购贷款），不是个人。value 估值（元）；yield 真实年租金回报（代码里 × profitMul）；opexYear 运营成本占估值 / 年（真实比例，代码里也 × profitMul，设计157）；buyTax 买的时候的税费（占价格）；holdTax：cnRent 从租（中国 12%）/ rent 从租（香港差饷 5%）/ value 按估值每年（真实，不乘）；approvals 要过的审批；deal 怎么买：negotiate 谈判 / tender 竞标（NPC 财团一起抢）",
  "minTitle": 3,
  "broker": {
   "name": "仲梁联行",

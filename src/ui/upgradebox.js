@@ -1,18 +1,18 @@
 // 设计37 第三节：通用升级框 upgradeBox —— 顶上金光「升级！」，三行：升了什么 / 带来什么（前 → 后）/ 下一步；一个「好」，点框外不关。
 // 同一时间只放一个，其余排队；剧情、小场景开着时先等（跟设计35 第五节第 4 条的队列一个规矩）。
 // 开发2 这边接：秘书上课（ui/training.js）、好感升阶、老板属性涨（下面两个看守，每秒比一次）。开发1 的店铺 / 广告 / 分店直接调 upgradeBox。
-import { SEC_BY_ID } from '../config/secretaries.js?v=133a5325';
-import { outfitsOf } from '../config/outfits.js?v=133a5325';
-import { LINES } from '../config/lines.js?v=133a5325';
-import { FAVOR_STAGES, favorStage } from '../core/secretary.js?v=133a5325';
-import { bossAttrs, auraBattle, networkAcquire, visionIncome, visionBattle } from '../core/boss.js?v=133a5325';
-import { favorMult } from '../core/affection.js?v=133a5325';
-import { nameOf } from '../core/styles.js?v=133a5325';
-import { RIVALS, ACQ_DISC } from '../config/rivals.js?v=133a5325';
-import P from '../config/posts.json?v=133a5325' with { type: 'json' };
-import { game } from '../game.js?v=133a5325';
-import { h } from './dom.js?v=133a5325';
-import { isStoryPlaying } from './story.js?v=133a5325';
+import { SEC_BY_ID } from '../config/secretaries.js?v=e05178b7';
+import { outfitsOf } from '../config/outfits.js?v=e05178b7';
+import { LINES } from '../config/lines.js?v=e05178b7';
+import { FAVOR_STAGES, favorStage } from '../core/secretary.js?v=e05178b7';
+import { bossAttrs, auraBattle, networkAcquire, visionIncome, visionBattle } from '../core/boss.js?v=e05178b7';
+import { favorMult } from '../core/affection.js?v=e05178b7';
+import { nameOf } from '../core/styles.js?v=e05178b7';
+import { RIVALS, ACQ_DISC } from '../config/rivals.js?v=e05178b7';
+import P from '../config/posts.json?v=e05178b7' with { type: 'json' };
+import { game } from '../game.js?v=e05178b7';
+import { h } from './dom.js?v=e05178b7';
+import { isStoryPlaying } from './story.js?v=e05178b7';
 
 const esc = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const Q = []; let showing = false;

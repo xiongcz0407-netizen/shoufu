@@ -1,18 +1,18 @@
 // 地标建筑（第 3-07 项，设计19 第四节 + 设计23 第八节）：公司买（公司账户 + 并购贷款）
 // 流程：仲梁联行牵线 → 尽职调查 15 分钟 → 谈判报价 / 竞标 → 签意向、付 10% 定金 → 审批（海外：当地审查（设计30 去掉了 ODI），可能被否，被否定金退回）→ 签资产买卖合同付尾款
-// 持有：每个游戏月收租（买价 × 真实回报率，设计121 不 × profitMul），运营成本、房产税照真实；人脉、眼光加；身价按买价（公司资产），租金不进估值用的利润
-import CFG from '../config/landmarks.json?v=133a5325' with { type: 'json' };
-import { pay, receive } from './ledger.js?v=133a5325';
-import { addContract } from './contracts.js?v=133a5325';
-import { MONTH_MS, monthIndex } from './gametime.js?v=133a5325';
-import { payTaxItem } from './companytax.js?v=133a5325';
-import { taxRec } from './fiscal.js?v=133a5325';
-import { profitMul } from './calib.js?v=133a5325';
-import { addMsg } from './inbox.js?v=133a5325';
-import { holder, isSec } from './posts.js?v=133a5325';
-import { addAttrHook, bossAttrs } from './boss.js?v=133a5325';
-import { netWorth, addCompanyAssetHook, addProfitExclusionHook } from './economy.js?v=133a5325';
-import { maMax, whyNotMa, maLoan, repay as repayLoan } from './bank.js?v=133a5325';
+// 持有：每个游戏月收租（买价 × 真实回报率 × profitMul，设计157；运营成本、持有税也 × profitMul，比例不变）；人脉、眼光加；身价按买价（公司资产），租金不进估值用的利润
+import CFG from '../config/landmarks.json?v=e05178b7' with { type: 'json' };
+import { pay, receive } from './ledger.js?v=e05178b7';
+import { addContract } from './contracts.js?v=e05178b7';
+import { MONTH_MS, monthIndex } from './gametime.js?v=e05178b7';
+import { payTaxItem } from './companytax.js?v=e05178b7';
+import { taxRec } from './fiscal.js?v=e05178b7';
+import { profitMul } from './calib.js?v=e05178b7';
+import { addMsg } from './inbox.js?v=e05178b7';
+import { holder, isSec } from './posts.js?v=e05178b7';
+import { addAttrHook, bossAttrs } from './boss.js?v=e05178b7';
+import { netWorth, addCompanyAssetHook, addProfitExclusionHook } from './economy.js?v=e05178b7';
+import { maMax, whyNotMa, maLoan, repay as repayLoan } from './bank.js?v=e05178b7';
 
 export const LCFG = CFG;
 export const LANDMARKS = CFG.landmarks;
@@ -36,10 +36,10 @@ const freeCompany = (s) => (s.company || 0) - ((s.bank && s.bank.restricted) || 
 
 /** 买的时候的税费 */
 export function buyTaxes(x, price) { return x.buyTax.map(([name, rate]) => [name, r2(price * rate), rate]); }
-/** 每年：租金、运营成本、房产税（都按真实，设计121） */
+/** 每年：租金、运营成本、持有税（真实比例 × profitMul，设计157：净收入 × 4，比例不变） */
 export function yearly(x, price = x.value) {
-  const rent = price * x.yield; const opex = price * x.opexYear; // 设计121：租金按真实回报，不 × profitMul
-  const H = x.holdTax; const tax = !H ? 0 : H.type === 'value' ? price * H.rate : rent * H.rate;
+  const M = profitMul(); const rent = price * x.yield * M; const opex = price * x.opexYear * M; // 设计157：租金、运营成本都 × profitMul（持有税按价的也乘）
+  const H = x.holdTax; const tax = !H ? 0 : H.type === 'value' ? price * H.rate * M : rent * H.rate;
   return { rent: r2(rent), opex: r2(opex), tax: r2(tax), net: r2(rent - opex - tax) };
 }
 
@@ -198,15 +198,17 @@ addCompanyAssetHook((s) => value(s) + escrow(s));
 /** 设计113 / 121：地标租金净收入不进估值用的「过去 12 个月净利」（地标本身已经按资产算了，不再乘市盈率重复算） */
 addProfitExclusionHook((s) => { if (!s.landmark) return 0; const len = Math.min(12, (s.monthly || []).length); if (!len) return 0; const cur = (s.monthly || []).slice(-1)[0].m;
   return mine(s).reduce((a, id) => { const o = lm(s).own[id]; const owned = Math.max(0, cur - (o.rentMonth0 ?? o.rentMonth) + 1); return a + yearly(LM[id], valOf(o)).net * Math.min(owned, len) / len; }, 0); });   // 公司资产（按买入价），进公司估值 × 你的持股；并购贷款本金在 loanDebt 里已经算负债
-import { addPlaceGate } from './dates.js?v=133a5325';
+import { addPlaceGate } from './dates.js?v=e05178b7';
 addPlaceGate((s, pid) => (pid === 'rooftop' && !(s.landmark && mine(s).length) ? '要先有一座地标' : null));   // 楼顶约会（验收阶段三）
 addAttrHook((s) => { const n = s.landmark ? mine(s).length : 0; return { network: n * CFG.attr.network, vision: n * CFG.attr.vision }; });
 
 // ---------- 设计130：签约成功告诉你楼在哪、每月收多少 ----------
 /** 一座地标每个游戏月：{ rent 毛租金, net 扣掉运营和房产税的净收 }（按买价，设计121） */
+/** 资产页「地标」页签顶上一行：已有几座、每年净租金合计 */
+export const ownSummary = (s) => { const ids = s.landmark ? mine(s) : []; return { n: ids.length, net: r2(ids.reduce((a, id) => a + yearly(LM[id], valOf(lm(s).own[id])).net, 0)) }; };
 export const monthly = (s, id) => { const o = lm(s).own[id]; const y = yearly(LM[id], o ? valOf(o) : LM[id].value); return { rent: r2(y.rent / 12), net: r2(y.net / 12) }; };
 const yuan = (v) => (v >= 1e8 ? `¥${+(v / 1e8).toFixed(2)} 亿` : v >= 1e4 ? `¥${Math.round(v / 1e4).toLocaleString()} 万` : `¥${Math.round(v)}`);
 /** 签约成功那句话（弹框和消息一样） */
-export function signedText(s, id) { const x = LM[id]; const m = monthly(s, id); return `已签约，${x.name}归公司了。每月自动收租 ${yuan(m.rent)}（净 ${yuan(m.net)}），在「资产 → 房产 → 地标」或「地产 → 持有物业」都能看到。`; }
+export function signedText(s, id) { const x = LM[id]; const m = monthly(s, id); return `已签约，${x.name}归公司了。每月自动收租 ${yuan(m.rent)}（净 ${yuan(m.net)}），在「资产 → 地标」或「地产 → 持有物业」都能看到。`; }
 /** 签约成功：发一条普通消息（回头能在消息里找到），返回那句话 */
 export function noteSigned(s, id, t) { const body = signedText(s, id); addMsg(s, { kind: 'system', type: 'landmark', title: `${LM[id].name}签约了`, body }, t); return body; }

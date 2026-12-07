@@ -1,23 +1,24 @@
-// 「资产 → 房产」里的「地标」一组（第 3-07 项）：公司持有的地标 + 「地标（公司买）」→ 委托经纪、尽调、报价 / 竞标、审批、签约
-import * as LMK from '../core/landmark.js?v=133a5325';
-import BCFG from '../config/bank.json?v=133a5325' with { type: 'json' };
-import { whyNotMa } from '../core/bank.js?v=133a5325';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=133a5325';
-import { asset, hasAsset } from '../platform/assets.js?v=133a5325';
-import { game } from '../game.js?v=133a5325';
-import { now } from '../core/clock.js?v=133a5325';
-import { h, toast, liveRender } from './dom.js?v=133a5325';
-import { openFull } from './shell.js?v=133a5325';
-import { openContract } from './contract.js?v=133a5325';
-import { nextContractNo } from '../core/contracts.js?v=133a5325';
-import { hintLater } from './guide2.js?v=133a5325';
-import { HINTS } from './guide.js?v=133a5325';
-import { okToSpend } from './company.js?v=133a5325';   // 设计112：定金也走工资提醒
-import { confirmBox } from './confirm.js?v=133a5325';   // 设计130：签约弹框
-import { openTab, goHome } from './shell.js?v=133a5325';
-import { setAssetsTab } from './assets.js?v=133a5325';
+// 「资产 → 地标」页签（原第 3-07 项，在房产下面）：公司持有的地标 + 「地标（公司买）」→ 委托经纪、尽调、报价 / 竞标、审批、签约
+import * as LMK from '../core/landmark.js?v=e05178b7';
+import BCFG from '../config/bank.json?v=e05178b7' with { type: 'json' };
+import { whyNotMa } from '../core/bank.js?v=e05178b7';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=e05178b7';
+import { asset, hasAsset } from '../platform/assets.js?v=e05178b7';
+import { game } from '../game.js?v=e05178b7';
+import { now } from '../core/clock.js?v=e05178b7';
+import { h, toast, liveRender } from './dom.js?v=e05178b7';
+import { openFull } from './shell.js?v=e05178b7';
+import { openContract } from './contract.js?v=e05178b7';
+import { nextContractNo } from '../core/contracts.js?v=e05178b7';
+import { hintLater } from './guide2.js?v=e05178b7';
+import { HINTS } from './guide.js?v=e05178b7';
+import { okToSpend } from './company.js?v=e05178b7';   // 设计112：定金也走工资提醒
+import { confirmBox } from './confirm.js?v=e05178b7';   // 设计130：签约弹框
+import { openTab, goHome } from './shell.js?v=e05178b7';
+import { setAssetsTab } from './assets.js?v=e05178b7';
+import { buyRow } from './buyrow.js?v=e05178b7';   // 买的入口放最上面
 
-HINTS.landmark = '地标是公司买的（公司账户 + 并购贷款）：经纪牵线 → 尽调立刻出结果 → 报价或竞标 → 付 10% 定金 → 海外的要过境外投资核准和当地审查（可能被否，被否定金退回）→ 签合同。买下以后每月收租（按真实回报，约 3%～5% 一年），人脉、眼光大涨；地标按买价算公司资产，租金不进估值用的利润。';
+HINTS.landmark = '地标是公司买的（公司账户 + 并购贷款）：经纪牵线 → 尽调立刻出结果 → 报价或竞标 → 付 10% 定金 → 海外的要过境外投资核准和当地审查（可能被否，被否定金退回）→ 签合同。买下以后每月收租（真实回报 × 4，游戏里赚钱快 4 倍，约 12%～20% 一年；运营成本、持有税也 × 4），人脉、眼光大涨；地标按买价算公司资产，租金不进估值用的利润。';
 const KIND = { office: '写字楼', hotel: '酒店' };
 let kindTab = 'office';
 const imgPath = (x) => `assets/landmark/${x.id}.webp`;
@@ -25,10 +26,13 @@ const pic = (x, cls = 'as-img') => (hasAsset(imgPath(x)) ? `<img class="${cls}" 
 const pct = (v) => `${Math.round(v * 100)}%`;
 const left = (at) => fmtDuration(Math.max(0, (at - now()) / 1000));
 
-/** 资产页「房产」下面的一组（ui/assets.js 调） */
-export function renderLandmarkGroup(wrap, redraw) {
-  const s = game.state; const own = LMK.mine(s);
-  wrap.appendChild(h('div', 'sd-rec-title', `地标（公司持有 ${own.length}）`));
+/** 资产页「地标」页签（ui/assets.js 调）：顶上一行合计，先列已买的，再列能买的 */
+export function renderLandmarkTab(wrap, redraw) {
+  const s = game.state; const own = LMK.mine(s); const sm = LMK.ownSummary(s);
+  wrap.appendChild(h('div', 'tr-gain lm-sum', `已有地标 <b>${sm.n}</b> 座 · 每年租金（净）合计 <b class="pos">${fmtMoney(sm.net)}</b>`));
+  wrap.appendChild(buyRow([['买地标（公司买）', () => { const el = wrap.querySelector('.lm-buy-t'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }]]));   /* 买的入口放最上面：点了滚到下面那组 */
+  wrap.appendChild(h('div', 'sd-rec-title', `已买的（${own.length}）`));
+  if (!own.length) wrap.appendChild(h('div', 'empty', '还没有地标，下面挑一座'));
   if (own.length) {
     const grid = h('div', 'as-grid');
     for (const id of own) {
@@ -44,21 +48,30 @@ export function renderLandmarkGroup(wrap, redraw) {
     }
     wrap.appendChild(grid);
   }
-  const go = h('button', 'btn big', '地标（公司买）'); go.onclick = () => openLandmarks(redraw); wrap.appendChild(go);
+  wrap.appendChild(h('div', 'sd-rec-title lm-buy-t', '能买的（公司买）'));
+  const list = h('div', 'lm-inline'); wrap.appendChild(list);
+  fillLandmarkList(list, redraw, true);
 }
 
 /** 地标列表：每个一张卡，按进度出按钮 */
 export function openLandmarks(done) {
   const p = openFull('地标建筑', { onClose: () => done && done() }); hintLater('landmark');
   const body = h('div', 'page-body'); p.body.append(body);
-  const draw = () => {
-    const s = game.state; body.innerHTML = '';
+  const draw = () => { body.innerHTML = ''; fillLandmarkList(body, draw, false); };
+  liveRender(body, draw, (fn) => game.onChange(fn));
+}
+
+/** 地标卡片列表（全屏页和资产页「地标」页签共用）；skipOwn：已买的不再列 */
+function fillLandmarkList(body, draw, skipOwn) {
+  {
+    const s = game.state;
     body.appendChild(h('div', 'tr-gain', `公司账户 ${fmtMoney(s.company)}　地标是公司资产，钱从公司账户出，可以贷并购贷款（交易价 60%）。经纪：${LMK.LCFG.broker.name}（成交价 ${LMK.LCFG.broker.fee * 100}%）`));
     const tb = h('div', 'tabs lm-tabs');   // 第 P-07 项：写字楼 / 酒店两栏，按估值从小到大
-    for (const [k, n] of Object.entries(KIND)) { const b = h('button', 'tab' + (k === kindTab ? ' on' : ''), `${n} ${LMK.LANDMARKS.filter((x) => x.kind === k).length}`); b.onclick = () => { kindTab = k; draw(); }; tb.appendChild(b); }
+    for (const [k, n] of Object.entries(KIND)) { const b = h('button', 'tab' + (k === kindTab ? ' on' : ''), `${n} ${LMK.LANDMARKS.filter((x) => x.kind === k && !(skipOwn && LMK.owns(s, x.id))).length}`); b.onclick = () => { kindTab = k; draw(); }; tb.appendChild(b); }
     body.appendChild(tb);
     const grid = h('div', 'lm-list');
     for (const x of LMK.LANDMARKS.filter((y) => y.kind === kindTab).sort((a, b) => a.value - b.value)) {
+      if (skipOwn && LMK.owns(s, x.id)) continue;
       const d = LMK.lm(s).deals[x.id]; const own = LMK.owns(s, x.id); const y = LMK.yearly(x);
       const appr = x.approvals.length ? x.approvals.map((k) => LMK.LCFG.approvals[k].name.replace(/（.*）/, '')).join(' + ') : '不用审批';
       const c = h('div', 'lm-card' + (own ? ' own' : ''), `${pic(x, 'lm-img')}<div class="lm-info"><b>${x.name}</b><small>${x.country} · ${x.city} · ${KIND[x.kind]} · ${x.deal === 'tender' ? '竞标' : '谈判'}</small>
@@ -88,8 +101,7 @@ export function openLandmarks(done) {
       grid.appendChild(c);
     }
     body.appendChild(grid);
-  };
-  liveRender(body, draw, (fn) => game.onChange(fn));
+  }
 }
 
 /** 签约：选贷不贷 → 合同 → 签字付款 */
@@ -109,9 +121,9 @@ function closeDeal(x, redraw) {
 
 game.addTicker((s) => { if (s.landmark) for (const m of LMK.tick(s, now())) toast(m.msg, 2600); });
 
-/** 设计130：打开「资产 → 房产」并滚到这座地标的卡片、高亮一下 */
+/** 设计130：打开「资产 → 地标」并滚到这座地标的卡片、高亮一下 */
 export function goLandmark(id) {
   goHome(); /* 从地产全屏页、签约弹框过来：先关掉上面的全屏层 */
   let n = 0; const find = () => { const el = document.querySelector(`.as-card[data-lm="${id}"]`); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('lm-hl'); setTimeout(() => el.classList.remove('lm-hl'), 2400); return; } if (++n < 30) setTimeout(find, 100); };
-  setTimeout(() => { setAssetsTab('house'); openTab('assets', 'all'); setTimeout(find, 150); }, 80);
+  setTimeout(() => { setAssetsTab('landmark'); openTab('assets', 'all'); setTimeout(find, 150); }, 80);
 }

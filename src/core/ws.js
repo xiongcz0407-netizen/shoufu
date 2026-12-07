@@ -3,18 +3,18 @@
 // 利好 / 利空新闻每跳检查、新闻前 30 跳就说（提前说 / 说准按「股票 + 新闻那一跳」定种子只掷一次，点几次都一样）。
 // 机会：要涨停 / 有利好 / 有一波 → 「重要」消息（10 股 / 半仓 / 全仓 一点就挂）；手里有的要跌 → 「¥X 以下先卖掉」（卖 10 股 / 一半 / 全部）。
 // 设计48：提示不进消息，放在 s.mkt.wsTips（股票页看盘卡片下面列）；同一只不重复、最多 3 条；买入点过了收起；「不用了」这次看盘这只不再说。离线不补发：回来还在看盘时间里马上扫一次。结束弹战绩。不看盘就没有任何股票提示（规矩 9）。
-import { capAdd } from './cap.js?v=133a5325';   // 设计79：有上限的列表（config/caps.js）
-import * as SK from './stocks.js?v=133a5325';
-import * as TR from './trade.js?v=133a5325';
-import { attrs as secAttrs } from './posts.js?v=133a5325';
-import { whyEnergy, doEnergy } from './manage.js?v=133a5325';
-import { isTraining } from './training.js?v=133a5325';
-import { SEC_BY_ID } from '../config/secretaries.js?v=133a5325';
-import { posShares, POS_BY, nFor, sellShares } from './look.js?v=133a5325';
-import { have as haveItem, useItem } from './coupon.js?v=133a5325';   // 设计53 投资券
-import { addLoadFix } from './loadfix.js?v=133a5325';
-import { addMsg } from './inbox.js?v=133a5325';   // 设计131 买点提醒也进消息
-import { holder, isSec, stat } from './posts.js?v=133a5325';
+import { capAdd } from './cap.js?v=e05178b7';   // 设计79：有上限的列表（config/caps.js）
+import * as SK from './stocks.js?v=e05178b7';
+import * as TR from './trade.js?v=e05178b7';
+import { attrs as secAttrs } from './posts.js?v=e05178b7';
+import { whyEnergy, doEnergy } from './manage.js?v=e05178b7';
+import { isTraining } from './training.js?v=e05178b7';
+import { SEC_BY_ID } from '../config/secretaries.js?v=e05178b7';
+import { posShares, POS_BY, nFor, sellShares } from './look.js?v=e05178b7';
+import { have as haveItem, useItem } from './coupon.js?v=e05178b7';   // 设计53 投资券
+import { addLoadFix } from './loadfix.js?v=e05178b7';
+import { addMsg } from './inbox.js?v=e05178b7';   // 设计131 买点提醒也进消息
+import { holder, isSec, stat } from './posts.js?v=e05178b7';
 
 const C = SK.SCFG; const W = C.watch; const WS = W.ws; const T = W.tip;
 const TICK = C.tickSec * 1000; const HOUR_TICKS = 3600e3 / TICK;
@@ -269,6 +269,7 @@ export function placeLong(s, msg, k = 'all', t = Date.now()) {
   const d = msg.data; const n = SK.roomN(s, d.code); if (n < 1) { delTip(s, msg.id); return { ok: false, why: SK.fullWhy(s, d.code) }; }
   if (!longCash(s, d.code, t)) { dropLong(s, msg); return { ok: false, why: '投资账户的钱不够买满 3%，这条先收起', gone: true }; }
   const r = SK.buy(s, d.code, n, t, { live: true, noImpact: true }); if (!r.ok) return r;
+  SK.setLong(s, d.code, true);   // 设计158：按长持买点买的，买完标长持
   delTip(s, msg.id); const w = ws(s); if (w) w.placed += 1; return { ...r, n, pos: '买满 3%' };
 }
 /** 新闻前 newsLead 跳（每跳查）：利好先记在 m.wsPre 里（设计90：不再发预告，能「现在买、5 分钟内卖」那一刻才按普通提示发）；利空、手里有 → 要跌 */

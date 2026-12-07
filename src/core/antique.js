@@ -1,74 +1,44 @@
 // 古董藏品 + 收藏顾问 + 眼光（第 2-13 项，设计13 古董那一节、设计14 拍卖佣金和进口税、设计16 收藏顾问）
-// 古玩市场：每 30 分钟换一批摊位，30% 是赝品；看穿概率 = max(老板眼光, 收藏顾问智慧) / 100，买到假的只值 5%
+// 设计160：古玩市场去掉了，古董只从拍卖、代拍、私洽来
 // 拍卖：跟车同一个拍卖会（core/auction.js）；这里算古董成交的佣金和海外进口税、收藏顾问代拍提成
 // 私洽：达·芬奇 救世主只给大藏家（人脉 90 + 藏品 10 件），名额 1，等 30 分钟
-// 估价每小时随机走；再拍卖卖出扣 10% 佣金，赚了交 20%；算身价（估价），加眼光 + 人脉；不送人
-import { YEAR_MS } from './gametime.js?v=133a5325'; // V0.2.10
-import { profitMul } from './calib.js?v=133a5325'; // 设计38
-import CFG from '../config/antique.json?v=133a5325' with { type: 'json' };
-import { pay, receive } from './ledger.js?v=133a5325';
-import { addContract } from './contracts.js?v=133a5325';
-import { premium, addAssetHook } from './assets.js?v=133a5325';
-import { addAttrHook, bossAttrs, bossEff } from './boss.js?v=133a5325';
-import { holder, isSec, attrs as secAttrs, OUT } from './posts.js?v=133a5325';
-import { SEC_BY_ID } from '../config/secretaries.js?v=133a5325';
-import { taxRec } from './fiscal.js?v=133a5325';
-import { payerOfPost } from './fiscal.js?v=133a5325';
+// 估价每小时随机走（设计161：孤品每游戏年 +40%、普通 +20%，每小时 ±0.3%）；再拍卖卖出扣 10% 佣金，赚了交 20%；算身价（估价），加眼光 + 人脉；不送人
+import { YEAR_MS } from './gametime.js?v=e05178b7'; // V0.2.10
+import { profitMul } from './calib.js?v=e05178b7'; // 设计38
+import CFG from '../config/antique.json?v=e05178b7' with { type: 'json' };
+import { pay, receive } from './ledger.js?v=e05178b7';
+import { addContract } from './contracts.js?v=e05178b7';
+import { premium, addAssetHook } from './assets.js?v=e05178b7';
+import { addAttrHook, bossAttrs } from './boss.js?v=e05178b7';
+import { holder, isSec } from './posts.js?v=e05178b7';
+import { SEC_BY_ID } from '../config/secretaries.js?v=e05178b7';
+import { taxRec } from './fiscal.js?v=e05178b7';
+import { payerOfPost } from './fiscal.js?v=e05178b7';
+import { addLoadFix } from './loadfix.js?v=e05178b7';
 
 export const ACFG = CFG;
 export const ITEMS = CFG.items.map((x) => ({ ...x, kind: 'antique' }));
 export const AQ = Object.fromEntries(ITEMS.map((x) => [x.id, x]));
-export const CH_NAME = { market: '古玩市场', auction: '拍卖', private: '私洽' };
+export const CH_NAME = { auction: '拍卖', private: '私洽' };
 export const rarityOf = (x) => (x.limit === 1 ? 'unique' : x.limit ? 'limited' : 'normal');
 const fmt = (n) => (n >= 1e8 ? `${+(n / 1e8).toFixed(2)}亿` : n >= 1e4 ? `${+(n / 1e4).toFixed(1)}万` : `${Math.round(n)}`);
 const freeCash = (s) => s.cash - (s.freezes || []).reduce((a, f) => a + f.amount, 0);
 const r2 = (v) => Math.round(v * 100) / 100;
 /** 固定种子的随机（同一场拍卖、同一批摊位每次打开都一样） */
 export function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-const seedOf = (s, k) => { let h = 2166136261; for (const c of String(s.gid || '') + '|' + k) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
-/** 存档 s.antq：{ items: [{ uid, id, paid, est, fake, at, via, contract }], seq, market, done: { 拍卖场次: true }, orders, hourAt } */
+/** 存档 s.antq：{ items: [{ uid, id, paid, est, est0, fake, at, via, contract }], seq, done: { 拍卖场次: true }, orders, hourAt } */
 export function aq(s) { const d = (s.antq = s.antq || {}); d.items = d.items || []; d.seq = d.seq || 0; d.done = d.done || {}; d.orders = d.orders || []; return d; }
 export const pieces = (s) => aq(s).items;
 export const realPieces = (s) => aq(s).items.filter((x) => !x.fake);
 export const ownsUnique = (s, id) => aq(s).items.some((x) => x.id === id) && AQ[id].limit === 1;
 let networkOf = (s) => bossAttrs(s).network; export const setNetworkFn = (fn) => { networkOf = fn; };
-let visionOf = (s) => bossEff(s).vision; /* 设计138：掌眼按原始值 */ export const setVisionFn = (fn) => { visionOf = fn; };
 
 // ---------- 收藏顾问 ----------
 export const advisor = (s) => { const w = holder(s, 'collector'); return isSec(w) ? w : null; };
-/** 掌眼：max(老板眼光, 收藏顾问智慧；外包按 50) / 100 */
-export function eyeRate(s) {
-  const w = holder(s, 'collector'); const wit = isSec(w) ? secAttrs(s, w).wit : w === OUT ? CFG.outsourceWit : 0;
-  return Math.min(1, Math.max(visionOf(s), wit) / 100);
-}
-
-// ---------- 古玩市场 ----------
-const slotOf = (t, min) => Math.floor(t / (min * 60e3));
-export function market(s, t) {
-  const d = aq(s); const slot = slotOf(t, CFG.market.slotMin);
-  if (!d.market || d.market.slot !== slot) {
-    const R = rng(seedOf(s, 'm' + slot)); const pool = ITEMS.filter((x) => x.channel === 'market'); const M = CFG.market;
-    d.market = { slot, until: (slot + 1) * M.slotMin * 60e3, offers: Array.from({ length: M.offers }, (_, i) => { const x = pool[Math.floor(R() * pool.length)]; return { oid: `${slot}_${i}`, id: x.id, price: Math.round(x.est * (M.priceLo + R() * (M.priceHi - M.priceLo)) / 100) * 100, fake: R() < M.fakeRate, roll: R(), sold: false }; }) };
-  }
-  return d.market;
-}
-/** 鉴定：看出疑似赝品（真的不会看错） */
-export const suspect = (s, o) => o.fake && o.roll < eyeRate(s);
-export function buyMarket(s, oid, t) {
-  const m = market(s, t); const o = m.offers.find((x) => x.oid === oid);
-  if (!o || o.sold) return { ok: false, why: '这件已经卖掉了' };
-  if (freeCash(s) < o.price) return { ok: false, why: `个人现金还差 ${fmt(o.price - freeCash(s))}` };
-  const x = AQ[o.id]; const who = advisor(s);
-  const inv = addContract(s, { prefix: 'GW', kind: 'antique', title: '古玩市场收据', parties: [['买方', s.bossName || '老板'], ['卖方', '潘家园摊主']], subject: x.name, rows: [['成交价', o.price, '现金交易，不开发票']], total: o.price, wallet: 'personal' }, t);
-  pay(s, { wallet: 'personal', cat: 'antique', amount: o.price, ref: inv.no, party: '古玩市场摊主', by: who || '', note: x.name }, t);
-  o.sold = true;
-  const it = add(s, x, { paid: o.price, est: o.fake ? x.est * CFG.market.fakeValue : x.est, fake: o.fake, via: 'market', contract: inv.no, t });
-  return { ok: true, item: it, fake: o.fake };
-}
 function add(s, x, { paid, est, fake = false, via, contract, t }) {
   const d = aq(s); d.seq += 1;
-  const it = { uid: d.seq, id: x.id, paid: r2(paid), est: Math.round(est), fake, at: t, via, contract };
+  const it = { uid: d.seq, id: x.id, paid: r2(paid), est: Math.round(est), est0: Math.round(est), fake, at: t, via, contract }; /* 设计161：est0 买时估价 */
   d.items.push(it); s.stats = s.stats || {}; s.stats.assetsBought = (s.stats.assetsBought || 0) + 1;
   return it;
 }
@@ -113,15 +83,22 @@ export function closePrivate(s, id, t) {
 }
 
 // ---------- 估价、卖出、身价、属性 ----------
-/** 每小时（离线回来一次补）：估价随机走 −1%～+2% */
+/** 设计161：每小时均值。孤品（limit 1）每游戏年 +40%、普通 +20%（按 profitMul 4 配的，跟 profitMul 走），一游戏年 YEAR_MS 小时复利 */
+export function hourMean(x) {
+  const D = CFG.drift; const yr = (x && x.limit === 1 ? D.uniqueYear : D.normalYear) * profitMul() / (D.refPM || 4);
+  return Math.pow(1 + yr, 3600e3 / YEAR_MS) - 1;
+}
+/** 每小时（离线回来一次补）：估价 ×(1 + 均值 ± 0.3%) */
 export function drift(s, t, rnd = Math.random) {
   const d = aq(s); if (d.hourAt == null) { d.hourAt = t; return 0; }
   const n = Math.min(24 * 30, Math.floor((t - d.hourAt) / 3600e3)); if (n <= 0) return 0;
-  d.hourAt += n * 3600e3;
-  const sh = (CFG.drift.lo + CFG.drift.hi) / 2 * (profitMul() / (CFG.drift.refPM || 10) * (CFG.drift.refHours || 200) / (YEAR_MS / 3600e3) - 1); /* V0.2.10：配置按一年 200 小时写的，一年变短每小时多走一点，每游戏年还是一样 */ /* 设计38：均值跟 profitMul 走（配置按 10 写的） */
-  for (const it of d.items) if (!it.fake) for (let i = 0; i < n; i++) it.est = Math.round(it.est * (1 + sh + CFG.drift.lo + rnd() * (CFG.drift.hi - CFG.drift.lo)));
+  d.hourAt += n * 3600e3; const sw = CFG.drift.swing;
+  for (const it of d.items) if (!it.fake) { const m = hourMean(AQ[it.id]); for (let i = 0; i < n; i++) it.est = Math.round(it.est * (1 + m + (rnd() * 2 - 1) * sw)); }
   return n;
 }
+/** 设计161：收藏页两个涨幅。估价比买时（est ÷ est0）、比付的总价（est ÷ paid，含佣金和税） */
+export const upVsBuy = (it) => it.est / (it.est0 || (AQ[it.id] ? AQ[it.id].est : it.est)) - 1;
+export const upVsPaid = (it) => (it.paid > 0 ? it.est / it.paid - 1 : 0);
 /** 再拍卖卖出：成交 = 估价 × 0.9～1.3；扣卖家佣金 10%；赚了交 20%。赝品拍卖行不收 */
 export function sell(s, uid, t, rnd = Math.random) {
   const d = aq(s); const it = d.items.find((x) => x.uid === uid); if (!it) return { ok: false, why: '没有这件' };
@@ -151,6 +128,13 @@ export function tick(s, t) {
   for (const o of aq(s).orders) if (t >= o.at && !o.told) { o.told = true; out.push(`私洽谈好了：${AQ[o.id].name}，去签协议`); }
   return out;
 }
+
+/* 设计160：古玩市场买的删掉（不退钱、不发消息），去掉 market 存档；设计161：老藏品用目录估价补 est0 */
+addLoadFix((s) => {
+  const d = s.antq; if (!d) return;
+  if (Array.isArray(d.items)) { d.items = d.items.filter((it) => it.via !== 'market' && AQ[it.id]); for (const it of d.items) if (it.est0 == null) it.est0 = AQ[it.id].est; }
+  delete d.market;
+});
 
 addAssetHook({ value, count: (s) => pieces(s).length });
 addAttrHook(attrs);

@@ -1473,3 +1473,18 @@ input, textarea, [contenteditable] { -webkit-touch-callout: default; user-select
 .f1-row .ty { white-space: nowrap; } .f1-row .ty small { margin-left: 3px; font-size: 10px; color: #cfd6e4; opacity: .85; }
 .f1-row .ty.I { color: #2ecc71; } .f1-row .ty.W { color: #3fa9f5; font-weight: 700; }
 .f1-res-st { font-size: 12px; color: #cfd6e4; margin-top: 2px; } .f1-res-all .f1-st { text-decoration: none; display: block; font-size: 10px; opacity: .7; font-weight: 400; }
+/* 设计158 转长持 / 转持仓 */
+.hv-tolong, .hv-tohold { margin-left: 6px; font-size: 11px; padding: 2px 8px; white-space: nowrap; flex: none; }
+.hv-top > b { white-space: nowrap; } .hv-top > span { min-width: 0; }
+
+/* 股票列表持有小标（长持金色 / 持仓普通）；名字太长省略，不挤价格那栏；窄屏只显示一个字 */
+.sk-name { min-width: 0; } .sk-name b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sk-px { flex: none; }
+.hold-tag { font-style: normal; display: inline-block; margin-left: 5px; padding: 0 5px; border-radius: 4px; font-size: 10px; line-height: 16px; vertical-align: 2px; white-space: nowrap; font-weight: 600; }
+.hold-tag.long { background: linear-gradient(180deg, #f3d27a, #c9a14a); color: #3a2a06; }
+.hold-tag.hold { background: rgba(255,255,255,.12); color: #d7deea; border: 1px solid rgba(255,255,255,.18); line-height: 14px; }
+.hold-tag .ht-short { display: none; }
+@media (max-width: 360px) { .hold-tag .ht-full { display: none; } .hold-tag .ht-short { display: inline; } }
+
+/* 资产页买的入口：列表最上面一行排开，多了换行 */
+.as-buyrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; }
+.as-buyrow .btn { flex: 1 1 30%; min-width: 30%; white-space: nowrap; padding: 10px 6px; }

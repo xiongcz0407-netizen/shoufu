@@ -1,11 +1,11 @@
 // 第 P-06 项（设计25 第四节）：新手目标链 12 个 —— 主页顶上一条「当前目标」，做完自动领奖、弹一段剧情；做完整条链换成「下一个称号还差什么」
 // 亲自上阵、经营事件、口碑、店长是开发1（P-05）的东西：那边做到了叫 mark(s, 'act' | 'event' | 'rep60' | 'manager')；口碑奖励、店长工资减半通过 onReward 挂钩交给那边，没挂钩先记在 s.goals.pending
-import CFG from '../config/goals.json?v=133a5325' with { type: 'json' };
-import { receive, addPostHook } from './ledger.js?v=133a5325';
-import { netWorth, promoteRival } from './economy.js?v=133a5325';
-import { addFavor, addLove } from './affection.js?v=133a5325';
-import { TITLES } from '../config/titles.js?v=133a5325';
-import { RIVALS } from '../config/rivals.js?v=133a5325';
+import CFG from '../config/goals.json?v=e05178b7' with { type: 'json' };
+import { receive, addPostHook } from './ledger.js?v=e05178b7';
+import { netWorth, promoteRival } from './economy.js?v=e05178b7';
+import { addFavor, addLove } from './affection.js?v=e05178b7';
+import { TITLES } from '../config/titles.js?v=e05178b7';
+import { RIVALS } from '../config/rivals.js?v=e05178b7';
 
 export const GCFG = CFG; export const LIST = CFG.list;
 export function gl(s) { return (s.goals = s.goals || { i: 0, marks: {}, energy: 0, pending: {}, fresh: [], doneAt: {} }); }
@@ -25,6 +25,7 @@ export function progress(s, g) {
     case 'act': case 'event': case 'rep60': return b(M[g.kind]);
     case 'manager': return b(M.manager || anyStaff(s, 'manager'));
     case 'food': return b(s.inds.food && s.inds.food.branches > 0);
+    case 'fashion': return b((s.inds.fashion && s.inds.fashion.branches > 0) || (s.inds.food && s.inds.food.branches > 0));   /* 12-06 服装放到餐饮前面：第一家服装摊；老存档先开了小吃摊的也算 */
     case 'hire': return b(totalStaff(s) > 0);
     case 'stock': return b((s.mkt && (s.mkt.bought || Object.keys(s.mkt.hold || {}).length)) || M.stock);
     case 'date': { const r = s.secs[CFG.who] && s.secs[CFG.who].rec; return b(r && r.dates > 0); }

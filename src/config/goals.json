@@ -1,5 +1,5 @@
 {
- "_说明": "新手目标链（第 P-06 项，设计25 第四节）。kind 是怎么判：act 亲自上阵、event 处理经营事件、rep60 一家店口碑 60（这三个和 manager 由开发1 的经营代码 mark）、food 开小吃摊、hire 招员工、stock 买股票、date 跟夏芷晴约会、course 上课、nw 身价、beat 打赢某个对手、manager 雇店长、lu 陆诗雨加入。reward：cash 现金（个人，类别「新手奖励」）、rep 口碑、favor 好感、energy 精力上限、hint 看盘提示、love 爱慕、course 免费一节课、mgrHalf 店长首月工资减半、none。line：做完弹的剧情（设计按设计02 的性格写好后替换）。验收发布准备：9、12 改成身价 60 万 / 80 万（陆诗雨照原剧情 50 万加入，不挂目标链）；台词是设计写的正式版",
+ "_说明": "新手目标链（第 P-06 项，设计25 第四节）。kind 是怎么判：act 亲自上阵、event 处理经营事件、rep60 一家店口碑 60（这三个和 manager 由开发1 的经营代码 mark）、fashion 开服装摊（12-06 服装放到餐饮前面；先开过小吃摊的老存档也算）、food 开小吃摊、hire 招员工、stock 买股票、date 跟夏芷晴约会、course 上课、nw 身价、beat 打赢某个对手、manager 雇店长、lu 陆诗雨加入。reward：cash 现金（个人，类别「新手奖励」）、rep 口碑、favor 好感、energy 精力上限、hint 看盘提示、love 爱慕、course 免费一节课、mgrHalf 店长首月工资减半、none。line：做完弹的剧情（设计按设计02 的性格写好后替换）。验收发布准备：9、12 改成身价 60 万 / 80 万（陆诗雨照原剧情 50 万加入，不挂目标链）；台词是设计写的正式版",
  "who": "s09_xia",
  "list": [
   {
@@ -33,9 +33,9 @@
   },
   {
    "id": "g04",
-   "text": "开第一个小吃摊",
+   "text": "开第一个服装摊",
    "tip": "公司账户不够？去公司页把个人的钱注资进来。",
-   "kind": "food",
+   "kind": "fashion",
    "reward": {
     "cash": 5000
    },

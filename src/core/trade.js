@@ -1,19 +1,19 @@
 // 第 P-06 项（设计25 第五节）：前期炒股 —— 条件单、打新股、看盘、炒股周报
 // 条件单每跳检查（挂在 stocks.js 的 addStepHook 上，离线补算一样走）；打新、利息、周报按时间走 tick()（在线 ticker 和 core/offcap.js 都叫）
-import { capAdd } from './cap.js?v=133a5325';   // 设计79：有上限的列表（config/caps.js）
-import { shortWhy } from './invest.js?v=133a5325';   // 设计62
-import { dropOrphans } from './orphans.js?v=133a5325';
-import * as SK from './stocks.js?v=133a5325';
-import { pay, receive } from './ledger.js?v=133a5325';
-import { addContract } from './contracts.js?v=133a5325';
-import { addMsg } from './inbox.js?v=133a5325';
-import { MONTH_MS, YEAR_MS } from './gametime.js?v=133a5325';
-import { profitMul } from './calib.js?v=133a5325';
-import { isTraining } from './training.js?v=133a5325';
-import { attrs as secAttrs } from './posts.js?v=133a5325';
-import { SEC_BY_ID } from '../config/secretaries.js?v=133a5325';
-import { netWorth } from './economy.js?v=133a5325';
-import { addAssetHook } from './assets.js?v=133a5325';
+import { capAdd } from './cap.js?v=e05178b7';   // 设计79：有上限的列表（config/caps.js）
+import { shortWhy } from './invest.js?v=e05178b7';   // 设计62
+import { dropOrphans } from './orphans.js?v=e05178b7';
+import * as SK from './stocks.js?v=e05178b7';
+import { pay, receive } from './ledger.js?v=e05178b7';
+import { addContract } from './contracts.js?v=e05178b7';
+import { addMsg } from './inbox.js?v=e05178b7';
+import { MONTH_MS, YEAR_MS } from './gametime.js?v=e05178b7';
+import { profitMul } from './calib.js?v=e05178b7';
+import { isTraining } from './training.js?v=e05178b7';
+import { attrs as secAttrs } from './posts.js?v=e05178b7';
+import { SEC_BY_ID } from '../config/secretaries.js?v=e05178b7';
+import { netWorth } from './economy.js?v=e05178b7';
+import { addAssetHook } from './assets.js?v=e05178b7';
 
 const C = SK.SCFG; const O = C.orders, I = C.ipo, W = C.weekly;
 export const DAY = MONTH_MS / 30;
@@ -54,9 +54,8 @@ export const watchOdds = (s, id) => { const w = secAttrs(s, id).wit; const T = C
 //   联动单买入成交后，买到的股票直接留在组里（g.sh），不进持仓
 // 身价照算：挂单里的钱 + 股票（按现价）挂进资产（orderValue）
 /** 按挂单价算要扣多少（跟 SK.quote 一样的算法，价换成挂单价） */
-export function buyCost(s, code, px, n, opts = {}) {   // 设计108：opts.noImpact 看盘单不算大单滑点
-  const F = C.fees; const x = SK.BY[code]; const amt = px * n; const cap = px * x.shares * 1e8;
-  const impact = !opts.noImpact && amt / cap > F.impactFrom ? amt / cap * F.impactK : 0; const gross = r2(r2(px * (1 + impact)) * n);
+export function buyCost(s, code, px, n, opts = {}) {   // 设计159：所有买单都不算大单滑点（opts.noImpact 留着兼容）
+  const F = C.fees; void opts; const gross = r2(r2(px) * n);
   return r2(gross + r2(Math.max(F.minCommission, gross * F.commission)) + r2(gross * F.transfer));
 }
 /** 投资账户里能花的（设计62；挂单的钱已经扣走了） */

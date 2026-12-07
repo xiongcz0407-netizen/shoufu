@@ -53,6 +53,10 @@
   "I": { "name": "半雨", "off": 0, "deg": 0.03, "life": 40, "cliff": 0.2 },
   "W": { "name": "全雨", "off": 0, "deg": 0.02, "life": 50, "cliff": 0.2 }
  },
+ "sim5": {
+  "_说明": "设计156 第 5 版模拟（simVer 5）= 第 4 版，只是每站状态随机 form 0.0035 → 0.0015（同车队友一站差几秒到十几秒）。rivalTop：对手赛季末套件 = 冠军线 × coef × rivalTop（最强那队 = 冠军线 × 0.8；满级的车比最强对手每圈快约 0.4%）；只影响新跑的站（已跑的站存了每台车的表现）。redGap：红旗后按名次一辆接一辆出维修通道的间隔秒（第 2～4 版 0.25；form 缩小以后车太挤，出通道会叠在一起）",
+  "form": 0.0015, "rivalTop": 0.8, "redGap": 0.8
+ },
  "sim4": {
   "_说明": "设计153 第 4 版模拟（simVer 4）= 第 3 版 + 轮胎 / 燃油 / 超车难度 / 天气 / 进站损失 / 安全车按赛道 / 起步 / 套圈。refLap：轮胎寿命、掉速按这么长的单圈算（短圈的站寿命圈数按比例多）；tracks 每站：wear 磨损倍数、pass 超车门槛（后车每圈快不到这么多秒就卡在 1 秒内）、rainP 下雨概率、pitLoss 进站损失秒、scMul 安全车倍数。fuel 每圈快多少秒；follow 卡住时跟车距离；pitVar 进站 ± 秒；slowP / slow 换胎慢的概率和多出的秒；scWindow / scMinAge 安全车时离计划进站这么多圈以内、胎龄够了就当圈进；react 路面变了几圈内换胎；heavyP 下雨里大雨（全雨胎）的比例；wetSlow 湿地比干地慢（× 真实圈速）；wrong 胎不对路面慢多少（× 真实圈速）；startSd / startMax 起步随机（秒）；stopPos 挑策略时每多停一次再算丢位置的秒数 = stopPos × 这站超车门槛；rivalPick 对手选前几快策略的概率；pitJit 对手进站圈 ±",
   "refLap": 88, "stopPos": 4, "fuel": 0.03, "follow": [0.5, 1], "pitVar": 1, "slowP": 0.05, "slow": [2, 5],

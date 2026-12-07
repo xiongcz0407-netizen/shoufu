@@ -1,21 +1,21 @@
 // 财富 → 银行（设计116）：理财为主（4 款稳赚产品，每款封顶跟称号）、贷款一小块（经营贷、开发贷）；股票质押、艺术品质押、私人银行、存款去掉
-import ECO from '../config/economy.json?v=133a5325' with { type: 'json' };
+import ECO from '../config/economy.json?v=e05178b7' with { type: 'json' };
 const PM = ECO.profitMul;
 /** 利率后面的小字：游戏年利率 = 现实 × 赚钱倍数（验收 2-16b） */
 const rn = (r) => `<small class="rate-note">（游戏年利率；现实 ${(r / PM * 100).toFixed(2).replace(/\.?0+$/, '')}% × 赚钱倍数 ${PM}）</small>`;
-import * as BK from '../core/bank.js?v=133a5325';
-import * as RE from '../core/realestate.js?v=133a5325';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=133a5325';
-import { asset, hasAsset } from '../platform/assets.js?v=133a5325';
-import { now } from '../core/clock.js?v=133a5325';
-import { game } from '../game.js?v=133a5325';
-import { h, openPanel, toast, liveRender } from './dom.js?v=133a5325';
-import { hint } from './guide.js?v=133a5325';
-import { hintLater } from './guide2.js?v=133a5325';
-import { confirmBox } from './confirm.js?v=133a5325';
-import { unitAmount } from './unitamt.js?v=133a5325'; // 设计103
-import { okToSpend } from './company.js?v=133a5325'; // 设计112
-import { MONTH_MS } from '../core/gametime.js?v=133a5325'; // 设计37 第一节：游戏样式确认框
+import * as BK from '../core/bank.js?v=e05178b7';
+import * as RE from '../core/realestate.js?v=e05178b7';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=e05178b7';
+import { asset, hasAsset } from '../platform/assets.js?v=e05178b7';
+import { now } from '../core/clock.js?v=e05178b7';
+import { game } from '../game.js?v=e05178b7';
+import { h, openPanel, toast, liveRender } from './dom.js?v=e05178b7';
+import { hint } from './guide.js?v=e05178b7';
+import { hintLater } from './guide2.js?v=e05178b7';
+import { confirmBox } from './confirm.js?v=e05178b7';
+import { unitAmount } from './unitamt.js?v=e05178b7'; // 设计103
+import { okToSpend } from './company.js?v=e05178b7'; // 设计112
+import { MONTH_MS } from '../core/gametime.js?v=e05178b7'; // 设计37 第一节：游戏样式确认框
 
 const C = BK.BANK_CFG;
 const logo = (k) => (hasAsset(`assets/org/${C.banks[k].logo}.webp`) ? `<img class="bk-logo" src="${asset(`assets/org/${C.banks[k].logo}.webp`)}" alt="">` : `<div class="bk-logo ph">${C.banks[k].name.slice(0, 2)}</div>`);
@@ -89,22 +89,31 @@ function loanTail(s, l, t) {
 function openLoan(bk) {
   const p = openPanel(`${C.banks[bk].name} · 贷款`); const s0 = game.state;
   const projs = () => RE.re(game.state).projects.filter((x) => ['ready', 'build'].includes(x.stage));
-  const o = { bank: bk, type: 'biz', years: 1, amount: Math.max(1e5, Math.floor(BK.bizLimit(s0) / 1e4) * 1e4), project: (projs()[0] || {}).id };
+  const o = { bank: bk, type: 'biz', years: 1, amount: 0, project: (projs()[0] || {}).id };   /* 设计103 补：金额用单位按钮，打开时空着 */
+  /** 现在最多能贷：经营贷 = bizLimit，开发贷 = 这个项目的 devLimit */
+  const maxOf = (s) => { if (o.type === 'biz') return BK.bizLimit(s); const x = projs().find((y) => y.id === o.project); return x ? BK.devLimit(s, x) : 0; };
   const render = () => {
     const s = game.state; if (o.type === 'dev' && !o.project) o.project = (projs()[0] || {}).id; if (o.type === 'dev') hintLater('devloan');
-    const why = BK.whyNotLoan(s, o); const rate = BK.rateFor(s, bk, o.type, o.years); const pr = projs().find((x) => x.id === o.project);
+    const pr = projs().find((x) => x.id === o.project);
+    /* 每次填金额只刷新利率、月供、能不能交（不重画整个框，免得输入框被冲掉） */
+    const rateLine = () => { const s1 = game.state; const why = o.amount >= 1 ? BK.whyNotLoan(s1, o) : '先填金额（或点「贷满」）'; const rate = BK.rateFor(s1, bk, o.type, o.years); const el = p.body.querySelector('.rate'); if (!el) return;
+      el.innerHTML = `年利率 ${pct(rate)}${rn(rate)}（征信${BK.CREDIT_NAME[BK.bank(s1).credit].split('（')[0]}${s1.positions && s1.positions.biz ? '，商务总监谈低了 0.25%' : ''}）${o.type === 'biz' ? `，月供 ${fmtMoney(BK.monthlyPay(o.amount, rate, o.years * 12))}` : `，每月付息约 ${fmtMoney(o.amount * rate / 12)}`}${why ? `<br><span class="sc-cond">${why}</span>` : ''}`;
+      p.body.querySelector('.go').disabled = !!why; };
     p.body.innerHTML = `<div class="tabs"><button class="tab ${o.type === 'biz' ? 'on' : ''}" data-t="biz">经营贷</button>${C.banks[bk].noDev ? '' : `<button class="tab ${o.type === 'dev' ? 'on' : ''}" data-t="dev">开发贷（地产）</button>`}</div>
       ${o.type === 'biz' ? `<div class="tr-gain">额度约年营收 30%，还能贷 ${fmtMoney(BK.bizLimit(s))}；钱只能用在产业经营上（受托支付）；每月等额本息；负债率（每月要还 ÷ 月收入）超过 50% 不批。</div>
         <div class="sd-rec-title">期限</div><div class="tabs">${C.biz.years.map((y) => `<button class="tab ${o.years === y ? 'on' : ''}" data-y="${y}">${y} 年 ${pct(BK.rateFor(s, bk, 'biz', y))}</button>`).join('')}</div>`
       : `<div class="tr-gain">四证齐了才能贷；最多项目总投资 50%，自有资金要 ≥ 30%；土地和在建工程抵押；预售款进监管账户先还贷，交房还清。拿地的钱不能贷。</div>
         <div class="sd-rec-title">项目</div><div class="tabs">${projs().map((x) => `<button class="tab ${o.project === x.id ? 'on' : ''}" data-p="${x.id}">${x.name}（最多 ${fmtMoney(BK.devLimit(s, x))}）</button>`).join('') || '<span class="tr-gain">没有四证齐全的项目</span>'}</div>`}
-      <div class="sd-rec-title">金额（元）</div><input class="amt" inputmode="numeric" pattern="[0-9]*" value="${o.amount}" style="width:100%;padding:10px;border-radius:8px;border:1px solid #34425c;background:#18223a;color:var(--paper);font-size:16px">
-      <div class="rate">年利率 ${pct(rate)}${rn(rate)}（征信${BK.CREDIT_NAME[BK.bank(s).credit].split('（')[0]}${s.positions && s.positions.biz ? '，商务总监谈低了 0.25%' : ''}）${o.type === 'biz' ? `，月供 ${fmtMoney(BK.monthlyPay(o.amount, rate, o.years * 12))}` : `，每月付息约 ${fmtMoney(o.amount * rate / 12)}`}${why ? `<br><span class="sc-cond">${why}</span>` : ''}</div>
-      <button class="btn gold big go" ${why ? 'disabled' : ''}>提交申请（马上出结果）</button>`;
+      <div class="sd-rec-title">金额 <button class="btn tiny loan-max">贷满 ${fmtMoney(maxOf(s))}</button></div><div class="loan-ua"></div>
+      <div class="rate"></div>
+      <button class="btn gold big go">提交申请（马上出结果）</button>`;
+    const ua = unitAmount({ max: () => Math.max(0, maxOf(game.state)), overText: (m) => `最多能贷 ${fmtMoney(m)}`, onChange: (st) => { o.amount = st.v; rateLine(); } });
+    p.body.querySelector('.loan-ua').appendChild(ua.el); p.body.querySelector('.loan-max').onclick = () => ua.set(Math.max(0, maxOf(game.state)));
+    if (o.amount > 0) ua.set(o.amount);
+    rateLine();
     p.body.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { o.type = b.dataset.t; if (o.type === 'dev' && pr) o.amount = BK.devLimit(s, pr); render(); }));
     p.body.querySelectorAll('[data-y]').forEach((b) => (b.onclick = () => { o.years = +b.dataset.y; render(); }));
     p.body.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { o.project = +b.dataset.p; render(); }));
-    const a = p.body.querySelector('.amt'); a.onchange = () => { o.amount = Math.floor(+a.value || 0); render(); };
     p.body.querySelector('.go').onclick = () => { const r = BK.applyLoan(s, { ...o }, now()); if (!r.ok) { toast(r.why); return; } toast('申请交了，等银行审批'); game.changed(); game.save(); p.close(); };
   };
   render();

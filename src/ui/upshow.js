@@ -1,11 +1,11 @@
 // V0.2.5（设计37 第三节）开发1 这边的升级框：core 里攒的 s.upq（店铺升级、换样子、开分店、广告、上任、升称号、托管汇总）
 // 每秒倒进开发2 的 upgradeBox（ui/upgradebox.js 负责排队、剧情开着先等）。托管汇总回到首页才弹。
 // note = { title, what, fx: [行], next, img?, big?, opened?: [行], auto? }
-import { takeUp, flushAuto } from '../core/upnote.js?v=133a5325';
-import { asset, hasAsset } from '../platform/assets.js?v=133a5325';
-import { upgradeBox } from './upgradebox.js?v=133a5325';
-import { game } from '../game.js?v=133a5325';
-import { now } from '../core/clock.js?v=133a5325';
+import { takeUp, flushAuto } from '../core/upnote.js?v=e05178b7';
+import { asset, hasAsset } from '../platform/assets.js?v=e05178b7';
+import { upgradeBox } from './upgradebox.js?v=e05178b7';
+import { game } from '../game.js?v=e05178b7';
+import { now } from '../core/clock.js?v=e05178b7';
 
 export function pump(s, t) {
   flushAuto(s, t);

@@ -1,18 +1,18 @@
 // 只有一个存档，自动存；带存档版本号，新版本必须能读旧存档
-import { APP_V } from '../version.js?v=133a5325';
-import { mkt, fillNew } from './stocks.js?v=133a5325';
+import { APP_V } from '../version.js?v=e05178b7';
+import { mkt, fillNew } from './stocks.js?v=e05178b7';
 
 export const SAVE_KEY = 'shoufu_save';
 export const SAVE_VERSION = 2; // 第一次发布（V0.1）是 1；2：V0.2 取消境外账户（设计30，core/migrate.js v1to2）
-import { v1to2 } from './migrate.js?v=133a5325';
-import { dropOrphans } from './orphans.js?v=133a5325';
-import { recallEmpty } from './posts.js?v=133a5325';
-import { trimAll } from './cap.js?v=133a5325';   // 设计79：读档整理一次（列表封顶）
-import { buildBooks } from './books.js?v=133a5325';
-import { replayHooks } from './ledger.js?v=133a5325';
-import { runLoadFix } from './loadfix.js?v=133a5325';   // 各模块挂的读档整理（设计86 约会券退金券在 core/coupon.js）
-import './slim.js?v=133a5325';
-import './slimday.js?v=133a5325';
+import { v1to2 } from './migrate.js?v=e05178b7';
+import { dropOrphans } from './orphans.js?v=e05178b7';
+import { recallEmpty } from './posts.js?v=e05178b7';
+import { trimAll } from './cap.js?v=e05178b7';   // 设计79：读档整理一次（列表封顶）
+import { buildBooks } from './books.js?v=e05178b7';
+import { replayHooks } from './ledger.js?v=e05178b7';
+import { runLoadFix } from './loadfix.js?v=e05178b7';   // 各模块挂的读档整理（设计86 约会券退金券在 core/coupon.js）
+import './slim.js?v=e05178b7';
+import './slimday.js?v=e05178b7';
 
 /** 局号：每开一局一个 */
 export const newGid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);

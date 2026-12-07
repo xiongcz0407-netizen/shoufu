@@ -2,20 +2,21 @@
 // 穿戴：上展示戴着的表、穿着的西装；下两格「表柜 / 衣帽间」，点一件 → 详情（戴上 / 穿上、卖回、发票）
 // 表行 / 定制店：按品牌分段，顶上写这个品牌的累计消费、配货额度（变差 / 拉黑的可以让商务总监去求情）
 // 名包：在商场按秘书分页，买了直接送她（喜欢的牌子 ♥），走个人现金、出发票
-import * as LX from '../core/luxury.js?v=133a5325';
-import * as INB from '../core/inbox.js?v=133a5325';
-import { SEC_BY_ID } from '../config/secretaries.js?v=133a5325';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=133a5325';
-import { asset, hasAsset } from '../platform/assets.js?v=133a5325';
-import { game } from '../game.js?v=133a5325';
-import { now } from '../core/clock.js?v=133a5325';
-import { h, openPanel, toast, liveRender } from './dom.js?v=133a5325';
-import { openFull } from './shell.js?v=133a5325';
-import { openContract } from './contract.js?v=133a5325';
-import { nextContractNo } from '../core/contracts.js?v=133a5325';
-import { say } from './main-screen.js?v=133a5325';
-import * as A from '../core/affection.js?v=133a5325';
-import * as BI from './brandinv.js?v=133a5325'; // 设计35 第九节 品牌邀请不过期
+import * as LX from '../core/luxury.js?v=e05178b7';
+import { buyRow } from './buyrow.js?v=e05178b7';   // 买的入口放最上面
+import * as INB from '../core/inbox.js?v=e05178b7';
+import { SEC_BY_ID } from '../config/secretaries.js?v=e05178b7';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=e05178b7';
+import { asset, hasAsset } from '../platform/assets.js?v=e05178b7';
+import { game } from '../game.js?v=e05178b7';
+import { now } from '../core/clock.js?v=e05178b7';
+import { h, openPanel, toast, liveRender } from './dom.js?v=e05178b7';
+import { openFull } from './shell.js?v=e05178b7';
+import { openContract } from './contract.js?v=e05178b7';
+import { nextContractNo } from '../core/contracts.js?v=e05178b7';
+import { say } from './main-screen.js?v=e05178b7';
+import * as A from '../core/affection.js?v=e05178b7';
+import * as BI from './brandinv.js?v=e05178b7'; // 设计35 第九节 品牌邀请不过期
 
 const imgOf = (x) => `assets/${x.kind}/${x.img || x.id}.webp`;
 const pic = (x, cls = 'as-img') => (hasAsset(imgOf(x)) ? `<img class="${cls}" src="${asset(imgOf(x))}" alt="">` : `<div class="${cls} as-ph">${x.brand}<small>${x.model}</small></div>`);
@@ -40,6 +41,7 @@ export function renderWearTab(wrap, redraw) {
   wrap.appendChild(stage);
   const a = LX.attrs(s);
   wrap.appendChild(h('div', 'tr-gain', `名表和西装：气场 +${a.aura.toFixed(1)}${a.network ? `　人脉 +${a.network.toFixed(1)}（全定制西装）` : ''}　戴着的表、穿着的西装多加一半`));
+  wrap.appendChild(buyRow([['去表行', () => openLuxShop('watch', redraw)], ['去定制店', () => openLuxShop('suit', redraw)]]));   /* 买的入口放最上面 */
   const tabs = h('div', 'tabs');
   for (const [k, n] of [['watch', `表柜 ${LX.mine(s, 'watch').length}`], ['suit', `衣帽间 ${LX.mine(s, 'suit').length}`]]) { const b = h('button', 'tab' + (k === curKind ? ' on' : ''), n); b.onclick = () => { curKind = k; redraw(); }; tabs.appendChild(b); }
   wrap.appendChild(tabs);
@@ -53,8 +55,6 @@ export function renderWearTab(wrap, redraw) {
   }
   if (!list.length) grid.appendChild(h('div', 'empty', curKind === 'watch' ? '表柜是空的' : '衣帽间是空的'));
   wrap.appendChild(grid);
-  const go = h('button', 'btn gold big', curKind === 'watch' ? '去表行' : '去定制店'); go.onclick = () => openLuxShop(curKind, redraw);
-  wrap.appendChild(go);
 }
 
 function openItem(id, done) {
