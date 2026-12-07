@@ -1,18 +1,18 @@
 // 阶段三 3-02：投资人融资 + 对赌 + 股东名册 + 董事会 + 施压（设计23 第一、二节）
 // 估值、持股在 core/economy.js（earningsValue / companyEquity / stakeOf），身价 = 公司估值 × 你的持股
-import { credit } from './credit.js?v=e05178b7'; // V3-01 亲自拍板攒投入度
-import CAP from '../config/capital.json?v=e05178b7' with { type: 'json' };
-import { companyEquity, stakeOf, profit12, earningsValue, lineNetMonth } from './economy.js?v=e05178b7';
-import { ensureSec } from './secretary.js?v=e05178b7';
-import { isTraining } from './training.js?v=e05178b7';
-import { receive, pay, canPay } from './ledger.js?v=e05178b7';
-import { bank } from './bank.js?v=e05178b7';
-import { addContract } from './contracts.js?v=e05178b7';
-import { addMsg } from './inbox.js?v=e05178b7';
-import { gm, profitMul } from './calib.js?v=e05178b7';
-import { MONTH_MS, YEAR_MS, monthIndex } from './gametime.js?v=e05178b7';
-import { holder, isSec, power, POSTS_CFG as P } from './posts.js?v=e05178b7';
-import { addFavor } from './affection.js?v=e05178b7';
+import { credit } from './credit.js?v=4872b244'; // V3-01 亲自拍板攒投入度
+import CAP from '../config/capital.json?v=4872b244' with { type: 'json' };
+import { companyEquity, stakeOf, profit12, earningsValue, lineNetMonth } from './economy.js?v=4872b244';
+import { ensureSec } from './secretary.js?v=4872b244';
+import { isTraining } from './training.js?v=4872b244';
+import { receive, pay, canPay } from './ledger.js?v=4872b244';
+import { bank } from './bank.js?v=4872b244';
+import { addContract } from './contracts.js?v=4872b244';
+import { addMsg } from './inbox.js?v=4872b244';
+import { gm, profitMul } from './calib.js?v=4872b244';
+import { MONTH_MS, YEAR_MS, monthIndex } from './gametime.js?v=4872b244';
+import { holder, isSec, power, POSTS_CFG as P } from './posts.js?v=4872b244';
+import { addFavor } from './affection.js?v=4872b244';
 export { CAP };
 
 const r2 = (x) => Math.round(x * 100) / 100;
@@ -178,7 +178,7 @@ export function dropOptions(s, t = s._now || Date.now()) {
   return had;
 }
 addLoadFix((s, t) => { dropOptions(s, t); });
-import { SEC_BY_ID } from '../config/secretaries.js?v=e05178b7';
-import { bigBonus, useBig } from './manage.js?v=e05178b7';
-import { addLoadFix } from './loadfix.js?v=e05178b7';
+import { SEC_BY_ID } from '../config/secretaries.js?v=4872b244';
+import { bigBonus, useBig } from './manage.js?v=4872b244';
+import { addLoadFix } from './loadfix.js?v=4872b244';
 const fmtGm = (ms) => `${Math.max(0.1, ms / MONTH_MS).toFixed(1)} 个游戏月`;

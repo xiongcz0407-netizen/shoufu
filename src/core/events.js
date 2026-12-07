@@ -1,11 +1,11 @@
 // 事件系统（设计20 第四节）：配置驱动。条件 → 消息中心（kind 'event'）→ 剧情 + 选择 → 花钱 / 好感 / 剧情标记
-import { capAdd } from './cap.js?v=e05178b7';   // 设计79：有上限的列表（config/caps.js）
-import { EVENTS, EVENT_BY_ID, EVENT_GAP_MIN } from '../config/events.js?v=e05178b7';
-import { addMsg } from './inbox.js?v=e05178b7';
-import { pay, receive, canPay } from './ledger.js?v=e05178b7';
-import { netWorth } from './economy.js?v=e05178b7';
-import { totalStaff } from './staff.js?v=e05178b7';
-import { addFavor } from './affection.js?v=e05178b7';
+import { capAdd } from './cap.js?v=4872b244';   // 设计79：有上限的列表（config/caps.js）
+import { EVENTS, EVENT_BY_ID, EVENT_GAP_MIN } from '../config/events.js?v=4872b244';
+import { addMsg } from './inbox.js?v=4872b244';
+import { pay, receive, canPay } from './ledger.js?v=4872b244';
+import { netWorth } from './economy.js?v=4872b244';
+import { totalStaff } from './staff.js?v=4872b244';
+import { addFavor } from './affection.js?v=4872b244';
 
 const MIN = 60e3;
 const ev = (s, id) => { s.events = s.events || {}; return (s.events[id] = s.events[id] || { done: false, msg: 0, snoozeUntil: 0, times: 0 }); };

@@ -1,21 +1,21 @@
 // 设计139 第六、八、九节（开发2）：资产页「车队」页签——没组建 / 组建后；组建弹框（名字、8 种颜色）；开季预算框（单位按钮）；车队页（倒计时、积分榜、套件、预算、历史、荣誉墙）；
 // 带秘书看比赛（选人、20 精力）；来应聘；开跑前 10 分钟首页提示。核心数据都从 core/f1api.js 拿（真核心 core/f1.js + 转接）
-import * as F from '../core/f1api.js?v=e05178b7';
-import * as FW from '../core/f1watch.js?v=e05178b7';
-import { F1_CREDIT } from '../config/f1tracks.js?v=e05178b7';
-import { SEC_BY_ID } from '../config/secretaries.js?v=e05178b7';
-import { energy } from '../core/manage.js?v=e05178b7';
-import { fmtMoney } from '../core/format.js?v=e05178b7';
-import { asset, hasAsset } from '../platform/assets.js?v=e05178b7';
-import { game } from '../game.js?v=e05178b7';
-import { now } from '../core/clock.js?v=e05178b7';
-import { h, openPanel, toast } from './dom.js?v=e05178b7';
-import { confirmBox } from './confirm.js?v=e05178b7';
-import { unitAmount } from './unitamt.js?v=e05178b7';
-import { playScene } from './scene.js?v=e05178b7';
-import { openLive, openResult, openAwards } from './f1live.js?v=e05178b7';
-import { openReplayPick } from './f1replay.js?v=e05178b7';
-import { addMsg } from '../core/inbox.js?v=e05178b7';
+import * as F from '../core/f1api.js?v=4872b244';
+import * as FW from '../core/f1watch.js?v=4872b244';
+import { F1_CREDIT } from '../config/f1tracks.js?v=4872b244';
+import { SEC_BY_ID } from '../config/secretaries.js?v=4872b244';
+import { energy } from '../core/manage.js?v=4872b244';
+import { fmtMoney } from '../core/format.js?v=4872b244';
+import { asset, hasAsset } from '../platform/assets.js?v=4872b244';
+import { game } from '../game.js?v=4872b244';
+import { now } from '../core/clock.js?v=4872b244';
+import { h, openPanel, toast } from './dom.js?v=4872b244';
+import { confirmBox } from './confirm.js?v=4872b244';
+import { unitAmount } from './unitamt.js?v=4872b244';
+import { playScene } from './scene.js?v=4872b244';
+import { openLive, openResult, openAwards } from './f1live.js?v=4872b244';
+import { openReplayPick } from './f1replay.js?v=4872b244';
+import { addMsg } from '../core/inbox.js?v=4872b244';
 
 /** 界面自己的记号（不放进核心的 s.f1）：notice 提示过哪场、res 弹过哪场结果、hire 来应聘播过 */
 export const ui = (s) => { const u = (s.f1ui = s.f1ui || {}); for (const k of ['notice', 'res']) u[k] = u[k] || {}; return u; };
@@ -163,7 +163,7 @@ export function planNotice(s, t = now()) {
   const u = ui(s); u.plan = u.plan || {}; const key = `${m.season}-${m.n}`; if (u.plan[key]) return null; const body = F.planMsg(s, m.n); if (!body) return null;
   u.plan[key] = 1; const from = s.secs && s.secs[F.MGR_ID] ? F.MGR_ID : '';
   addMsg(s, { kind: 'system', type: 'f1_plan', from, title: `${m.track.city}站策略`, body: from ? body : body.replace(/^老板，/, '') }, t); game.changed(); game.save();
-  if (typeof document !== 'undefined' && document.querySelector) try { showTip(`${from ? '宋糖糖：' : ''}${m.track.city}站${F.planLine(s, m.n)}`, () => import('./inbox.js?v=e05178b7').then((u) => u.openInbox('system'))); } catch (e) { /* 首页还没好 */ }
+  if (typeof document !== 'undefined' && document.querySelector) try { showTip(`${from ? '宋糖糖：' : ''}${m.track.city}站${F.planLine(s, m.n)}`, () => import('./inbox.js?v=4872b244').then((u) => u.openInbox('system'))); } catch (e) { /* 首页还没好 */ }
   return body;
 }
 export function showTip(text, onClick) {

@@ -1,13 +1,13 @@
 // 设计151 F1 排位赛（开发2）：正赛前 10 分钟的排位赛直播（Q1 22 台淘汰 6、Q2 16 台淘汰 6、Q3 前 10 争杆位）、排位结束到正赛开跑的「发车前」顺序表、排位结果框。
 // 数据全是核心 qualiOf（种子算、跟 grid 一致、不改存档），这里只按时间放出来：每辆车按自己这节的圈速跑（这节最快的跑 3.6 圈，别的按圈速比例慢一点），不进维修通道；
 // 每节里第 1 圈慢 1.2%、第 2 圈慢 0.5%、第 3 圈起 = 这节最快圈；这节结束时一定是 qualiOf 给的最快圈。直播、重放共用（clock 给时间）
-import * as F from '../core/f1api.js?v=e05178b7';
-import * as G from '../core/f1geo.js?v=e05178b7';
-import { asset, hasAsset } from '../platform/assets.js?v=e05178b7';
-import { game } from '../game.js?v=e05178b7';
-import { now } from '../core/clock.js?v=e05178b7';
-import { h, openPanel } from './dom.js?v=e05178b7';
-import { mapSvg, carDot } from './f1live.js?v=e05178b7';
+import * as F from '../core/f1api.js?v=4872b244';
+import * as G from '../core/f1geo.js?v=4872b244';
+import { asset, hasAsset } from '../platform/assets.js?v=4872b244';
+import { game } from '../game.js?v=4872b244';
+import { now } from '../core/clock.js?v=4872b244';
+import { h, openPanel } from './dom.js?v=4872b244';
+import { mapSvg, carDot } from './f1live.js?v=4872b244';
 
 const SLOW = [0.012, 0.005];   // 第 1、2 圈比最快圈慢多少
 const LAPS = 3.6;   // 一节里最快的车跑几圈（起步错开最多 0.45 圈，慢 5% 以内的车到这节结束也都跑完 3 圈 = 都有最快圈）

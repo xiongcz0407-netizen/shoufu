@@ -1,15 +1,15 @@
 // 设计139 第六、八节（开发2）：直播画面（学 F1 Manager 的 2D）——上半屏赛道线 + 22 个点，下半屏名次表；单站结果；赛季颁奖框（冠军那年先播冠军剧情）。
 // 结果开跑时核心就按种子算好（F.resultOf），每圈数据用 F.laps 算；直播只按实时放出来：没有倍速、没有跳过。设计146 重放在 ui/f1replay.js（共用 mountRace）
-import * as F from '../core/f1api.js?v=e05178b7';
-import * as FW from '../core/f1watch.js?v=e05178b7';
-import * as G from '../core/f1geo.js?v=e05178b7';
-import { SEC_BY_ID } from '../config/secretaries.js?v=e05178b7';
-import { asset, hasAsset } from '../platform/assets.js?v=e05178b7';
-import { game } from '../game.js?v=e05178b7';
-import { now } from '../core/clock.js?v=e05178b7';
-import { h, openPanel } from './dom.js?v=e05178b7';
-import { openFull } from './shell.js?v=e05178b7';
-import { playScene } from './scene.js?v=e05178b7';
+import * as F from '../core/f1api.js?v=4872b244';
+import * as FW from '../core/f1watch.js?v=4872b244';
+import * as G from '../core/f1geo.js?v=4872b244';
+import { SEC_BY_ID } from '../config/secretaries.js?v=4872b244';
+import { asset, hasAsset } from '../platform/assets.js?v=4872b244';
+import { game } from '../game.js?v=4872b244';
+import { now } from '../core/clock.js?v=4872b244';
+import { h, openPanel } from './dom.js?v=4872b244';
+import { openFull } from './shell.js?v=4872b244';
+import { playScene } from './scene.js?v=4872b244';
 
 const ui = (s) => { const u = (s.f1ui = s.f1ui || {}); for (const k of ['notice', 'res']) u[k] = u[k] || {}; return u; };
 const yi = (v) => (Math.abs(v) >= 1e8 ? `${+(v / 1e8).toFixed(2)} 亿` : `¥${Math.round(v).toLocaleString('zh-CN')}`);
@@ -213,7 +213,7 @@ export async function openLive(n) {
   const m = F.raceMeta(s, n);
   if (now() < m.at) {   // 设计151：正赛开跑前 = 排位赛 / 发车前画面，到点自己接正赛（带秘书的赛前剧情在正赛开始时播）
     F.tickF1(s, now()); const q = F.qualiView(s, n);   // 这站在排位赛开始时才算好
-    if (q) { const { mountQuali } = await import('./f1quali.js?v=e05178b7'); const p = openFull(`第 ${n} 站 · ${m.track.city} · 排位赛`, { onClose: () => { liveOpen = null; Q && Q.stop(); } }); liveOpen = p; const Q = mountQuali(p, s, n, { clock: now, q, raceAt: m.at, onRace: () => { p.close(); openLive(n); } }); return p; }
+    if (q) { const { mountQuali } = await import('./f1quali.js?v=4872b244'); const p = openFull(`第 ${n} 站 · ${m.track.city} · 排位赛`, { onClose: () => { liveOpen = null; Q && Q.stop(); } }); liveOpen = p; const Q = mountQuali(p, s, n, { clock: now, q, raceAt: m.at, onRace: () => { p.close(); openLive(n); } }); return p; }
   }
   const W = FW.watchOf(s, m.season, n);
   if (W && now() < m.end && FW.takePart(s, m.season, n, 'pre')) { game.save(); await playWatch(s, n, 'pre'); }
@@ -348,7 +348,7 @@ export function openResult(n, live = null, fromHistory = false, replay = false) 
     <div class="sd-rec-title">全场名次</div><div class="f1-res-all">${r.order.map((car, i) => { const c = r.cars[car]; return `<div class="f1-std-row ${c.me ? 'me' : ''}"><em>${i + 1}</em><i style="background:${c.c1}"></i><span>${c.code}${penOf(car).map((x) => `<u class="f1-pen">${F.penTag(x)}</u>`).join('')} <small>${c.teamName}</small>${stOf(car) ? `<u class="f1-st">${stOf(car)}</u>` : ''}</span><b>${c.outLap ? '退赛' : c.pts ? '+' + c.pts : ''}</b></div>`; }).join('')}</div>
     ${gridMe ? '<button class="btn f1-qres" style="width:100%;margin-bottom:8px">看排位赛结果</button>' : ''}<button class="btn gold big f1-ok" style="width:100%">好</button>`;
   p.body.querySelector('.f1-ok').onclick = () => p.close(); game.save();
-  const qb = p.body.querySelector('.f1-qres'); if (qb) qb.onclick = () => import('./f1quali.js?v=e05178b7').then((u) => u.openQualiResult(n));   // 设计151 排位结果框入口
+  const qb = p.body.querySelector('.f1-qres'); if (qb) qb.onclick = () => import('./f1quali.js?v=4872b244').then((u) => u.openQualiResult(n));   // 设计151 排位结果框入口
   let did = false;
   async function after() {
     if (did || fromHistory) return; did = true; if (live) live.close();
@@ -384,6 +384,6 @@ export async function openAwards(done) {
     <div class="f1-brow"><span>这个赛季花在套件上</span><b class="neg">${yi(a.spent)}</b></div>${a.refund >= 0.01 ? `<div class="f1-brow"><span>没花完的预算退回</span><b>${yi(a.refund)}</b></div>` : ''}
     <div class="f1-brow"><span>这个赛季个人现金</span><b class="${sum >= 0 ? 'pos' : 'neg'}">${sum >= 0 ? '+' : ''}${yi(sum)}</b></div><div class="tr-gain">奖金 + 赞助 − 花费。车队估值 ${yi(F.teamValue())}（入场费）。</div>
     <button class="btn gold big f1-nx" style="width:100%">下一页：第 ${a.no + 1} 赛季预算</button>`;
-  p.body.querySelector('.f1-nx').onclick = () => { p.close(); import('./f1.js?v=e05178b7').then((u) => u.openBudget(done)); };
+  p.body.querySelector('.f1-nx').onclick = () => { p.close(); import('./f1.js?v=4872b244').then((u) => u.openBudget(done)); };
   return p;
 }

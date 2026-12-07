@@ -3,18 +3,18 @@
 // 估价 = 已露出格子的值 + 没露出的按（已露出均值、先验）加权，全露出时 = V。刮皮露一格、切一刀露一整行（每块最多 2 刀）；随时按估价九成卖给场边商人；
 // 全开后工匠自动套型（手镯 / 挂件 / 手串 / 摆件），卖掉或留着当收藏（按估价进个人资产，不折旧）；帝王绿可以送拍卖（30 分钟）。不交税。
 // 收藏顾问看石（智慧 + 老板眼光越高越准）、强光手电 / 切割机 / 雕刻工坊三样工具各 3 级。存结果不存过程：s.jade
-import CFG from '../config/jade.json?v=e05178b7' with { type: 'json' };
-import { pay, receive } from './ledger.js?v=e05178b7';
-import { addAssetHook } from './assets.js?v=e05178b7';
-import { holder, isSec, attrs as secAttrs, bestFor, POSTS_CFG } from './posts.js?v=e05178b7';
-import { bossAttrs, bossEff } from './boss.js?v=e05178b7';
-import { localDay } from './afterlines.js?v=e05178b7';
-import { capAdd } from './cap.js?v=e05178b7';
-import { addMsg } from './inbox.js?v=e05178b7';
-import * as CP from './coupon.js?v=e05178b7';
-import { SEC_BY_ID } from '../config/secretaries.js?v=e05178b7';
-import { TITLES } from '../config/titles.js?v=e05178b7';
-import { v1Line, v1Seq } from './v1lines.js?v=e05178b7';   // 人物03：按人写的赌石台词
+import CFG from '../config/jade.json?v=4872b244' with { type: 'json' };
+import { pay, receive } from './ledger.js?v=4872b244';
+import { addAssetHook } from './assets.js?v=4872b244';
+import { holder, isSec, attrs as secAttrs, bestFor, POSTS_CFG } from './posts.js?v=4872b244';
+import { bossAttrs, bossEff } from './boss.js?v=4872b244';
+import { localDay } from './afterlines.js?v=4872b244';
+import { capAdd } from './cap.js?v=4872b244';
+import { addMsg } from './inbox.js?v=4872b244';
+import * as CP from './coupon.js?v=4872b244';
+import { SEC_BY_ID } from '../config/secretaries.js?v=4872b244';
+import { TITLES } from '../config/titles.js?v=4872b244';
+import { v1Line, v1Seq } from './v1lines.js?v=4872b244';   // 人物03：按人写的赌石台词
 
 export const JCFG = CFG;
 export const N = CFG.cols * CFG.rows;
@@ -31,10 +31,20 @@ const pick = (a, rnd) => a[Math.floor(rnd() * a.length)];
 const lerp = (a, b, u) => a + (b - a) * u;
 /** 称号 → 价格区间（巨头起都按最后一档） */
 export const priceRange = (title) => CFG.priceByTitle[Math.max(1, Math.min(CFG.priceByTitle.length - 1, title || 0))];
+/** 设计162：标价位置 u（0 最便宜、1 最贵）→ 各档概率（jade.json tierByPrice 三点线性插值） */
+export function tierP(u) {
+  const T = CFG.tierByPrice; const x = Math.max(0, Math.min(1, u)); const j = x <= T.u[1] ? 0 : 1; const f = (x - T.u[j]) / (T.u[j + 1] - T.u[j]);
+  const out = {}; for (const [k, v] of Object.entries(T.p)) out[k] = lerp(v[j], v[j + 1], f); return out;
+}
+const meanMult = (cl) => cl.mult[0] + (cl.mult[1] - cl.mult[0]) / ((cl.pow || 1) + 1);   // lerp(a, b, r^pow) 的均值
+/** 设计162：倍数系数 k(u) = target ÷ 这个价位乱买的期望倍数，每个价位乱买都是 target（0.95） */
+export function multK(u) { const p = tierP(u); return CFG.tierByPrice.target / CFG.classes.reduce((a, c) => a + (p[c.k] || 0) * meanMult(c), 0); }
+/** 设计162：标价在称号区间里的对数位置 */
+export const priceU = (title, price) => { const [lo, hi] = priceRange(title); return Math.max(0, Math.min(1, Math.log(price / lo) / Math.log(hi / lo))); };
 export function makeStone(title, rnd = Math.random, id = 0) {
-  const [lo, hi] = priceRange(title); const price = Math.round(Math.exp(lerp(Math.log(lo), Math.log(hi), rnd())) / 100) * 100;
-  let u = rnd(), cl = CFG.classes[CFG.classes.length - 1]; for (const c of CFG.classes) { if (u < c.p) { cl = c; break; } u -= c.p; }
-  const mult = lerp(cl.mult[0], cl.mult[1], Math.pow(rnd(), cl.pow || 1));
+  const [lo, hi] = priceRange(title); const pu = rnd(); const price = Math.round(Math.exp(lerp(Math.log(lo), Math.log(hi), pu)) / 100) * 100;
+  const TP = tierP(pu); let u = rnd(), cl = CFG.classes[CFG.classes.length - 1]; for (const c of CFG.classes) { const p = TP[c.k] != null ? TP[c.k] : c.p; if (u < p) { cl = c; break; } u -= p; }
+  const mult = lerp(cl.mult[0], cl.mult[1], Math.pow(rnd(), cl.pow || 1)) * multK(pu);
   const grade = Math.floor(lerp(cl.grade[0], cl.grade[1] + 1 - 1e-9, rnd())); const color = pick(cl.color, rnd);
   // 格子：颜色一团（圆）、几道裂（横 / 斜线）、癣一小团
   const C = CFG.cols, R = CFG.rows; const kinds = new Array(N).fill('n');
@@ -51,7 +61,7 @@ export function makeStone(title, rnd = Math.random, id = 0) {
   else if (op[2] >= C) { const y = 1 + Math.floor(rnd() * (R - 2)); for (let x = 0; x < C; x++) rev[y * C + x] = 1; }
   const clue = {}; for (const k of ['song', 'mang', 'xian', 'lie']) clue[k] = rnd() < cl.clue[k];
   if (kinds.includes('x')) clue.lie = clue.lie || rnd() < 0.3; else clue.lie = clue.lie && rnd() < 0.3;
-  return { id, price, V, cls: cl.k, grade, color, kinds: kinds.join(''), rev: rev.join(''), cuts: 0, open: op[0], skin: Math.floor(rnd() * CFG.skins.length), kg: r2(lerp(0.8, 12, rnd() ** 1.5)), clue, ev: rnd() };
+  return { id, price, u: r2(pu), V, cls: cl.k, grade, color, kinds: kinds.join(''), rev: rev.join(''), cuts: 0, open: op[0], skin: Math.floor(rnd() * CFG.skins.length), kg: r2(lerp(0.8, 12, rnd() ** 1.5)), clue, ev: rnd() };
 }
 // ---------- 估价 ----------
 const wOf = (k) => (k === 'c' ? CFG.colorW : k === 'n' ? 1 : k === 'm' ? CFG.mossW : 0);
@@ -151,6 +161,15 @@ export function cut(s, id, row, t = Date.now()) {
   if (idx.every((i) => st.rev[i] === '1')) return { ok: false, why: '这一行已经露出来了' };
   st.cuts += 1; return reveal(s, st, idx, t);
 }
+/** 设计162：直接全开——所有格子一次露出（不占切刀），直接套型。返回 shape 的结果 + news（帝王绿 / 见绿） */
+export function openAll(s, id, t = Date.now()) {
+  const st = mineOf(s, id); if (!st) return { ok: false, why: '没有这块' };
+  const idx = []; for (let i = 0; i < N; i++) if (st.rev[i] === '0') idx.push(i);
+  const r = reveal(s, st, idx, t); const sh = shape(s, id, t); if (!sh.ok) return sh;
+  return { ...sh, news: r.news, stone: st };
+}
+/** 设计162：公盘「买下直接全开」 */
+export function buyOpen(s, id, t = Date.now()) { const b = buy(s, id, t); if (!b.ok) return b; return openAll(s, id, t); }
 /** 切割机预览这条线（切之前）：L1 有没有颜色、L2 有没有裂、L3 估价往哪走 */
 export function previewCut(s, id, row) {
   const st = mineOf(s, id); const L = jd(s).tools.saw || 0; if (!st || !L) return null;

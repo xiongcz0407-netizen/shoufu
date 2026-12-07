@@ -1,19 +1,19 @@
 // 主界面：背景（跟称号换）、顶部条、立绘、台词气泡、底部 5 个按钮
-import * as RL from '../core/richlist.js?v=e05178b7'; // 设计98 称号后带财富榜名次
-import { asset, hasAsset } from '../platform/assets.js?v=e05178b7';
-import { onTap } from '../platform/input.js?v=e05178b7';
-import { TITLES } from '../config/titles.js?v=e05178b7';
-import { SEC_BY_ID } from '../config/secretaries.js?v=e05178b7';
-import { fmtMoney, fmtNum } from '../core/format.js?v=e05178b7';
-import { gameDate, dateText } from '../core/gametime.js?v=e05178b7';
-import * as PK from '../core/pick.js?v=e05178b7'; // V2-03 进货挑品
-import { bell as bellOf } from '../core/inbox.js?v=e05178b7';
-import { now as nowFn } from '../core/clock.js?v=e05178b7';
-import { game } from '../game.js?v=e05178b7';
-import { h, openPanel, toast } from './dom.js?v=e05178b7';
-import { createPortrait } from './portrait.js?v=e05178b7';
-import { audio } from '../platform/audio.js?v=e05178b7';
-import { voiceFile } from '../config/lines.js?v=e05178b7';
+import * as RL from '../core/richlist.js?v=4872b244'; // 设计98 称号后带财富榜名次
+import { asset, hasAsset } from '../platform/assets.js?v=4872b244';
+import { onTap } from '../platform/input.js?v=4872b244';
+import { TITLES } from '../config/titles.js?v=4872b244';
+import { SEC_BY_ID } from '../config/secretaries.js?v=4872b244';
+import { fmtMoney, fmtNum } from '../core/format.js?v=4872b244';
+import { gameDate, dateText } from '../core/gametime.js?v=4872b244';
+import * as PK from '../core/pick.js?v=4872b244'; // V2-03 进货挑品
+import { bell as bellOf } from '../core/inbox.js?v=4872b244';
+import { now as nowFn } from '../core/clock.js?v=4872b244';
+import { game } from '../game.js?v=4872b244';
+import { h, openPanel, toast } from './dom.js?v=4872b244';
+import { createPortrait } from './portrait.js?v=4872b244';
+import { audio } from '../platform/audio.js?v=4872b244';
+import { voiceFile } from '../config/lines.js?v=4872b244';
 
 export const NAV = [
   { key: 'industry', name: '产业', icon: 'icon_industry' },

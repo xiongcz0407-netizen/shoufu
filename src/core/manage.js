@@ -1,20 +1,20 @@
 // P-05 前期核心玩法·经营（设计25 第一、三节）：老板精力、每家店四个亲自经营动作（可带秘书）、口碑、店长 / 秘书自动经营、大盘行情、老板以后的大事
 // 「店」= 一条门店线（便利店 / 餐饮 / 服装）；营业额、进货的加成通过 economy.setManageHooks 挂进去
-import { credit } from './credit.js?v=e05178b7'; // V3-01 亲自拍板攒投入度
-import M from '../config/manage.json?v=e05178b7' with { type: 'json' };
-import AD from '../config/ads.json?v=e05178b7' with { type: 'json' }; // V0.2.5 口碑底线 = 广告升的口碑
-import { IND_BY_ID } from '../config/industries.js?v=e05178b7';
-import { SEC_BY_ID } from '../config/secretaries.js?v=e05178b7';
-import { YEAR_MS, MONTH_MS } from './gametime.js?v=e05178b7';
-import { industryRevenue, setManageHooks } from './economy.js?v=e05178b7';
-import { setRateAdjFn } from './bank.js?v=e05178b7';
-import { pay, receive, canPay } from './ledger.js?v=e05178b7';
-import { holder, isSec, attrs } from './posts.js?v=e05178b7';
-import { bossAttrs, bossEff } from './boss.js?v=e05178b7';
-import { dayKey } from './affection.js?v=e05178b7';
-import { isTraining } from './training.js?v=e05178b7';
-import { mark, energyBonus, onReward } from './goals.js?v=e05178b7'; // P-06 目标链（开发2）：做到了打勾、精力上限、奖励
-import { wage } from './staff.js?v=e05178b7';
+import { credit } from './credit.js?v=4872b244'; // V3-01 亲自拍板攒投入度
+import M from '../config/manage.json?v=4872b244' with { type: 'json' };
+import AD from '../config/ads.json?v=4872b244' with { type: 'json' }; // V0.2.5 口碑底线 = 广告升的口碑
+import { IND_BY_ID } from '../config/industries.js?v=4872b244';
+import { SEC_BY_ID } from '../config/secretaries.js?v=4872b244';
+import { YEAR_MS, MONTH_MS } from './gametime.js?v=4872b244';
+import { industryRevenue, setManageHooks } from './economy.js?v=4872b244';
+import { setRateAdjFn } from './bank.js?v=4872b244';
+import { pay, receive, canPay } from './ledger.js?v=4872b244';
+import { holder, isSec, attrs } from './posts.js?v=4872b244';
+import { bossAttrs, bossEff } from './boss.js?v=4872b244';
+import { dayKey } from './affection.js?v=4872b244';
+import { isTraining } from './training.js?v=4872b244';
+import { mark, energyBonus, onReward } from './goals.js?v=4872b244'; // P-06 目标链（开发2）：做到了打勾、精力上限、奖励
+import { wage } from './staff.js?v=4872b244';
 
 export { M as MANAGE_CFG };
 export const DAY_MS = YEAR_MS / M.daysPerYear;

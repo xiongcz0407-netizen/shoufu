@@ -1,30 +1,31 @@
 // 「资产」页签（第 12 项，设计18 第四节 4、设计19）：横滑标签 车库 / 房产 / 机库 / 码头 / 穿戴 / 收藏；
 // 上展示（场景背景 + 最贵的那件）下列表；点一件 → 详情抽屉（参数、编号、买入价 / 卖回价、持有成本、出租、卖回、合同）；
 // 「去买」→ 商店（车：现货 / 订单 / 邀请 / 拍卖 / 定制；房子：上海 / 广州 / 北京 / 深圳 / 香港 / 海外；飞机：现货）
-import { TIER_NAMES } from '../config/vehicles.js?v=e05178b7';
-import { CHANNEL_NAME } from '../config/carmeta.js?v=e05178b7';
-import * as AS from '../core/assets.js?v=e05178b7';
-import * as PW from '../core/postwork.js?v=e05178b7';
-import { bossAttrs, scoreText } from '../core/boss.js?v=e05178b7'; // 设计138 100 分制
-import { fmtMoney, fmtDuration } from '../core/format.js?v=e05178b7';
-import { asset, hasAsset } from '../platform/assets.js?v=e05178b7';
-import { game } from '../game.js?v=e05178b7';
-import { now } from '../core/clock.js?v=e05178b7';
-import { h, openPanel, toast, liveRender } from './dom.js?v=e05178b7';
-import { renderF1Tab } from './f1.js?v=e05178b7';   // 设计139 F1 车队（开发2）
-import { openFull } from './shell.js?v=e05178b7';
-import { openContract } from './contract.js?v=e05178b7';
-import { nextContractNo } from '../core/contracts.js?v=e05178b7';
-import { renderYachtTab } from './yacht.js?v=e05178b7';
-import { renderWearTab } from './luxury.js?v=e05178b7';
-import { renderCollectTab } from './antique.js?v=e05178b7';
-import { abroadCard } from './offshore.js?v=e05178b7';
-import { renderAuctionHouse } from './auction.js?v=e05178b7';
-import * as OFS from '../core/offshore.js?v=e05178b7';
-import { renderLandmarkTab } from './landmark.js?v=e05178b7';
-import { buyRow } from './buyrow.js?v=e05178b7';   // 买的入口放最上面
-import * as CF from '../core/carfilter.js?v=e05178b7';
-import { confirmBox } from './confirm.js?v=e05178b7'; // 设计37 第一节：游戏样式确认框
+import { TIER_NAMES } from '../config/vehicles.js?v=4872b244';
+import { CHANNEL_NAME } from '../config/carmeta.js?v=4872b244';
+import * as AS from '../core/assets.js?v=4872b244';
+import * as PW from '../core/postwork.js?v=4872b244';
+import { bossAttrs, scoreText } from '../core/boss.js?v=4872b244'; // 设计138 100 分制
+import { fmtMoney, fmtDuration } from '../core/format.js?v=4872b244';
+import { asset, hasAsset } from '../platform/assets.js?v=4872b244';
+import { game } from '../game.js?v=4872b244';
+import { now } from '../core/clock.js?v=4872b244';
+import { h, openPanel, toast, liveRender } from './dom.js?v=4872b244';
+import { renderF1Tab } from './f1.js?v=4872b244';   // 设计139 F1 车队（开发2）
+import { openFull } from './shell.js?v=4872b244';
+import { openContract } from './contract.js?v=4872b244';
+import { nextContractNo } from '../core/contracts.js?v=4872b244';
+import { renderYachtTab } from './yacht.js?v=4872b244';
+import { renderWearTab } from './luxury.js?v=4872b244';
+import { renderCollectTab } from './antique.js?v=4872b244';
+import { abroadCard } from './offshore.js?v=4872b244';
+import { renderAuctionHouse } from './auction.js?v=4872b244';
+import * as OFS from '../core/offshore.js?v=4872b244';
+import { renderLandmarkTab } from './landmark.js?v=4872b244';
+import { buyRow } from './buyrow.js?v=4872b244';   // 买的入口放最上面
+import { patchKids } from './patch.js?v=4872b244';   // 每秒重画只换变了的块（码头图闪）
+import * as CF from '../core/carfilter.js?v=4872b244';
+import { confirmBox } from './confirm.js?v=4872b244'; // 设计37 第一节：游戏样式确认框
 
 const imgPath = (it) => `assets/${it.kind}/${it.id}.webp`;
 /** 设计137：出租状态只读（有资产管家自动出租；住的那套、这个月约会用过的不租） */
@@ -62,8 +63,15 @@ let curTab = 'car';
 export const setAssetsTab = (k) => { curTab = k; };
 
 export function renderAssets(body, ctx) {
-  const wrap = h('div'); body.appendChild(wrap);
+  const root = h('div'); body.appendChild(root);
+  /* 码头页图片闪：每秒 tick 都 game.changed → 整页重画，展示区的大背景图 / 图片每秒重新挂一次就闪一下。
+     改成先画到一个没挂上的 box 里，跟页面上的逐块比：一样的块不动（图不重新挂），变了的块才换（个人现金那行每秒换，是纯文字）。
+     F1 页签自己有定时器盯着 wrap 里的倒计时，照旧整页重画。 */
   const draw = () => {
+    if (curTab === 'f1') { paint(root); return; }
+    const box = h('div'); paint(box); patchKids(root, box);
+  };
+  const paint = (wrap) => {
     const s = game.state; const g = s.garage; wrap.innerHTML = '';
     const all = [...g.cars, ...g.planes, ...g.houses].filter((id) => AS.ITEM[id]);
     const rent = PW.rentList(s, now()).filter((x) => x.on && AS.ITEM[x.id]).reduce((a, x) => a + x.year, 0); // 设计137 自动出租
@@ -100,8 +108,9 @@ export function renderAssets(body, ctx) {
     if (GF && all0.length && !mine.length) list.appendChild(h('div', 'empty', '没有符合的车'));
     wrap.appendChild(list);
   };
-  ctx.onCleanup(liveRender(wrap, draw, (fn) => game.onChange(fn), body));
+  ctx.onCleanup(liveRender(root, draw, (fn) => game.onChange(fn), body));
 }
+
 
 /** 详情抽屉 */
 function openItem(id, done) {
@@ -129,7 +138,7 @@ function openItem(id, done) {
 
 /** 商店（全屏）：按渠道 / 城市分段，卡片显示价格、税费合计和条件（不够的灰掉写差什么） */
 export function openShop(kind, done) {
-  setTimeout(() => import('./guide.js?v=e05178b7').then((g) => g.hint('contract')), 400);
+  setTimeout(() => import('./guide.js?v=4872b244').then((g) => g.hint('contract')), 400);
   const p = openFull(kind === 'house' ? '买房' : kind === 'car' ? '车行' : '飞机');
   const segBar = h('div', 'seg-bar'); const body = h('div', 'page-body');
   p.body.append(segBar, body);

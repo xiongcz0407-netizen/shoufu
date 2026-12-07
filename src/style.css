@@ -1488,3 +1488,6 @@ input, textarea, [contenteditable] { -webkit-touch-callout: default; user-select
 /* 资产页买的入口：列表最上面一行排开，多了换行 */
 .as-buyrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; }
 .as-buyrow .btn { flex: 1 1 30%; min-width: 30%; white-space: nowrap; padding: 10px 6px; }
+
+/* 设计162：公盘「买下」「买下直接全开」并排 */
+.jd-st-r .jd-buy2 { display: flex; gap: 6px; margin-top: 6px; } .jd-st-r .jd-buy2 .btn { width: auto; flex: 1; margin-top: 0; padding-left: 4px; padding-right: 4px; white-space: nowrap; }

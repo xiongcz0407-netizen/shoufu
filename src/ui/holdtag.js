@@ -1,5 +1,5 @@
 // 股票列表持有小标：长持（金色）/ 持仓（普通）/ 没有不标。窄屏只显示一个字
-import * as SK from '../core/stocks.js?v=e05178b7';
+import * as SK from '../core/stocks.js?v=4872b244';
 
 const TXT = { long: ['长持', '长'], hold: ['持仓', '持'] };
 export function holdTag(s, code) {

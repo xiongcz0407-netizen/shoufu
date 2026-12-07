@@ -1,12 +1,12 @@
 // 设计62 投资账户（开发2）：股票页顶上的「投资账户 ¥X」条、转账弹框、钱不够一键转入、财务页三个账户、老存档第一次说明
-import * as IV from '../core/invest.js?v=e05178b7';
-import * as BK from '../core/books.js?v=e05178b7';   // 设计79 第三版
-import * as SK from '../core/stocks.js?v=e05178b7';
-import * as TR from '../core/trade.js?v=e05178b7';
-import { fmtMoney } from '../core/format.js?v=e05178b7';
-import { game } from '../game.js?v=e05178b7';
-import { now } from '../core/clock.js?v=e05178b7';
-import { h, openPanel, toast } from './dom.js?v=e05178b7';
+import * as IV from '../core/invest.js?v=4872b244';
+import * as BK from '../core/books.js?v=4872b244';   // 设计79 第三版
+import * as SK from '../core/stocks.js?v=4872b244';
+import * as TR from '../core/trade.js?v=4872b244';
+import { fmtMoney } from '../core/format.js?v=4872b244';
+import { game } from '../game.js?v=4872b244';
+import { now } from '../core/clock.js?v=4872b244';
+import { h, openPanel, toast } from './dom.js?v=4872b244';
 
 const DIRS = [['personal', 'invest', '个人 → 投资'], ['invest', 'personal', '投资 → 个人'], ['invest', 'company', '投资 → 公司'], ['company', 'invest', '公司 → 投资']];
 const NOTE = {

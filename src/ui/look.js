@@ -1,22 +1,22 @@
 // 设计41 / 46 / 47 看盘界面（开发2）：看盘那一块（开始 / 结束；设计63 去掉了「现在看一眼」）、看盘消息弹框（10 股 / 半仓 / 全仓，设计90）、照她说的挂单（条件单表）、消息「重要」里的按钮
-import { earnAt } from './earn.js?v=e05178b7';   // 设计65：挂单写百分比
-import { whyToast } from './invest.js?v=e05178b7';   // 设计62：钱不够一键从个人账户转入
-import * as SK from '../core/stocks.js?v=e05178b7';
-import * as TR from '../core/trade.js?v=e05178b7';
-import * as LK from '../core/look.js?v=e05178b7';
-import * as I from '../core/inbox.js?v=e05178b7';
-import { SEC_BY_ID } from '../config/secretaries.js?v=e05178b7';
-import { fmtMoney } from '../core/format.js?v=e05178b7';
-import { asset, hasAsset } from '../platform/assets.js?v=e05178b7';
-import { game } from '../game.js?v=e05178b7';
-import { now } from '../core/clock.js?v=e05178b7';
-import { h, openPanel, toast } from './dom.js?v=e05178b7';
-import { addActionUi } from './inbox.js?v=e05178b7';
-import * as WSM from '../core/ws.js?v=e05178b7';   // 设计47
-import { attrs as secAttrs } from '../core/posts.js?v=e05178b7';
-import { isTraining } from '../core/training.js?v=e05178b7';
-import { itemIcon, goBuyHtml, bindGoBuy } from './coupon.js?v=e05178b7';   // 设计53 投资券
-import { holdTag } from './holdtag.js?v=e05178b7';   // 股票列表持有小标
+import { earnAt } from './earn.js?v=4872b244';   // 设计65：挂单写百分比
+import { whyToast } from './invest.js?v=4872b244';   // 设计62：钱不够一键从个人账户转入
+import * as SK from '../core/stocks.js?v=4872b244';
+import * as TR from '../core/trade.js?v=4872b244';
+import * as LK from '../core/look.js?v=4872b244';
+import * as I from '../core/inbox.js?v=4872b244';
+import { SEC_BY_ID } from '../config/secretaries.js?v=4872b244';
+import { fmtMoney } from '../core/format.js?v=4872b244';
+import { asset, hasAsset } from '../platform/assets.js?v=4872b244';
+import { game } from '../game.js?v=4872b244';
+import { now } from '../core/clock.js?v=4872b244';
+import { h, openPanel, toast } from './dom.js?v=4872b244';
+import { addActionUi } from './inbox.js?v=4872b244';
+import * as WSM from '../core/ws.js?v=4872b244';   // 设计47
+import { attrs as secAttrs } from '../core/posts.js?v=4872b244';
+import { isTraining } from '../core/training.js?v=4872b244';
+import { itemIcon, goBuyHtml, bindGoBuy } from './coupon.js?v=4872b244';   // 设计53 投资券
+import { holdTag } from './holdtag.js?v=4872b244';   // 股票列表持有小标
 
 const W = SK.SCFG.watch; const WSC = W.ws;
 const SCAN_MIN = WSC.scanTicks * SK.SCFG.tickSec / 60;   // 设计67：每 2.5 分钟自动看一次（不取整）

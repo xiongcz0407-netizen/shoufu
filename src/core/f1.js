@@ -2,16 +2,16 @@
 // 6 个套件（每季从 100 起；冠军线 = 基础值 × 每年随机 0.9～1.2；越往上每点越贵）、对手 10 支、比赛按种子开跑时算好（存结果，每圈数据用种子重放）、积分 25-18-…-1、
 // 「6 样都到冠军线必拿车队冠军」、预算（个人现金划给车队，车队经理自动均衡升、满分少花 15%，可追加，赛季末退回）、奖金 + 赞助赛季末进个人现金、车队估值进身价。
 // 界面（资产页「车队」、直播、历史、荣誉墙、颁奖框、开跑提醒）开发2 做；给开发2 的接口见文件尾「接口」和状态文档。
-import F from '../config/f1.json?v=e05178b7' with { type: 'json' };
-import STORY from '../config/f1_story.json?v=e05178b7' with { type: 'json' };   // 人物04：设计/剧情/F1剧情.json 的拷贝（来应聘、冠军剧情、车手赛后）；剧情改了要重新拷
-import { pay, receive, canPayMust } from './ledger.js?v=e05178b7';
-import { addContract } from './contracts.js?v=e05178b7';
-import { holder, isSec, assign, mainAttr, efficiency, bestFor } from './posts.js?v=e05178b7';
-import { addAssetHook, recalc } from './assets.js?v=e05178b7';
-import { bossAttrs } from './boss.js?v=e05178b7';
-import { addMsg } from './inbox.js?v=e05178b7';
-import { SEC_BY_ID } from '../config/secretaries.js?v=e05178b7';
-import { addLoadFix } from './loadfix.js?v=e05178b7'; // 设计152
+import F from '../config/f1.json?v=4872b244' with { type: 'json' };
+import STORY from '../config/f1_story.json?v=4872b244' with { type: 'json' };   // 人物04：设计/剧情/F1剧情.json 的拷贝（来应聘、冠军剧情、车手赛后）；剧情改了要重新拷
+import { pay, receive, canPayMust } from './ledger.js?v=4872b244';
+import { addContract } from './contracts.js?v=4872b244';
+import { holder, isSec, assign, mainAttr, efficiency, bestFor } from './posts.js?v=4872b244';
+import { addAssetHook, recalc } from './assets.js?v=4872b244';
+import { bossAttrs } from './boss.js?v=4872b244';
+import { addMsg } from './inbox.js?v=4872b244';
+import { SEC_BY_ID } from '../config/secretaries.js?v=4872b244';
+import { addLoadFix } from './loadfix.js?v=4872b244'; // 设计152
 export { F as F1_CFG, STORY as F1_STORY };
 
 export const MGR_ID = 's14_song';   // 宋糖糖：组建车队那一刻来应聘，自动坐车队经理

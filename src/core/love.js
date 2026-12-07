@@ -2,18 +2,18 @@
 // 礼物（1 万以下）只加好感 = 价钱 ÷ 500（两位小数）；奢侈品（名包 + 1 万以上的首饰 / 表 / 酒，100 万以下）只加爱慕 = 价钱 ÷ 1 万（向下取整）
 // 加成：最喜欢的礼物 / 喜欢的牌子 / 最喜欢的奢侈品 ×2，讨厌的礼物 ×0.5，她生日 ×3，叠乘；爱慕到门口为止（affection.addLove）
 // 定情信物：爱慕 ≥ 80 后下一次约会她提起，价钱 = 身价 × 1%（最少 100 万）定死；送出爱慕直接 100（「唯一」）
-import { capPush, capOf } from './cap.js?v=e05178b7';   // 设计79
-import CFG from '../config/love.json?v=e05178b7' with { type: 'json' };
-import { GIFTS } from '../config/gifts.js?v=e05178b7';
-import { SECRETARIES, SEC_BY_ID } from '../config/secretaries.js?v=e05178b7';
-import { LINES } from '../config/lines.js?v=e05178b7';
-import { ensureSec, FAVOR_MAX, FAVOR_FULL_AT } from './secretary.js?v=e05178b7';
-import { addFavor, addLove, setOnly, loveCap, favorMult, markWith, invoice, dayKey } from './affection.js?v=e05178b7';
-import { pay, canPay } from './ledger.js?v=e05178b7';
-import { bump } from './daily.js?v=e05178b7';
-import { BAGS, L as LX_L, label, payBag } from './luxury.js?v=e05178b7';
-import { netWorth } from './economy.js?v=e05178b7';
-import { addLoadFix } from './loadfix.js?v=e05178b7';   // 设计106 还没送的信物重定价
+import { capPush, capOf } from './cap.js?v=4872b244';   // 设计79
+import CFG from '../config/love.json?v=4872b244' with { type: 'json' };
+import { GIFTS } from '../config/gifts.js?v=4872b244';
+import { SECRETARIES, SEC_BY_ID } from '../config/secretaries.js?v=4872b244';
+import { LINES } from '../config/lines.js?v=4872b244';
+import { ensureSec, FAVOR_MAX, FAVOR_FULL_AT } from './secretary.js?v=4872b244';
+import { addFavor, addLove, setOnly, loveCap, favorMult, markWith, invoice, dayKey } from './affection.js?v=4872b244';
+import { pay, canPay } from './ledger.js?v=4872b244';
+import { bump } from './daily.js?v=4872b244';
+import { BAGS, L as LX_L, label, payBag } from './luxury.js?v=4872b244';
+import { netWorth } from './economy.js?v=4872b244';
+import { addLoadFix } from './loadfix.js?v=4872b244';   // 设计106 还没送的信物重定价
 
 export const LOVE_CFG = CFG;
 const G = CFG.gift, MU = CFG.mult, TK = CFG.token;
