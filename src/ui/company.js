@@ -1,46 +1,46 @@
 // 「公司」页签：产业（摘要卡 + 产业线卡 → 产业线详情）、人事（员工、招聘、裁员）；分红到个人
-import * as BK from '../core/books.js?v=4872b244';   // 设计79 第三版
-import { INDUSTRIES, IND_BY_ID } from '../config/industries.js?v=4872b244';
-import { TITLES } from '../config/titles.js?v=4872b244';
-import * as PQ from '../core/prereq.js?v=4872b244'; // V2-12 前置条件
-import { SEC_BY_ID } from '../config/secretaries.js?v=4872b244';
-import * as E from '../core/economy.js?v=4872b244';
-import * as CB from '../core/calib.js?v=4872b244';
-import * as ST from '../core/staff.js?v=4872b244';
-import * as CT from '../core/companytax.js?v=4872b244';
-import { MONTH_MS, monthIndex } from '../core/gametime.js?v=4872b244';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=4872b244';
-import { asset, hasAsset } from '../platform/assets.js?v=4872b244';
-import { now } from '../core/clock.js?v=4872b244';
-import { game } from '../game.js?v=4872b244';
-import { h, openPanel, toast, liveRender } from './dom.js?v=4872b244';
-import { unitAmount } from './unitamt.js?v=4872b244'; // 设计103
-import * as AC from '../core/accrual.js?v=4872b244';
-import * as PO from '../core/posts.js?v=4872b244';
-import { dividendAdvice } from '../core/postwork.js?v=4872b244';
-import { openPost } from './posts.js?v=4872b244';
-import { openRealEstate } from './realestate.js?v=4872b244';
-import * as RE from '../core/realestate.js?v=4872b244';
-import * as LGI from '../core/logistics.js?v=4872b244';
-import * as TC from '../core/tech.js?v=4872b244';
-import * as MD from '../core/media.js?v=4872b244';
-import * as AERO from '../core/aerospace.js?v=4872b244'; // 设计120
-import * as CY from '../core/cities.js?v=4872b244';
-import * as RVY from '../core/rivalry.js?v=4872b244';
-import { hintLater } from './guide2.js?v=4872b244';
-import * as MG from '../core/manage.js?v=4872b244'; // P-05 亲自经营
-import * as PK from '../core/pick.js?v=4872b244'; // V2-03 进货挑品
-import * as LT from '../core/late.js?v=4872b244'; // V3-01 后期不挂机
-import { isTraining } from '../core/training.js?v=4872b244';
-import { bank, quickQuote, quickLoan } from '../core/bank.js?v=4872b244'; // V0.2.1 资金页签：贷款限用途；设计116 找银行借
-import { openTab } from './shell.js?v=4872b244';
-import { doFill } from './fill.js?v=4872b244';
-import * as CF from '../core/cashflow.js?v=4872b244';
-import { lockState } from '../core/ledger.js?v=4872b244'; // V0.2.9 照样花 // V0.2.3 资金链（设计35）
-import * as ADS from '../core/ads.js?v=4872b244'; // V0.2.5 广告升级 // V0.2.2 开店补满人
-import { openSitePick } from './sites.js?v=4872b244'; // V2-08 选址（开发2）；设计82 分店那块去掉了
-import { confirmBox } from './confirm.js?v=4872b244'; // 设计37 第一节：游戏样式确认框
-import { autoHtml, bindAuto, potionHtml, bindPotion } from './coupon.js?v=4872b244'; // 设计39 自动上阵、精力药水（开发2）
+import * as BK from '../core/books.js?v=5d7b1cc7';   // 设计79 第三版
+import { INDUSTRIES, IND_BY_ID } from '../config/industries.js?v=5d7b1cc7';
+import { TITLES } from '../config/titles.js?v=5d7b1cc7';
+import * as PQ from '../core/prereq.js?v=5d7b1cc7'; // V2-12 前置条件
+import { SEC_BY_ID } from '../config/secretaries.js?v=5d7b1cc7';
+import * as E from '../core/economy.js?v=5d7b1cc7';
+import * as CB from '../core/calib.js?v=5d7b1cc7';
+import * as ST from '../core/staff.js?v=5d7b1cc7';
+import * as CT from '../core/companytax.js?v=5d7b1cc7';
+import { MONTH_MS, monthIndex } from '../core/gametime.js?v=5d7b1cc7';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=5d7b1cc7';
+import { asset, hasAsset } from '../platform/assets.js?v=5d7b1cc7';
+import { now } from '../core/clock.js?v=5d7b1cc7';
+import { game } from '../game.js?v=5d7b1cc7';
+import { h, openPanel, toast, liveRender } from './dom.js?v=5d7b1cc7';
+import { unitAmount } from './unitamt.js?v=5d7b1cc7'; // 设计103
+import * as AC from '../core/accrual.js?v=5d7b1cc7';
+import * as PO from '../core/posts.js?v=5d7b1cc7';
+import { dividendAdvice } from '../core/postwork.js?v=5d7b1cc7';
+import { openPost } from './posts.js?v=5d7b1cc7';
+import { openRealEstate } from './realestate.js?v=5d7b1cc7';
+import * as RE from '../core/realestate.js?v=5d7b1cc7';
+import * as LGI from '../core/logistics.js?v=5d7b1cc7';
+import * as TC from '../core/tech.js?v=5d7b1cc7';
+import * as MD from '../core/media.js?v=5d7b1cc7';
+import * as AERO from '../core/aerospace.js?v=5d7b1cc7'; // 设计120
+import * as CY from '../core/cities.js?v=5d7b1cc7';
+import * as RVY from '../core/rivalry.js?v=5d7b1cc7';
+import { hintLater } from './guide2.js?v=5d7b1cc7';
+import * as MG from '../core/manage.js?v=5d7b1cc7'; // P-05 亲自经营
+import * as PK from '../core/pick.js?v=5d7b1cc7'; // V2-03 进货挑品
+import * as LT from '../core/late.js?v=5d7b1cc7'; // V3-01 后期不挂机
+import { isTraining } from '../core/training.js?v=5d7b1cc7';
+import { bank, quickQuote, quickLoan } from '../core/bank.js?v=5d7b1cc7'; // V0.2.1 资金页签：贷款限用途；设计116 找银行借
+import { openTab } from './shell.js?v=5d7b1cc7';
+import { doFill } from './fill.js?v=5d7b1cc7';
+import * as CF from '../core/cashflow.js?v=5d7b1cc7';
+import { lockState } from '../core/ledger.js?v=5d7b1cc7'; // V0.2.9 照样花 // V0.2.3 资金链（设计35）
+import * as ADS from '../core/ads.js?v=5d7b1cc7'; // V0.2.5 广告升级 // V0.2.2 开店补满人
+import { openSitePick } from './sites.js?v=5d7b1cc7'; // V2-08 选址（开发2）；设计82 分店那块去掉了
+import { confirmBox } from './confirm.js?v=5d7b1cc7'; // 设计37 第一节：游戏样式确认框
+import { autoHtml, bindAuto, potionHtml, bindPotion } from './coupon.js?v=5d7b1cc7'; // 设计39 自动上阵、精力药水（开发2）
 
 const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
 /** 本月到现在：营收、进货、预估人工和房租、利润（月底才真正扣人工、房租、税） */
@@ -245,10 +245,11 @@ const kolIcon = (kind) => { const k = `assets/ui/${MD.MEDIA_CFG.kol.kinds[kind].
 function mediaBlock(s) {
   const C = MD.MEDIA_CFG.kol; const t = now(); const list = MD.signed(s); const kinds = C.kinds;
   const row = (k, btn) => { const T = MD.TIER_BY_KEY[k.tier]; return `<div class="tr-course">${kolIcon(k.kind)}<div style="flex:1"><b>${k.name}</b> <small>${T.name} · ${kinds[k.kind].name}</small><div class="tr-gain">${k.bio}<br>每月带来基础利润 ${fmtMoney(T.net)}${btn ? `　签约费 ${fmtMoney(T.sign)}` : ''}</div></div>${btn}</div>`; };
-  const mine = list.map((k) => row(k, `<button class="btn tiny kol-off" data-i="${k.id}">解约</button>`)).join('');
-  const mk = MD.market(s, t).map((c, k) => [c, k]).sort((a, b) => (a[0].taken ? 1 : 0) - (b[0].taken ? 1 : 0) || a[1] - b[1]).map(([c]) => { const why = c.taken ? '已签' : MD.whyNotSign(s, c); return row(c, `<button class="btn ${why ? '' : 'gold'} kol-sign" data-i="${c.i}" ${why ? 'disabled' : ''}>${c.taken ? '已签' : '签约'}</button>`) + (why && !c.taken ? `<div class="tr-gain neg" style="margin:-4px 0 6px">${why}</div>` : ''); }).join('');
+  const netOf = (k) => MD.TIER_BY_KEY[k.tier].net;   /* 每月基础利润（档位） */
+  const mine = list.slice().sort((x, y) => netOf(y) - netOf(x) || (x.at ?? 0) - (y.at ?? 0) || x.id - y.id).map((k) => row(k, `<button class="btn tiny kol-off" data-i="${k.id}">解约</button>`)).join('');
+  const mk = MD.market(s, t).map((c, k) => [c, k]).sort((a, b) => (a[0].taken ? 1 : 0) - (b[0].taken ? 1 : 0) || (a[0].taken ? 0 : netOf(b[0]) - netOf(a[0])) || a[1] - b[1]).map(([c]) => { const why = c.taken ? '已签' : MD.whyNotSign(s, c); return row(c, `<button class="btn ${why ? '' : 'gold'} kol-sign" data-i="${c.i}" ${why ? 'disabled' : ''}>${c.taken ? '已签' : '签约'}</button>`) + (why && !c.taken ? `<div class="tr-gain neg" style="margin:-4px 0 6px">${why}</div>` : ''); }).join('');
   const top = MD.tiersFor(s).slice(-1)[0];
-  return `<div class="sd-rec-title">今天的签约市场（每天 0 点换一批）</div>${mk}
+  return `<div class="sd-rec-title">今天的签约市场（每天 0 点换一批）</div>${MD.marketFull(s, t) ? '<div class="tr-gain">名额已满，每天都是顶流，想换先解约</div>' : ''}${mk}
     <div class="sd-rec-title">已签的网红（${list.length}/${MD.slots(s)} 个名额）</div>
     <div class="tr-gain">每升一级多一个名额；现在能签到「${top ? top.name : '—'}」${ST.lookOf(s, 'media') < 2 ? `（${ST.lookOf(s, 'media') === 0 ? '15 级起能签腰部、头部' : '40 级起能签顶流'}）` : ''}。签约永久有效，每月自动给钱；名额满了想换，先解约一位（签约费不退）。</div>
     ${mine || '<div class="tr-gain">还没签网红。在上面的市场签第一位。</div>'}
@@ -306,7 +307,7 @@ export function bonusHtml(s, id) {
 }
 export function openLine(id, ctx) {
   const p = openPanel(IND_BY_ID[id].name);
-  if (['logistics', 'tech', 'media'].includes(id)) setTimeout(() => import('./guide.js?v=4872b244').then((G) => G.hint(id)), 400);
+  if (['logistics', 'tech', 'media'].includes(id)) setTimeout(() => import('./guide.js?v=5d7b1cc7').then((G) => G.hint(id)), 400);
   const render = () => {
     const s = game.state; const cfg = IND_BY_ID[id]; const ind = s.inds[id];
     const upC = E.upCostOf(s, id); const brWhy = E.whyNotBranch(s, id); const upWhy = E.whyNotUpgrade(s, id); const brC = brWhy ? null : E.brCostOf(s, id);
@@ -395,7 +396,7 @@ export function openHire(id, done, pre) {
     p.body.querySelector('.m').onclick = () => { n = Math.max(1, n - 1); render(); };
     p.body.querySelector('.p').onclick = () => { n += 1; render(); };
     const go = p.body.querySelector('.go'); go.disabled = !!why;
-    go.onclick = () => { const r = ST.hire(s, id, role, n, ch, now()); if (!r.ok) { toast(r.why); return; } import('../core/daily.js?v=4872b244').then((D) => D.bump(s, now(), 'hire')); toast(ch === 'agency' ? '派遣员工已到岗' : `${Math.ceil((r.at - now()) / 60000)} 分钟后到岗`); game.changed(); game.save(); p.close(); done && done(); };
+    go.onclick = () => { const r = ST.hire(s, id, role, n, ch, now()); if (!r.ok) { toast(r.why); return; } import('../core/daily.js?v=5d7b1cc7').then((D) => D.bump(s, now(), 'hire')); toast(ch === 'agency' ? '派遣员工已到岗' : `${Math.ceil((r.at - now()) / 60000)} 分钟后到岗`); game.changed(); game.save(); p.close(); done && done(); };
   };
   render();
 }
@@ -457,7 +458,7 @@ export function openInject(ctx, preset) { void preset;
 
 export function openDividend(ctx) {
   const s = game.state; let pct = 30;
-  setTimeout(() => import('./guide.js?v=4872b244').then((g) => g.hint('wallets')), 400);
+  setTimeout(() => import('./guide.js?v=5d7b1cc7').then((g) => g.hint('wallets')), 400);
   const p = openPanel('分红到个人');
   const render = () => {
     const av = CF.divMax(s); /* V0.2.9 留够工资 */

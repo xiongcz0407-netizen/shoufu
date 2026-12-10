@@ -1,21 +1,21 @@
 // 财富 → 银行（设计116）：理财为主（4 款稳赚产品，每款封顶跟称号）、贷款一小块（经营贷、开发贷）；股票质押、艺术品质押、私人银行、存款去掉
-import ECO from '../config/economy.json?v=4872b244' with { type: 'json' };
+import ECO from '../config/economy.json?v=5d7b1cc7' with { type: 'json' };
 const PM = ECO.profitMul;
 /** 利率后面的小字：游戏年利率 = 现实 × 赚钱倍数（验收 2-16b） */
 const rn = (r) => `<small class="rate-note">（游戏年利率；现实 ${(r / PM * 100).toFixed(2).replace(/\.?0+$/, '')}% × 赚钱倍数 ${PM}）</small>`;
-import * as BK from '../core/bank.js?v=4872b244';
-import * as RE from '../core/realestate.js?v=4872b244';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=4872b244';
-import { asset, hasAsset } from '../platform/assets.js?v=4872b244';
-import { now } from '../core/clock.js?v=4872b244';
-import { game } from '../game.js?v=4872b244';
-import { h, openPanel, toast, liveRender } from './dom.js?v=4872b244';
-import { hint } from './guide.js?v=4872b244';
-import { hintLater } from './guide2.js?v=4872b244';
-import { confirmBox } from './confirm.js?v=4872b244';
-import { unitAmount } from './unitamt.js?v=4872b244'; // 设计103
-import { okToSpend } from './company.js?v=4872b244'; // 设计112
-import { MONTH_MS } from '../core/gametime.js?v=4872b244'; // 设计37 第一节：游戏样式确认框
+import * as BK from '../core/bank.js?v=5d7b1cc7';
+import * as RE from '../core/realestate.js?v=5d7b1cc7';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=5d7b1cc7';
+import { asset, hasAsset } from '../platform/assets.js?v=5d7b1cc7';
+import { now } from '../core/clock.js?v=5d7b1cc7';
+import { game } from '../game.js?v=5d7b1cc7';
+import { h, openPanel, toast, liveRender } from './dom.js?v=5d7b1cc7';
+import { hint } from './guide.js?v=5d7b1cc7';
+import { hintLater } from './guide2.js?v=5d7b1cc7';
+import { confirmBox } from './confirm.js?v=5d7b1cc7';
+import { unitAmount } from './unitamt.js?v=5d7b1cc7'; // 设计103
+import { okToSpend } from './company.js?v=5d7b1cc7'; // 设计112
+import { MONTH_MS } from '../core/gametime.js?v=5d7b1cc7'; // 设计37 第一节：游戏样式确认框
 
 const C = BK.BANK_CFG;
 const logo = (k) => (hasAsset(`assets/org/${C.banks[k].logo}.webp`) ? `<img class="bk-logo" src="${asset(`assets/org/${C.banks[k].logo}.webp`)}" alt="">` : `<div class="bk-logo ph">${C.banks[k].name.slice(0, 2)}</div>`);

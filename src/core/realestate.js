@@ -1,21 +1,21 @@
 // 地产（设计20 第二节 1）：拿地（挂牌竞价）→ 四证 → 开工 → 分 3 批预售（监管账户）→ 交房清算（增值税、土地增值税、所得税）；商业综合体可以持有收租
 // 不 import economy（economy 要用这里的 reValue 算身价）
-import { capAdd, capPush, capOf } from './cap.js?v=4872b244';   // 设计79
-import { whyCushion } from './cashflow.js?v=4872b244'; // V0.2.3 留够两个月工资
-import { credit } from './credit.js?v=4872b244'; // V3-01 亲自拍板攒投入度
-import C from '../config/realestate.json?v=4872b244' with { type: 'json' };
-import { pay, receive, canPay, canPayMust } from './ledger.js?v=4872b244';
-import { payTaxItem, TAX, deduct as deductTax } from './companytax.js?v=4872b244';   // 设计93：deductTax 挂钩
-import { addContract } from './contracts.js?v=4872b244';
-import { staffFactor, establishment, fire, PAY } from './staff.js?v=4872b244';
-import { addMsg, onAction } from './inbox.js?v=4872b244';
-import { addLoadFix } from './loadfix.js?v=4872b244'; // 设计147
-import { cityOpen, cityName as cityNm } from './cities.js?v=4872b244';
-import { managerRevMult, holder, isSec } from './posts.js?v=4872b244';
-import { MONTH_MS, monthIndex } from './gametime.js?v=4872b244';
-import { gm } from './calib.js?v=4872b244';
+import { capAdd, capPush, capOf } from './cap.js?v=5d7b1cc7';   // 设计79
+import { whyCushion } from './cashflow.js?v=5d7b1cc7'; // V0.2.3 留够两个月工资
+import { credit } from './credit.js?v=5d7b1cc7'; // V3-01 亲自拍板攒投入度
+import C from '../config/realestate.json?v=5d7b1cc7' with { type: 'json' };
+import { pay, receive, canPay, canPayMust } from './ledger.js?v=5d7b1cc7';
+import { payTaxItem, TAX, deduct as deductTax } from './companytax.js?v=5d7b1cc7';   // 设计93：deductTax 挂钩
+import { addContract } from './contracts.js?v=5d7b1cc7';
+import { staffFactor, establishment, fire, PAY } from './staff.js?v=5d7b1cc7';
+import { addMsg, onAction } from './inbox.js?v=5d7b1cc7';
+import { addLoadFix } from './loadfix.js?v=5d7b1cc7'; // 设计147
+import { cityOpen, cityName as cityNm } from './cities.js?v=5d7b1cc7';
+import { managerRevMult, holder, isSec } from './posts.js?v=5d7b1cc7';
+import { MONTH_MS, monthIndex } from './gametime.js?v=5d7b1cc7';
+import { gm, profitMul } from './calib.js?v=5d7b1cc7';
 export { C as RE_CFG };
-import ECO from '../config/economy.json?v=4872b244' with { type: 'json' };
+import ECO from '../config/economy.json?v=5d7b1cc7' with { type: 'json' };
 /** 设计114：地产的经营加成（economy 挂进来，避免循环 import） */
 let reBonus = () => 0; export const setReBonusHook = (fn) => { reBonus = fn; };
 
@@ -297,14 +297,17 @@ export function tickRE(s, t) {
   collectRent(s, t);
   return ev;
 }
-/** 持有的商业：每个游戏月收租；房产税按租金 12%，物业团队（外包）10% */
+/** 设计157 补：持有商业的年回报 = 真实 4.5% × profitMul（跟产业利润、地标租金一个口径）；月租 = 估值 × 年回报 ÷ 12 */
+export const holdYield = () => C.hold.rentYield * profitMul();
+export const holdRentMonth = (value) => r2(value * holdYield() / 12);
+/** 持有的商业：每个游戏月收租；房产税按租金 12%，物业团队（外包）10%（都按租金比例，跟着 × profitMul） */
 function collectRent(s, t) {
   const R = re(s); const m = monthIndex(s, t);
   if (R.rentMonth == null) { R.rentMonth = m; return; }
   while (R.rentMonth < m) {
     R.rentMonth += 1; const at = s.createdAt + R.rentMonth * MONTH_MS;
     for (const p of R.projects.filter((x) => x.stage === 'held' && x.heldAt < at)) {
-      const rent = r2(p.value * C.hold.rentYield / 12); const tax = r2(rent * C.tax.propertyTaxRent); const mg = r2(rent * C.hold.mgmtRate);
+      const rent = holdRentMonth(p.value); const tax = r2(rent * C.tax.propertyTaxRent); const mg = r2(rent * C.hold.mgmtRate);
       receive(s, { wallet: 'company', cat: 'rent_co', amount: rent, party: '租户', by: by(s), note: `地产 ${p.name} 租金` }, at);
       payTaxItem(s, { kind: '房产税', label: p.name, base: rent, rate: C.tax.propertyTaxRent, amount: tax, note: `${p.name} 房产税（租金 12%）` }, at, cfoBy(s));
       pay(s, { wallet: 'company', cat: 'outsource', amount: mg, force: true, party: '物业公司', note: `${p.name} 物业管理` }, at);

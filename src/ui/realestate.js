@@ -1,28 +1,28 @@
 // 地产详情（公司 → 产业 → 地产，全屏）：土地市场 | 我的项目 | 持有物业；举牌在底部抽屉
-import { openNegotiate } from './negotiate.js?v=4872b244'; // V2-07 谈地（开发2 的谈判）
-import { bigBonus } from '../core/manage.js?v=4872b244';
-import * as RE from '../core/realestate.js?v=4872b244';
-import * as ST from '../core/staff.js?v=4872b244';
-import * as PO from '../core/posts.js?v=4872b244';
-import { SEC_BY_ID } from '../config/secretaries.js?v=4872b244';
-import { fmtMoney, fmtDuration } from '../core/format.js?v=4872b244';
-import { now } from '../core/clock.js?v=4872b244';
-import { game } from '../game.js?v=4872b244';
-import { h, openPanel, toast, liveRender } from './dom.js?v=4872b244';
-import { openFull } from './shell.js?v=4872b244';
-import { openHire, cityRows, bindCityRows, okToSpend } from './company.js?v=4872b244';
-import { LOCK_WHY } from '../core/cashflow.js?v=4872b244';   // 设计112
-import { CITY_IDS } from '../core/cities.js?v=4872b244';   // 设计92 小修：城市分公司（N/7）
-import { openPost } from './posts.js?v=4872b244';
-import { asset, hasAsset } from '../platform/assets.js?v=4872b244';
-import { MONTH_MS } from '../core/gametime.js?v=4872b244';
-import { gm } from '../core/calib.js?v=4872b244';
-import * as LMK from '../core/landmark.js?v=4872b244'; // 设计130：持有物业也列地标
-import { goLandmark } from './landmark.js?v=4872b244';
-import { unitAmount } from './unitamt.js?v=4872b244';   // 设计103 补：出价上限用单位按钮
-import { hint } from './guide.js?v=4872b244';
-import { hintLater } from './guide2.js?v=4872b244';
-import { confirmBox } from './confirm.js?v=4872b244'; // 设计143 上限超了先问
+import { openNegotiate } from './negotiate.js?v=5d7b1cc7'; // V2-07 谈地（开发2 的谈判）
+import { bigBonus } from '../core/manage.js?v=5d7b1cc7';
+import * as RE from '../core/realestate.js?v=5d7b1cc7';
+import * as ST from '../core/staff.js?v=5d7b1cc7';
+import * as PO from '../core/posts.js?v=5d7b1cc7';
+import { SEC_BY_ID } from '../config/secretaries.js?v=5d7b1cc7';
+import { fmtMoney, fmtDuration } from '../core/format.js?v=5d7b1cc7';
+import { now } from '../core/clock.js?v=5d7b1cc7';
+import { game } from '../game.js?v=5d7b1cc7';
+import { h, openPanel, toast, liveRender } from './dom.js?v=5d7b1cc7';
+import { openFull } from './shell.js?v=5d7b1cc7';
+import { openHire, cityRows, bindCityRows, okToSpend } from './company.js?v=5d7b1cc7';
+import { LOCK_WHY } from '../core/cashflow.js?v=5d7b1cc7';   // 设计112
+import { CITY_IDS } from '../core/cities.js?v=5d7b1cc7';   // 设计92 小修：城市分公司（N/7）
+import { openPost } from './posts.js?v=5d7b1cc7';
+import { asset, hasAsset } from '../platform/assets.js?v=5d7b1cc7';
+import { MONTH_MS } from '../core/gametime.js?v=5d7b1cc7';
+import { gm } from '../core/calib.js?v=5d7b1cc7';
+import * as LMK from '../core/landmark.js?v=5d7b1cc7'; // 设计130：持有物业也列地标
+import { goLandmark } from './landmark.js?v=5d7b1cc7';
+import { unitAmount } from './unitamt.js?v=5d7b1cc7';   // 设计103 补：出价上限用单位按钮
+import { hint } from './guide.js?v=5d7b1cc7';
+import { hintLater } from './guide2.js?v=5d7b1cc7';
+import { confirmBox } from './confirm.js?v=5d7b1cc7'; // 设计143 上限超了先问
 
 const C = RE.RE_CFG;
 const city = (k) => C.cities[k].name;
@@ -135,7 +135,7 @@ function projects(body, s, t) {
     const bm = RE.buildMonths(p) * MONTH_MS; const prog = p.stage === 'build' && p.buildEnd ? 1 - (p.buildEnd - t) / bm : null; // 建设进度
     let act = '';
     if (p.stage === 'ready') { const why0 = RE.whyNotStart(s, p); const why = why0 === LOCK_WHY ? null : why0; /* 设计112：要动工资的钱不灰，点了问 */ act = `<button class="btn gold start" ${why ? 'disabled' : ''}>开工（总包预付 50%：${wan(Math.round(p.build * C.buildPrepay))}）</button>${why ? `<div class="sc-cond">${why}</div>` : ''}`; }
-    if (p.stage === 'built') act = `<div class="ind-btns"><button class="btn gold sell">开盘卖掉</button><button class="btn hold">自己持有收租（估值 ${wan(RE.totalInvest(p) * C.hold.valueK)}）</button></div>`;
+    if (p.stage === 'built') act = `<div class="ind-btns"><button class="btn gold sell">开盘卖掉</button><button class="btn hold">自己持有收租（估值 ${wan(RE.totalInvest(p) * C.hold.valueK)}，年租约 ${wan(RE.totalInvest(p) * C.hold.valueK * RE.holdYield())}）</button></div>`;
     const R = p.result;
     const c = h('div', 'ind-card', `${imgOf(p.type)}<div class="ind-info"><div class="ind-name">${p.name}<small>${city(p.city)} · ${T.name} · ${p.gfa.toLocaleString()} ㎡</small></div>
       <div class="ind-line"><b>${RE.STAGE[p.stage]}</b>${p.stage === 'presale' || (p.stage === 'build' && p.batch) ? `（已开盘 ${p.batch}/${C.batches} 批）` : ''}${left ? `　下一步还剩 ${(left * 1000 / MONTH_MS).toFixed(1)} 个游戏月（${fmtDuration(left)}）` : ''}</div>${prog != null ? bar(Math.max(0, Math.min(1, prog))) : ''}
@@ -153,10 +153,10 @@ function projects(body, s, t) {
 
 function held(body, s) {
   const list = RE.re(s).projects.filter((p) => p.stage === 'held');
-  body.appendChild(h('div', 'tr-gain', `商业综合体（企业家）竣工后可以不卖、自己持有：每个游戏月收租（年回报 ${C.hold.rentYield * 100}%），房产税按租金 12%，物业外包 10%；按估值算进身价。`));
+  body.appendChild(h('div', 'tr-gain', `商业综合体（企业家）竣工后可以不卖、自己持有：每个游戏月收租（年回报 ${+(RE.holdYield() * 100).toFixed(1)}% = 真实 ${C.hold.rentYield * 100}% × 4，游戏里赚钱快 4 倍），房产税按租金 12%，物业外包 10%；按估值算进身价。`));
   if (!list.length && !LMK.mine(s).length) body.appendChild(h('div', 'empty', '还没有持有的物业'));
   for (const p of list) {
-    const rent = p.value * C.hold.rentYield / 12;
+    const rent = RE.holdRentMonth(p.value);
     body.appendChild(h('div', 'ind-card', `${imgOf(p.type)}<div class="ind-info"><div class="ind-name">${p.name}<small>${city(p.city)} · ${p.gfa.toLocaleString()} ㎡</small></div>
       <div class="ind-line">估值 ${wan(p.value)} · 月租 ${wan(rent)}</div><div class="ind-line">房产税 ${wan(rent * C.tax.propertyTaxRent)}/月 · 累计收租 ${wan(p.rentTotal || 0)}</div></div>`));
   }

@@ -1,21 +1,21 @@
 // 公司月 / 季 / 年结：挂到游戏时钟上（main.js、econsim、autoplay 都用这一份）
-import { onPeriod } from './gametime.js?v=4872b244';
-import { flushAccruals, pay } from './ledger.js?v=4872b244';
-import * as ST from './staff.js?v=4872b244';
-import * as CT from './companytax.js?v=4872b244';
-import { addMsg } from './inbox.js?v=4872b244';
-import { takeMonth } from './accrual.js?v=4872b244';
-import { monthEquity } from './equity.js?v=4872b244';
-import { monthPosts } from './postwork.js?v=4872b244';
-import { power } from './posts.js?v=4872b244';
+import { onPeriod } from './gametime.js?v=5d7b1cc7';
+import { flushAccruals, pay } from './ledger.js?v=5d7b1cc7';
+import * as ST from './staff.js?v=5d7b1cc7';
+import * as CT from './companytax.js?v=5d7b1cc7';
+import { addMsg } from './inbox.js?v=5d7b1cc7';
+import { takeMonth } from './accrual.js?v=5d7b1cc7';
+import { monthEquity } from './equity.js?v=5d7b1cc7';
+import { monthPosts } from './postwork.js?v=5d7b1cc7';
+import { power } from './posts.js?v=5d7b1cc7';
 // 总经理管理（设计17 第一节 4；设计144 员工流失删了）
 ST.setManagerMgmt((s, id) => power(s, 'manager_' + id) * 100);
-import { fmtMoney } from './format.js?v=4872b244';
-import * as FI from './fiscal.js?v=4872b244';
-import { bank } from './bank.js?v=4872b244';
-import * as CF from './cashflow.js?v=4872b244';
-import * as ADS from './ads.js?v=4872b244';
-import { YEAR_MS } from './gametime.js?v=4872b244';
+import { fmtMoney } from './format.js?v=5d7b1cc7';
+import * as FI from './fiscal.js?v=5d7b1cc7';
+import { bank } from './bank.js?v=5d7b1cc7';
+import * as CF from './cashflow.js?v=5d7b1cc7';
+import * as ADS from './ads.js?v=5d7b1cc7';
+import { YEAR_MS } from './gametime.js?v=5d7b1cc7';
 
 let hooked = false;
 export function hookCompany({ rnd = Math.random, onMonth } = {}) {

@@ -1,18 +1,18 @@
 // 娱乐传媒（设计125）：MCN 公司签约网红。签约费一次付、永久有效，每个月按档带来基础净利（加成照设计114 加在利润上）；
 // 每升一级多一个名额，样子决定能签的档次；每天 0 点（手机本地时间）市场刷 6 位；解约签约费不退。投拍电影 / 电视剧去掉。
 // 不 import economy
-import M from '../config/media.json?v=4872b244' with { type: 'json' };
-import { pay } from './ledger.js?v=4872b244';
-import { payTaxItem } from './companytax.js?v=4872b244';
-import { lookOf } from './staff.js?v=4872b244';
-import { holder, isSec } from './posts.js?v=4872b244';
-import { MONTH_MS, monthIndex } from './gametime.js?v=4872b244';
-import { credit } from './credit.js?v=4872b244';
-import { whyCushion } from './cashflow.js?v=4872b244';
-import * as LD from './ladder.js?v=4872b244';
-import { v1Line } from './v1lines.js?v=4872b244'; // 人物03：签到顶流时传媒店长说
-import { addMsg } from './inbox.js?v=4872b244';
-import { SEC_BY_ID } from '../config/secretaries.js?v=4872b244';
+import M from '../config/media.json?v=5d7b1cc7' with { type: 'json' };
+import { pay } from './ledger.js?v=5d7b1cc7';
+import { payTaxItem } from './companytax.js?v=5d7b1cc7';
+import { lookOf } from './staff.js?v=5d7b1cc7';
+import { holder, isSec } from './posts.js?v=5d7b1cc7';
+import { MONTH_MS, monthIndex } from './gametime.js?v=5d7b1cc7';
+import { credit } from './credit.js?v=5d7b1cc7';
+import { whyCushion } from './cashflow.js?v=5d7b1cc7';
+import * as LD from './ladder.js?v=5d7b1cc7';
+import { v1Line } from './v1lines.js?v=5d7b1cc7'; // 人物03：签到顶流时传媒店长说
+import { addMsg } from './inbox.js?v=5d7b1cc7';
+import { SEC_BY_ID } from '../config/secretaries.js?v=5d7b1cc7';
 const DING = { 元气: '老板！我们签到{网红}啦！好厉害！', 妹系: '老板~签到{网红}啦！她好红的……不过你不许一直看她哦！', 知性: '顶流{网红}签下来了，合同我核过了。', 高冷: '{网红}，签了。', 绿茶: '{网红}签下来了呢……不过老板可不许只看她哦～', 傲娇: '哼，{网红}签了。顶流而已。', 清冷: '{网红}，签约完成。', 天然呆: '欸！{网红}要来我们公司了吗！', 妩媚: '{网红}签下来了呢，老板眼光真好……人家吃醋了。' };
 /** 签到顶流时传媒店长说的话（人物03 V1台词「顶流」，没有她的按 8 种性格草稿）；没有店长返回 null */
 export function dingLine(s, name, rnd = Math.random) { const who = holder(s, 'manager_media'); if (!isSec(who) || !s.secs || !s.secs[who]) return null; const ty = (SEC_BY_ID[who] || {}).type; return { who, text: v1Line('顶流', null, who, { 网红: name }, DING[ty] || DING.知性, rnd) }; }
@@ -52,8 +52,14 @@ export function market(s, t) {
     let name; for (let g = 0; g < 20; g++) { name = K.surnames[Math.floor(R() * K.surnames.length)] + K.given[Math.floor(R() * K.given.length)]; if (!used.has(name)) break; } used.add(name);
     const bios = K.bios[kind]; list.push({ i, name, kind, tier: tier.key, bio: bios[Math.floor(R() * bios.length)], taken: false });
   }
-  X.market = { day, look, list }; return list;
+  /* 12-09：按生成那一刻（每天 0 点后第一次看）名额满没满——满了 6 位全是最高档；没满至少 1 位最高档（一个都没有就把档次最低的那位换成最高档）。白天签约 / 解约不重刷 */
+  const full = !!tiers.length && signed(s).length >= slots(s); const top = tiers.length ? tiers[tiers.length - 1].key : null; const rank = (k) => tiers.findIndex((x) => x.key === k);
+  if (top && full) list.forEach((c) => { c.tier = top; });
+  else if (top && list.length && !list.some((c) => c.tier === top)) { let lo = 0; list.forEach((c, k) => { if (rank(c.tier) < rank(list[lo].tier)) lo = k; }); list[lo].tier = top; }
+  X.market = { day, look, list, full }; return list;
 }
+/** 今天的市场生成时名额是不是满的（满了 = 全是最高档） */
+export const marketFull = (s, t) => { market(s, t); return !!media(s).market.full; };
 export function whyNotSign(s, c) {
   if (!s.inds.media) return '还没有传媒公司';
   if (!c || c.taken) return '已经签走了';

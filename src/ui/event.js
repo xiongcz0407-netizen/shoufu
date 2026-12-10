@@ -1,12 +1,12 @@
 // 事件弹层（2-01）：消息中心「事件」点「去看看」→ 剧情 + 选择
-import * as EV from '../core/events.js?v=4872b244';
-import { EVENT_BY_ID } from '../config/events.js?v=4872b244';
-import { game } from '../game.js?v=4872b244';
-import { now } from '../core/clock.js?v=4872b244';
-import { playStory } from './story.js?v=4872b244';
-import { asset, hasAsset } from '../platform/assets.js?v=4872b244';
-import { toast } from './dom.js?v=4872b244';
-import { fmtMoney } from '../core/format.js?v=4872b244';
+import * as EV from '../core/events.js?v=5d7b1cc7';
+import { EVENT_BY_ID } from '../config/events.js?v=5d7b1cc7';
+import { game } from '../game.js?v=5d7b1cc7';
+import { now } from '../core/clock.js?v=5d7b1cc7';
+import { playStory } from './story.js?v=5d7b1cc7';
+import { asset, hasAsset } from '../platform/assets.js?v=5d7b1cc7';
+import { toast } from './dom.js?v=5d7b1cc7';
+import { fmtMoney } from '../core/format.js?v=5d7b1cc7';
 
 const BG = { teambuild: 'bg_teambuild', crisis: 'bg_finance', jobfair: 'bg_meeting' }; // 有背景图的用图；设计78：没图的不传，story.js 用当前办公室兜底
 

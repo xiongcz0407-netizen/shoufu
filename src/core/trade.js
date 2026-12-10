@@ -1,19 +1,19 @@
 // 第 P-06 项（设计25 第五节）：前期炒股 —— 条件单、打新股、看盘、炒股周报
 // 条件单每跳检查（挂在 stocks.js 的 addStepHook 上，离线补算一样走）；打新、利息、周报按时间走 tick()（在线 ticker 和 core/offcap.js 都叫）
-import { capAdd } from './cap.js?v=4872b244';   // 设计79：有上限的列表（config/caps.js）
-import { shortWhy } from './invest.js?v=4872b244';   // 设计62
-import { dropOrphans } from './orphans.js?v=4872b244';
-import * as SK from './stocks.js?v=4872b244';
-import { pay, receive } from './ledger.js?v=4872b244';
-import { addContract } from './contracts.js?v=4872b244';
-import { addMsg } from './inbox.js?v=4872b244';
-import { MONTH_MS, YEAR_MS } from './gametime.js?v=4872b244';
-import { profitMul } from './calib.js?v=4872b244';
-import { isTraining } from './training.js?v=4872b244';
-import { attrs as secAttrs } from './posts.js?v=4872b244';
-import { SEC_BY_ID } from '../config/secretaries.js?v=4872b244';
-import { netWorth } from './economy.js?v=4872b244';
-import { addAssetHook } from './assets.js?v=4872b244';
+import { capAdd } from './cap.js?v=5d7b1cc7';   // 设计79：有上限的列表（config/caps.js）
+import { shortWhy } from './invest.js?v=5d7b1cc7';   // 设计62
+import { dropOrphans } from './orphans.js?v=5d7b1cc7';
+import * as SK from './stocks.js?v=5d7b1cc7';
+import { pay, receive } from './ledger.js?v=5d7b1cc7';
+import { addContract } from './contracts.js?v=5d7b1cc7';
+import { addMsg } from './inbox.js?v=5d7b1cc7';
+import { MONTH_MS, YEAR_MS } from './gametime.js?v=5d7b1cc7';
+import { profitMul } from './calib.js?v=5d7b1cc7';
+import { isTraining } from './training.js?v=5d7b1cc7';
+import { attrs as secAttrs } from './posts.js?v=5d7b1cc7';
+import { SEC_BY_ID } from '../config/secretaries.js?v=5d7b1cc7';
+import { netWorth } from './economy.js?v=5d7b1cc7';
+import { addAssetHook } from './assets.js?v=5d7b1cc7';
 
 const C = SK.SCFG; const O = C.orders, I = C.ipo, W = C.weekly;
 export const DAY = MONTH_MS / 30;

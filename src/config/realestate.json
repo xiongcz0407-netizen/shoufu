@@ -252,6 +252,7 @@
   "propertyTaxRent": 0.12
  },
  "hold": {
+  "_说明": "商业综合体竣工后持有：估值 = 总投资 × valueK；rentYield 是真实年租金回报 4.5%，代码里 × profitMul（4）= 游戏里 18% 一年（设计157 补，跟地标、豪宅出租一个口径）；房产税（租金 12%）、物业外包（mgmtRate 租金 10%）按租金比例跟着",
   "valueK": 1.3,
   "rentYield": 0.045,
   "mgmtRate": 0.1

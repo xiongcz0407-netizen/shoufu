@@ -1,13 +1,13 @@
 // 每日：签到 + 每日任务
-import { F1_CREDIT } from '../config/f1tracks.js?v=4872b244';   // 设计139 赛道数据致谢
-import * as DL from '../core/daily.js?v=4872b244';
-import { totalIncome } from '../core/economy.js?v=4872b244';
-import { SEC_BY_ID } from '../config/secretaries.js?v=4872b244';
-import { fmtMoney } from '../core/format.js?v=4872b244';
-import { now } from '../core/clock.js?v=4872b244';
-import { game } from '../game.js?v=4872b244';
-import { appendCloudSettings } from './cloudset.js?v=4872b244';
-import { h, openPanel, toast } from './dom.js?v=4872b244';
+import { F1_CREDIT } from '../config/f1tracks.js?v=5d7b1cc7';   // 设计139 赛道数据致谢
+import * as DL from '../core/daily.js?v=5d7b1cc7';
+import { totalIncome } from '../core/economy.js?v=5d7b1cc7';
+import { SEC_BY_ID } from '../config/secretaries.js?v=5d7b1cc7';
+import { fmtMoney } from '../core/format.js?v=5d7b1cc7';
+import { now } from '../core/clock.js?v=5d7b1cc7';
+import { game } from '../game.js?v=5d7b1cc7';
+import { appendCloudSettings } from './cloudset.js?v=5d7b1cc7';
+import { h, openPanel, toast } from './dom.js?v=5d7b1cc7';
 
 export const hasDailyTodo = (s, t) => !DL.signInfo(s, t).signed || DL.doneCount(s, t) > 0;
 
